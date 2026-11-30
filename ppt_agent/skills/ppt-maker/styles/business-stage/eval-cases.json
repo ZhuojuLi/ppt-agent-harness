@@ -1,0 +1,34 @@
+{
+  "c6": {
+    "query": "做投标方案演示ppt",
+    "expect": "business-stage"
+  },
+  "c7": {
+    "query": "生成客户提案ppt，风格别太死板",
+    "expect": "business-stage"
+  },
+  "c10": {
+    "query": "帮我生成路演ppt，讲清楚项目价值",
+    "expect": "business-stage"
+  },
+  "motus": {
+    "query": "根据RoboCore的官网内容和网上一些信息，帮我生成一个介绍RoboCore平台的ppt，主要体现通用具身大脑的基座",
+    "expect": "business-stage"
+  },
+  "s1": {
+    "query": "帮我做一份智能咖啡机新品发布会的PPT，面向媒体和经销商，10页左右",
+    "expect": "business-stage"
+  },
+  "s2": {
+    "query": "为我们的AI客服SaaS做一份给零售连锁客户的方案演示PPT",
+    "expect": "business-stage"
+  },
+  "c8": {
+    "query": "做招聘复盘ppt",
+    "expect": null
+  },
+  "v5": {
+    "query": "帮我做一份公司新人入职培训 PPT，面向 HR 和新员工，包含入职流程、文化价值观、办公系统使用、常见问题四个部分，要求有目录页和章节过渡页，12 页左右。",
+    "expect": null
+  }
+}

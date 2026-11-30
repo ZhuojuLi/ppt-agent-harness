@@ -1,0 +1,42 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: mast, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 8], fill: {type: solid, color: '$alt_bg'}}
+- {elementId: kicker, elementType: text, bounds: [64, 30, 600, 20], content: {text: '01 · 【待填：章节，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 56, 832, 56], content: {text: '【待填：目标差距结论，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 120, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: legend-target, elementType: text, bounds: [192, 140, 96, 24], content: {text: '│ 目标值', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: legend-actual, elementType: text, bounds: [296, 140, 120, 24], content: {text: '● 实际完成', style: '$tag', align: [left, middle]}}
+- {elementId: legend-unit, elementType: text, bounds: [424, 140, 160, 24], content: {text: '【待填：统一单位，≤10字】', style: '$caption', align: [right, middle]}}
+- {elementId: goal-1-name, elementType: text, bounds: [64, 184, 112, 32], content: {text: '【待填：目标一，≤8字】', style: '$body', bold: true, align: [left, middle]}}
+- {elementId: goal-1-axis, elementType: line, bounds: [192, 200, 240, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 3}}
+- {elementId: goal-1-target, elementType: line, bounds: [392, 188, 0, 24], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$muted', width: 2}}
+- {elementId: goal-1-actual, elementType: shape, shapeName: ellipse, bounds: [320, 192, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: goal-1-values, elementType: text, bounds: [448, 184, 136, 32], content: {text: '【待填：实际/目标，≤8字】', style: '$body', align: [right, middle]}}
+- {elementId: goal-2-name, elementType: text, bounds: [64, 240, 112, 32], content: {text: '【待填：目标二，≤8字】', style: '$body', bold: true, align: [left, middle]}}
+- {elementId: goal-2-axis, elementType: line, bounds: [192, 256, 240, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 3}}
+- {elementId: goal-2-target, elementType: line, bounds: [392, 244, 0, 24], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$muted', width: 2}}
+- {elementId: goal-2-actual, elementType: shape, shapeName: ellipse, bounds: [352, 248, 16, 16], fill: {type: solid, color: '$secondary'}}
+- {elementId: goal-2-values, elementType: text, bounds: [448, 240, 136, 32], content: {text: '【待填：实际/目标，≤8字】', style: '$body', align: [right, middle]}}
+- {elementId: goal-3-name, elementType: text, bounds: [64, 296, 112, 32], content: {text: '【待填：目标三，≤8字】', style: '$body', bold: true, align: [left, middle]}}
+- {elementId: goal-3-axis, elementType: line, bounds: [192, 312, 240, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 3}}
+- {elementId: goal-3-target, elementType: line, bounds: [392, 300, 0, 24], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$muted', width: 2}}
+- {elementId: goal-3-actual, elementType: shape, shapeName: ellipse, bounds: [400, 304, 16, 16], fill: {type: solid, color: '$secondary'}}
+- {elementId: goal-3-values, elementType: text, bounds: [448, 296, 136, 32], content: {text: '【待填：实际/目标，≤8字】', style: '$body', align: [right, middle]}}
+- {elementId: goal-4-name, elementType: text, bounds: [64, 352, 112, 32], content: {text: '【待填：目标四，≤8字】', style: '$body', bold: true, align: [left, middle]}}
+- {elementId: goal-4-axis, elementType: line, bounds: [192, 368, 240, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 3}}
+- {elementId: goal-4-target, elementType: line, bounds: [392, 356, 0, 24], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$muted', width: 2}}
+- {elementId: goal-4-actual, elementType: shape, shapeName: ellipse, bounds: [264, 360, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: goal-4-values, elementType: text, bounds: [448, 352, 136, 32], content: {text: '【待填：实际/目标，≤8字】', style: '$body', align: [right, middle]}}
+- {elementId: scale-note, elementType: text, bounds: [64, 408, 520, 48], content: {text: '【待填：点位按目标完成度重设；最大差距及影响，≤40字】', style: '$caption', align: [left, top]}}
+- {elementId: main-divider, elementType: line, bounds: [616, 144, 0, 312], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: reason-1-no, elementType: text, bounds: [648, 156, 40, 24], content: {text: '01', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: reason-1-title, elementType: text, bounds: [696, 156, 200, 28], content: {text: '【待填：差距主因，≤12字】', style: '$h3', align: [left, middle]}}
+- {elementId: reason-1-text, elementType: text, bounds: [648, 188, 248, 84], content: {text: '【待填：对应事实、差距规模与影响，≤52字】', style: '$body', align: [left, top]}}
+- {elementId: reason-rule, elementType: line, bounds: [648, 288, 248, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: reason-2-no, elementType: text, bounds: [648, 304, 40, 24], content: {text: '02', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: reason-2-title, elementType: text, bounds: [696, 304, 200, 28], content: {text: '【待填：追回路径，≤12字】', style: '$h3', align: [left, middle]}}
+- {elementId: reason-2-text, elementType: text, bounds: [648, 336, 248, 84], content: {text: '【待填：下期行动、责任人与预计验收时间，≤52字】', style: '$body', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 680, 18], content: {text: '【待填：来源 · 数据周期 · 口径，≤44字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

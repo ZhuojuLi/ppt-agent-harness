@@ -1,0 +1,25 @@
+pageType: content
+pattern: table
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker-dash, elementType: shape, shapeName: rect, bounds: [60, 44, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: kicker, elementType: text, bounds: [88, 36, 520, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [60, 58, 840, 40], content: {text: '【待填：结论式标题，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [60, 112, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: lead, elementType: text, bounds: [60, 132, 840, 28], content: {text: '【待填：表格要回答的问题】', style: '$lead', align: [left, middle]}}
+- elementId: table
+  elementType: table
+  style: '$clean'
+  bounds: [60, 166, 840, 280]
+  columnWidths: [0.22, 0.30, 0.30, 0.18]
+  rowHeights: [0.16, 0.21, 0.21, 0.21, 0.21]
+  rows:
+  - [{text: 【待填：对象】}, {text: 【待填：维度1】}, {text: 【待填：维度2】}, {text: 【待填：结论】}]
+  - [{text: 【待填】, bold: true}, {text: 【待填】}, {text: 【待填】}, {text: 【待填】, color: '$accent', bold: true}]
+  - [{text: 【待填】, bold: true}, {text: 【待填】}, {text: 【待填】}, {text: 【待填】}]
+  - [{text: 【待填】, bold: true}, {text: 【待填】}, {text: 【待填】}, {text: 【待填】}]
+  - [{text: 【待填】, bold: true}, {text: 【待填】}, {text: 【待填】}, {text: 【待填】}]
+- {elementId: table-note, elementType: text, bounds: [60, 456, 840, 23], content: {text: '【待填：读表提示——强调色那一格为什么重要】', style: '$note', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [60, 506, 600, 16], content: {text: '【待填：来源/口径/提示；无则删除此元素】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [818, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [844, 506, 56, 16], content: {text: '09 / 10', style: '$foot', align: [right, middle]}}

@@ -1,0 +1,24 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 640, 18], content: {text: 'FEEDBACK · 参考答案与纠错', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：反馈要点标题，≤22字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 116, 848, 2], fill: {type: solid, color: '$line'}}
+- {elementId: answer-label, elementType: text, bounds: [56, 144, 304, 24], content: {text: '参考答案', style: '$tag', align: [left, middle]}}
+- {elementId: answer, elementType: text, bounds: [56, 184, 304, 96], content: {text: '【待填：正确选择或操作结果，≤40字】', style: '$h3', align: [left, top]}}
+- {elementId: feedback-divider, elementType: line, bounds: [392, 144, 0, 152], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: reason-label, elementType: text, bounds: [432, 144, 472, 24], content: {text: '为什么这样判断', style: '$tag', align: [left, middle]}}
+- {elementId: reason-1-num, elementType: text, bounds: [432, 184, 40, 24], content: {text: '01', style: '$tag', align: [left, middle]}}
+- {elementId: reason-1, elementType: text, bounds: [480, 176, 424, 48], content: {text: '【待填：理由与对应事实，≤32字】', style: '$body', align: [left, top]}}
+- {elementId: reason-2-num, elementType: text, bounds: [432, 232, 40, 24], content: {text: '02', style: '$tag', align: [left, middle]}}
+- {elementId: reason-2, elementType: text, bounds: [480, 224, 424, 48], content: {text: '【待填：理由与对应规则，≤32字】', style: '$body', align: [left, top]}}
+- {elementId: reason-3-num, elementType: text, bounds: [432, 280, 40, 24], content: {text: '03', style: '$tag', align: [left, middle]}}
+- {elementId: reason-3, elementType: text, bounds: [480, 272, 424, 48], content: {text: '【待填：如何验证结果正确，≤32字】', style: '$body', align: [left, top]}}
+- {elementId: error-label, elementType: text, bounds: [56, 336, 304, 22], content: {text: '错因定位', style: '$tag', align: [left, middle]}}
+- {elementId: error-text, elementType: text, bounds: [56, 368, 304, 72], content: {text: '【待填：常见答案错在哪一步，≤44字】', style: '$body', align: [left, top]}}
+- {elementId: next-label, elementType: text, bounds: [432, 336, 472, 22], content: {text: '下次这样自检', style: '$tag', align: [left, middle]}}
+- {elementId: next-check, elementType: text, bounds: [432, 368, 472, 72], content: {text: '【待填：下次作答前后的检查方法，≤44字】', style: '$body', align: [left, top]}}
+- {elementId: feedback-note, elementType: text, bounds: [56, 456, 848, 24], content: {text: '【待填：需要重练的条件或迁移提醒，≤32字】', style: '$caption', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 680, 18], content: {text: '【待填：答案依据 · 制度/资料版本；无则删除，≤53字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [808, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 64, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

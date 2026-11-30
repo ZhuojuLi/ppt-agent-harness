@@ -1,0 +1,16 @@
+pageType: cover
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: cover-image, elementType: image, bounds: [512, 0, 448, 540], src: '【待填：media/学习情境.jpg（能帮助进入课程任务的真图；无合适图则删除本元素与 cover-fade、cover-fade-foot，并重构右侧）】', fit: {mode: cover}}
+- {elementId: cover-fade, elementType: shape, shapeName: rect, bounds: [512, 0, 256, 540], fill: {type: gradient, angle: 0, stops: [{color: '$bg', position: 0, opacity: 1}, {color: '$bg', position: 0.3, opacity: 0.88}, {color: '$bg', position: 1, opacity: 0}]}}
+- {elementId: cover-fade-foot, elementType: shape, shapeName: rect, bounds: [512, 440, 448, 100], fill: {type: gradient, angle: 90, stops: [{color: '$bg', position: 0, opacity: 0}, {color: '$bg', position: 1, opacity: 0.85}]}}
+- {elementId: kicker, elementType: text, bounds: [56, 48, 504, 20], content: {text: 'COURSE · 学习课件', style: '$kicker', align: [left, middle]}}
+- {elementId: accent-rule, elementType: shape, shapeName: rect, bounds: [56, 88, 56, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: title, elementType: text, bounds: [56, 112, 504, 108], content: {text: '【待填：课程名称，≤20字】', style: '$display', align: [left, top]}}
+- {elementId: audience, elementType: text, bounds: [56, 232, 504, 52], content: {text: '【待填：学习对象与真实应用场景，≤24字】', style: '$lead', align: [left, top]}}
+- {elementId: outcome-label, elementType: text, bounds: [56, 320, 504, 22], content: {text: '学完后，你能够', style: '$tag', align: [left, middle]}}
+- {elementId: outcome-1-num, elementType: text, bounds: [56, 360, 40, 28], content: {text: '01', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: outcome-1, elementType: text, bounds: [104, 360, 456, 48], content: {text: '【待填：一项可观察的退出能力，≤22字】', style: '$body', align: [left, top]}}
+- {elementId: outcome-2-num, elementType: text, bounds: [56, 424, 40, 28], content: {text: '02', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: outcome-2, elementType: text, bounds: [104, 424, 456, 48], content: {text: '【待填：另一项可观察的退出能力，≤22字】', style: '$body', align: [left, top]}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 64, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

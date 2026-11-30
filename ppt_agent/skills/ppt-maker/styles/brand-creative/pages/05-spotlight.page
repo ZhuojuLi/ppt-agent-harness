@@ -1,0 +1,15 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 34, 640, 18], content: {text: 'WORKS · 【待填：展品/作品类别，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 58, 848, 48], content: {text: '【待填：两件主体共同说明什么，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 118, 56, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: artifact-image-1, elementType: image, bounds: [56, 144, 440, 240], src: '【待填：media/作品、产品、文物或场景真图一.jpg】', fit: {mode: cover}}
+- {elementId: artifact-image-2, elementType: image, bounds: [544, 144, 360, 240], src: '【待填：media/作品、产品、文物或场景真图二.jpg】', fit: {mode: cover}}
+- {elementId: artifact-title-1, elementType: text, bounds: [56, 392, 440, 52], content: {text: '【待填：主体一题名 · 年代/媒介，≤22字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: artifact-note-1, elementType: text, bounds: [56, 448, 440, 44], content: {text: '【待填：主体一的一个可观察细节，≤36字】', style: '$caption', align: [left, top]}}
+- {elementId: artifact-title-2, elementType: text, bounds: [544, 392, 360, 52], content: {text: '【待填：主体二题名 · 年代/媒介，≤22字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: artifact-note-2, elementType: text, bounds: [544, 448, 360, 44], content: {text: '【待填：主体二的一个可观察细节，≤36字】', style: '$caption', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 648, 18], content: {text: '【待填：两图来源 · 作者/摄影者 · 访问日期，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [812, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '05 / 12', style: '$foot', align: [right, middle]}}

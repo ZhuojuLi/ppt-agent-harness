@@ -1,0 +1,19 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [64, 38, 600, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 60, 832, 44], content: {text: '【待填：结论式标题，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 116, 40, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: lead, elementType: text, bounds: [64, 134, 832, 30], content: {text: '【待填：读者要记住的结论，一句话】', style: '$lead', align: [left, middle]}}
+- {elementId: num-1, elementType: text, bounds: [64, 196, 260, 90], content: {text: '【待填：数字+单位】', style: '$num', align: [left, middle]}}
+- {elementId: label-1, elementType: text, bounds: [64, 296, 260, 80], content: {text: '【待填：指标名与口径，≤24字】', style: '$num_label', align: [left, top]}}
+- {elementId: num-2, elementType: text, bounds: [360, 196, 260, 90], content: {text: '【待填：数字+单位】', style: '$num', align: [left, middle]}}
+- {elementId: label-2, elementType: text, bounds: [360, 296, 260, 80], content: {text: '【待填：指标名与口径，≤24字】', style: '$num_label', align: [left, top]}}
+- {elementId: num-3, elementType: text, bounds: [656, 196, 260, 90], content: {text: '【待填：数字+单位】', style: '$num', align: [left, middle]}}
+- {elementId: label-3, elementType: text, bounds: [656, 296, 260, 80], content: {text: '【待填：指标名与口径，≤24字】', style: '$num_label', align: [left, top]}}
+- {elementId: sep-1, elementType: line, bounds: [340, 200, 0, 150], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: sep-2, elementType: line, bounds: [636, 200, 0, 150], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: takeaway, elementType: text, bounds: [64, 392, 832, 48], content: {text: '【待填：这些数字意味着什么，一句话；无则删除】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 640, 18], content: {text: '【待填：来源 · 时点 · 口径（必填）】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

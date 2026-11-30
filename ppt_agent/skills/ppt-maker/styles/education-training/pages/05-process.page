@@ -1,0 +1,34 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 640, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：动作＋对象标题，≤22字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 116, 848, 2], fill: {type: solid, color: '$line'}}
+- {elementId: lead, elementType: text, bounds: [56, 136, 848, 32], content: {text: '【待填：先沿主路径做，再看每步检查，≤32字】', style: '$lead', align: [left, middle]}}
+- {elementId: process-line, elementType: line, bounds: [72, 200, 784, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 2}, endArrow: triangle}
+- {elementId: step-1-num, elementType: shape, shapeName: ellipse, bounds: [56, 184, 32, 32], fill: {type: solid, color: '$accent'}}
+- {elementId: step-1-num-text, elementType: text, bounds: [56, 184, 32, 32], content: {text: '1', style: '$tag', color: '$bg', fontSize: 14, align: [center, middle]}}
+- {elementId: step-1-name, elementType: text, bounds: [56, 224, 176, 32], content: {text: '【待填：步骤名，≤8字】', style: '$h3', align: [left, middle]}}
+- {elementId: step-1-action, elementType: text, bounds: [56, 264, 176, 72], content: {text: '【待填：具体动作与判断依据，≤24字】', style: '$body', align: [left, top]}}
+- {elementId: step-1-check, elementType: text, bounds: [56, 344, 176, 48], content: {text: '【待填：如何确认做对，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: step-2-num, elementType: shape, shapeName: ellipse, bounds: [280, 184, 32, 32], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: step-2-num-text, elementType: text, bounds: [280, 184, 32, 32], content: {text: '2', style: '$tag', fontSize: 14, align: [center, middle]}}
+- {elementId: step-2-name, elementType: text, bounds: [280, 224, 192, 32], content: {text: '【待填：步骤名，≤8字】', style: '$h3', align: [left, middle]}}
+- {elementId: step-2-action, elementType: text, bounds: [280, 264, 192, 72], content: {text: '【待填：具体动作与判断依据，≤24字】', style: '$body', align: [left, top]}}
+- {elementId: step-2-check, elementType: text, bounds: [280, 344, 192, 48], content: {text: '【待填：如何确认做对，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: step-3-num, elementType: shape, shapeName: ellipse, bounds: [520, 184, 32, 32], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: step-3-num-text, elementType: text, bounds: [520, 184, 32, 32], content: {text: '3', style: '$tag', fontSize: 14, align: [center, middle]}}
+- {elementId: step-3-name, elementType: text, bounds: [520, 224, 160, 32], content: {text: '【待填：步骤名，≤8字】', style: '$h3', align: [left, middle]}}
+- {elementId: step-3-action, elementType: text, bounds: [520, 264, 160, 72], content: {text: '【待填：具体动作与判断依据，≤24字】', style: '$body', align: [left, top]}}
+- {elementId: step-3-check, elementType: text, bounds: [520, 344, 160, 48], content: {text: '【待填：如何确认做对，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: step-4-num, elementType: shape, shapeName: ellipse, bounds: [728, 184, 32, 32], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: step-4-num-text, elementType: text, bounds: [728, 184, 32, 32], content: {text: '4', style: '$tag', fontSize: 14, align: [center, middle]}}
+- {elementId: step-4-name, elementType: text, bounds: [728, 224, 176, 32], content: {text: '【待填：步骤名，≤8字】', style: '$h3', align: [left, middle]}}
+- {elementId: step-4-action, elementType: text, bounds: [728, 264, 176, 72], content: {text: '【待填：具体动作与判断依据，≤24字】', style: '$body', align: [left, top]}}
+- {elementId: step-4-check, elementType: text, bounds: [728, 344, 176, 48], content: {text: '【待填：如何确认做对，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: exception-rule, elementType: shape, shapeName: rect, bounds: [56, 416, 4, 48], fill: {type: solid, color: '$accent'}}
+- {elementId: exception-label, elementType: text, bounds: [80, 416, 112, 48], content: {text: '异常出口', style: '$tag', align: [left, middle]}}
+- {elementId: exception, elementType: text, bounds: [208, 416, 696, 48], content: {text: '【待填：哪类异常回到哪一步或向谁求助，≤44字】', style: '$body', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 680, 18], content: {text: '【待填：流程来源 · 版本/日期；无则删除，≤53字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [808, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 64, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

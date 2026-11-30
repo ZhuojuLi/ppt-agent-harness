@@ -1,0 +1,35 @@
+pageType: content
+pattern: list
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker-dash, elementType: shape, shapeName: rect, bounds: [60, 44, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: kicker, elementType: text, bounds: [88, 36, 520, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [60, 58, 840, 40], content: {text: '【待填：结论式标题，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [60, 112, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: group-1-bar, elementType: shape, shapeName: rect, bounds: [60, 140, 400, 3], fill: {type: solid, color: '$primary'}}
+- {elementId: group-1, elementType: text, bounds: [60, 152, 400, 28], content: {text: '【待填：分组名】', style: '$h3', color: '$primary', align: [left, middle]}}
+- {elementId: group-1-lead, elementType: text, bounds: [60, 178, 400, 23], content: {text: '【待填：这一组的一句限定；无则删除】', style: '$note', align: [left, middle]}}
+- {elementId: item-1-num, elementType: text, bounds: [60, 214, 30, 24], content: {text: '01', style: '$group', color: '$primary', align: [left, middle]}}
+- {elementId: item-1, elementType: text, bounds: [94, 214, 366, 28], content: {text: '【待填：一行加粗主张】', style: '$h3', align: [left, middle]}}
+- {elementId: item-1-note, elementType: text, bounds: [94, 242, 366, 44], content: {text: '【待填：具体做法/事实/证据，1-2行】', style: '$note', align: [left, top]}}
+- {elementId: item-2-num, elementType: text, bounds: [60, 302, 30, 24], content: {text: '02', style: '$group', color: '$primary', align: [left, middle]}}
+- {elementId: item-2, elementType: text, bounds: [94, 302, 366, 28], content: {text: '【待填：一行加粗主张】', style: '$h3', align: [left, middle]}}
+- {elementId: item-2-note, elementType: text, bounds: [94, 330, 366, 44], content: {text: '【待填：具体做法/事实/证据，1-2行】', style: '$note', align: [left, top]}}
+- {elementId: item-3-num, elementType: text, bounds: [60, 390, 30, 24], content: {text: '03', style: '$group', color: '$primary', align: [left, middle]}}
+- {elementId: item-3, elementType: text, bounds: [94, 390, 366, 28], content: {text: '【待填：一行加粗主张】', style: '$h3', align: [left, middle]}}
+- {elementId: item-3-note, elementType: text, bounds: [94, 418, 366, 44], content: {text: '【待填：具体做法/事实/证据，1-2行】', style: '$note', align: [left, top]}}
+- {elementId: group-2-bar, elementType: shape, shapeName: rect, bounds: [500, 140, 400, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: group-2, elementType: text, bounds: [500, 152, 400, 28], content: {text: '【待填：分组名】', style: '$h3', color: '$accent', align: [left, middle]}}
+- {elementId: group-2-lead, elementType: text, bounds: [500, 178, 400, 23], content: {text: '【待填：这一组的一句限定；无则删除】', style: '$note', align: [left, middle]}}
+- {elementId: item-4-num, elementType: text, bounds: [500, 214, 30, 24], content: {text: '04', style: '$group', color: '$primary', align: [left, middle]}}
+- {elementId: item-4, elementType: text, bounds: [534, 214, 366, 28], content: {text: '【待填：一行加粗主张】', style: '$h3', align: [left, middle]}}
+- {elementId: item-4-note, elementType: text, bounds: [534, 242, 366, 44], content: {text: '【待填：具体做法/事实/证据，1-2行】', style: '$note', align: [left, top]}}
+- {elementId: item-5-num, elementType: text, bounds: [500, 302, 30, 24], content: {text: '05', style: '$group', color: '$primary', align: [left, middle]}}
+- {elementId: item-5, elementType: text, bounds: [534, 302, 366, 28], content: {text: '【待填：一行加粗主张】', style: '$h3', align: [left, middle]}}
+- {elementId: item-5-note, elementType: text, bounds: [534, 330, 366, 44], content: {text: '【待填：具体做法/事实/证据，1-2行】', style: '$note', align: [left, top]}}
+- {elementId: item-6-num, elementType: text, bounds: [500, 390, 30, 24], content: {text: '06', style: '$group', color: '$primary', align: [left, middle]}}
+- {elementId: item-6, elementType: text, bounds: [534, 390, 366, 28], content: {text: '【待填：一行加粗主张】', style: '$h3', align: [left, middle]}}
+- {elementId: item-6-note, elementType: text, bounds: [534, 418, 366, 44], content: {text: '【待填：具体做法/事实/证据，1-2行】', style: '$note', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [60, 506, 600, 16], content: {text: '【待填：来源/口径/提示；无则删除此元素】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [818, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [844, 506, 56, 16], content: {text: '04 / 10', style: '$foot', align: [right, middle]}}

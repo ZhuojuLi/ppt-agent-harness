@@ -1,0 +1,39 @@
+{
+ "baseline": "public-v1",
+ "frozen": {
+  "deck_init.py": "958cd9c4516cb36a37868a5d1437ece128588e5a4cbe6324fcfc130de878afa6",
+  "skills/ppt-maker/references/create.md": "7bcd8f548618c2fabad68177f75ee2af7609c611481ed16dfd249a2c68dc586d",
+  "skills/ppt-maker/references/design.md": "cb6df80b8f15c54feb913277bed4bc6b6bfcce20fc622da9f8a88c23169f11a5",
+  "skills/ppt-maker/scripts/starter.py": "1fd9a67999c530e27e91b891af7f325b2ea9435a01d8a2ce3b91a8e5faaa7d9e",
+  "skills/ppt-maker/assets/skeleton/deck.pptd": "11acf0bbbcacd8e197a092a213ee7fa9b495f76ad8e5de9bca30f8cb5148f61f",
+  "skills/ppt-maker/assets/skeleton/pages/01-cover.page": "e787d408ee9e170004e5c2ac0d5e1c0ccbb8a52317b189c5219a60c42b5eef0b",
+  "skills/ppt-maker/assets/skeleton/pages/02-toc.page": "487cb00aa523eb30efa5dbbaebba73ea4cfcbcaf9445f22b6e47928dacfffc1a",
+  "skills/ppt-maker/assets/skeleton/pages/03-divider.page": "eb14f14d807e11cea1501dfae8274be49615e87ffad3b2336fbe7b7b942b48a7",
+  "skills/ppt-maker/assets/skeleton/pages/04-content-list.page": "030f8dddd4138ab2b10bb8dc2d70ddb18da2c01115a3233da454f2ff313c405c",
+  "skills/ppt-maker/assets/skeleton/pages/05-content-chart.page": "85c968d0f71f6ede78cc7d192e6bca65da8d259aaa87cb8ff0897e4b64b4ff70",
+  "skills/ppt-maker/assets/skeleton/pages/06-content-process.page": "d2914bc9a0d48109b0811b95b02cc72f9bc74064991c58d7e5a8dccad8808530",
+  "skills/ppt-maker/assets/skeleton/pages/07-content-cards.page": "e6540baf045cca6da69e255be2bf50aea75ac4761205319b4003564b5d74bf40",
+  "skills/ppt-maker/assets/skeleton/pages/08-content-table.page": "5f748df9bf54d6433061f193aaa71b2118efb982a42395794038d0339d5b450f",
+  "skills/ppt-maker/assets/skeleton/pages/09-end.page": "9ad4fb55be4cc34334a13039c3d12945b8c8aae942b6ad04a9d49c2e6bd401fe",
+  "skills/ppt-maker/assets/skeleton/pages/10-content-kpi.page": "10f8422221c48513f201b791dc2ab4407c00d27084e7454e4cb6b12834193f51",
+  "<creation system prompt>": "ec3bcdf4bf898aaa29270b4c6134c78d05dcef745aad8d0fbfd562711edcd7fa",
+  "<creation tool schemas>": "7a8b1b702a70ea7bed36822d638ce23c8255ed7c95b9501712b7becaec74b691"
+ },
+ "shared": {
+  "agent.py": "5dba81543930c5a218a486c8358993eaf4df7be8cd19a8522836b2aff44f6d5f",
+  "tools.py": "01786b1899dbae698bcbf61fff9650a157da2381eaf71959696973abf9976f15",
+  "pptd.py": "82a7bcc2dad13d7a299860d6bf717908453cd9eab1cb12f3302258abe1155d83",
+  "render_checks.py": "ca740ca46bfea871fcd847ce008830bbc87da425c6c7718a7019dee0c5e015a5",
+  "presentation.py": "508a37996db30b5f813101b8a3c6dce92e7ac3eb416cdf0fcea92decf65cfad9",
+  "provider.py": "21912328443c8a16f8153ae6356155b3f3e400a9a2239a27520dc67394c6ea9d",
+  "pptd_backend/pptd.py": "b676316ce31dd1598b2c68a6722697ff4cac197ca7c6eab890c5e3cb100ada4a",
+  "pptd_backend/convert.py": "58ef94de31f101066bf7066864158552c58aab021882c78bbec65e2f479e7c39",
+  "pptd_backend/render.py": "5fca62ddddb6fbd7c814723afc359e443e5ea34e1b0e4dbc69ca3bb91b805163",
+  "pptd_backend/diagnostics.py": "9acc8fcb4d877005fa06d4c411adec2dcb2b029277970d9fd86233174ccf7dc2",
+  "web_search.py": "8b093da712f5eb3327402e2c61f0ff71bf3fa271d7d19d47af8968434ecec00d",
+  "skills/ppt-maker/SKILL.md": "89a7544b83f696645dea803e3e5e0d7ea8ce465c1d8bf40cf0b40181cac80788",
+  "skills/ppt-maker/references/pptd.md": "4d1fa1d60248189c6c593287ab4570d1f26b542ce2aa2bd7b94a8fdc0bcf3d1b",
+  "skills/ppt-maker/references/review.md": "a461e9576f22c6b15508d8a451a84abbb60b94e6183057ae285accf813cac21c",
+  "skills/ppt-maker/references/native-pptx.md": "76b6f2b985be548c0ff2aa23ecc53f16b1d7179b04cb72b19a96e3165068ceeb"
+ }
+}

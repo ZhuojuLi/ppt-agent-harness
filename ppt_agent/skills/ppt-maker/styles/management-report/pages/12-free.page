@@ -1,0 +1,6 @@
+pageType: content
+headerless: true
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: title, elementType: text, bounds: [64, 56, 832, 56], content: {text: '【待填：本页管理结论，≤24字；按构图重写整页】', style: '$title', align: [left, middle]}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

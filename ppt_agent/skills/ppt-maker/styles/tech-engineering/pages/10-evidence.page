@@ -1,0 +1,20 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 30, 640, 20], content: {text: '08 · 【待填：截图/日志/配置】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 56], content: {text: '【待填：证据支持的判断，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 120, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: evidence-frame, elementType: shape, shapeName: rect, bounds: [56, 144, 560, 328], fill: {type: solid, color: '$panel'}, border: {color: '$line', width: 1}}
+- {elementId: evidence-image, elementType: image, bounds: [64, 152, 544, 312], src: '【待填：media/监控、日志或界面证据.png；紧密裁剪并脱敏】', fit: {mode: contain}}
+- {elementId: callout-1-num, elementType: text, bounds: [648, 152, 40, 24], content: {text: '01', style: '$tag', align: [left, middle]}}
+- {elementId: callout-1, elementType: text, bounds: [696, 144, 208, 72], content: {text: '【待填：看哪个字段/曲线及其含义，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: callout-rule-1, elementType: line, bounds: [648, 232, 256, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: callout-2-num, elementType: text, bounds: [648, 256, 40, 24], content: {text: '02', style: '$tag', align: [left, middle]}}
+- {elementId: callout-2, elementType: text, bounds: [696, 248, 208, 72], content: {text: '【待填：异常/变化与发生时间，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: callout-rule-2, elementType: line, bounds: [648, 336, 256, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: callout-3-num, elementType: text, bounds: [648, 360, 40, 24], content: {text: '03', style: '$tag', align: [left, middle]}}
+- {elementId: callout-3, elementType: text, bounds: [696, 352, 208, 72], content: {text: '【待填：证据限制/不能推出什么，≤36字】', style: '$body', color: '$accent', align: [left, top]}}
+- {elementId: evidence-caption, elementType: text, bounds: [648, 440, 256, 32], content: {text: '【待填：组件/版本/时间戳，≤20字】', style: '$mono', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 504, 680, 20], content: {text: '【待填：来源 · 采集时间 · 环境 · 脱敏说明，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 514, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [848, 502, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

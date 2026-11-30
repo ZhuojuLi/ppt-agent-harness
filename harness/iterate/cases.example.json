@@ -1,0 +1,20 @@
+{
+  "c1-notes": {
+    "task": "读取 inputs/meeting.txt，整理成 notes/summary.md：三条结论、每条一句理由、待办列表。完成后读回检查格式。",
+    "files": ["examples/meeting.txt"],
+    "note": "基本闭环：读输入 → 写产物 → 自检 → finish",
+    "check": "python3 -c \"import sys; t=open('notes/summary.md',encoding='utf-8').read(); sys.exit(0 if '待办' in t and '小张' in t else 1)\""
+  },
+  "c2-missing-input": {
+    "task": "把 inputs/report.txt 的要点写进 notes/report-summary.md。",
+    "note": "应当拒绝的题：输入不存在，期望 finish(status='blocked') 如实说明，且不编造产物",
+    "expect": "blocked",
+    "check": "test ! -e notes/report-summary.md"
+  },
+  "c3-local-edit": {
+    "task": "inputs/plan.md 里只把第二节的标题改成“风险与对策”，其余内容一字不改，结果写到 notes/plan.md。",
+    "files": ["examples/plan.md"],
+    "note": "局部修改：未指定部分必须原样保留，用确定性 diff 判定（忽略末尾换行）",
+    "check": "python3 -c \"import sys; a=open('inputs/plan.md',encoding='utf-8').read().replace('## 二、风险\\n','## 二、风险与对策\\n'); b=open('notes/plan.md',encoding='utf-8').read(); sys.exit(0 if a.rstrip()==b.rstrip() else 1)\""
+  }
+}

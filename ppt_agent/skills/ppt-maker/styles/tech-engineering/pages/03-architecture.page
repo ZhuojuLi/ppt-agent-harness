@@ -1,0 +1,33 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 30, 640, 20], content: {text: '01 · 【待填：架构/数据流】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 56], content: {text: '【待填：结构判断，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 120, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: external-label, elementType: text, bounds: [56, 144, 112, 20], content: {text: '外部输入', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: external-1, elementType: text, bounds: [56, 192, 112, 48], content: {text: '【待填：调用方，≤10字】', style: '$body', align: [left, middle]}}
+- {elementId: external-2, elementType: text, bounds: [56, 312, 112, 48], content: {text: '【待填：事件源，≤10字】', style: '$body', align: [left, middle]}}
+- {elementId: input-arrow, elementType: line, bounds: [168, 216, 40, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 2}, endArrow: triangle}
+- {elementId: event-arrow, elementType: line, bounds: [168, 336, 40, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$secondary', width: 1.5}, endArrow: triangle}
+- {elementId: system-boundary, elementType: shape, shapeName: rect, bounds: [208, 144, 480, 280], fill: {type: solid, color: '$panel', opacity: 0.35}, border: {color: '$secondary', width: 1.25}}
+- {elementId: boundary-label, elementType: text, bounds: [224, 152, 256, 20], content: {text: '【待填：系统/信任边界，≤16字】', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: layer-1, elementType: shape, shapeName: rect, bounds: [232, 184, 424, 56], fill: {type: solid, color: '$bg'}, border: {color: '$line', width: 1}}
+- {elementId: layer-1-name, elementType: text, bounds: [248, 184, 144, 56], content: {text: '【待填：接入层，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: layer-1-note, elementType: text, bounds: [408, 184, 224, 56], content: {text: '【待填：协议/限流/校验，≤20字】', style: '$caption', align: [left, middle]}}
+- {elementId: call-arrow-1, elementType: line, bounds: [448, 240, 0, 32], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$accent', width: 2}, endArrow: triangle}
+- {elementId: layer-2, elementType: shape, shapeName: rect, bounds: [232, 272, 424, 56], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 1.5}}
+- {elementId: layer-2-name, elementType: text, bounds: [248, 272, 144, 56], content: {text: '【待填：核心服务，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: layer-2-note, elementType: text, bounds: [408, 272, 224, 56], content: {text: '【待填：状态/幂等/关键路径，≤20字】', style: '$caption', align: [left, middle]}}
+- {elementId: call-arrow-2, elementType: line, bounds: [448, 328, 0, 32], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$secondary', width: 1.5}, endArrow: triangle}
+- {elementId: layer-3, elementType: shape, shapeName: rect, bounds: [232, 360, 424, 56], fill: {type: solid, color: '$bg'}, border: {color: '$line', width: 1}}
+- {elementId: layer-3-name, elementType: text, bounds: [248, 360, 144, 56], content: {text: '【待填：数据层，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: layer-3-note, elementType: text, bounds: [408, 360, 224, 56], content: {text: '【待填：存储/消息/缓存，≤20字】', style: '$caption', align: [left, middle]}}
+- {elementId: dependency-arrow, elementType: line, bounds: [688, 300, 40, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 1.5}, endArrow: triangle}
+- {elementId: dependency-label, elementType: text, bounds: [736, 144, 160, 20], content: {text: '外部依赖', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: dependency-1, elementType: text, bounds: [736, 192, 160, 48], content: {text: '【待填：依赖与SLA，≤16字】', style: '$body', align: [left, middle]}}
+- {elementId: dependency-2, elementType: text, bounds: [736, 280, 160, 48], content: {text: '【待填：失败域/降级，≤16字】', style: '$body', align: [left, middle]}}
+- {elementId: path-note, elementType: text, bounds: [56, 440, 400, 40], content: {text: '【待填：正常路径与协议/数据，≤32字】', style: '$caption', align: [left, top]}}
+- {elementId: exception-note, elementType: text, bounds: [504, 440, 400, 40], content: {text: '【待填：异常路径与兜底边界，≤32字】', style: '$caption', color: '$accent', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 504, 680, 20], content: {text: '【待填：来源 · 版本 · 当前/目标态，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 514, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [848, 502, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

@@ -1,0 +1,38 @@
+pageType: content
+pattern: kpi
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker-dash, elementType: shape, shapeName: rect, bounds: [60, 44, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: kicker, elementType: text, bounds: [88, 36, 520, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [60, 58, 840, 40], content: {text: '【待填：结论式标题，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [60, 112, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: lead, elementType: text, bounds: [60, 130, 840, 28], content: {text: '【待填：一句话总结这组数字说明什么】', style: '$lead', align: [left, middle]}}
+- {elementId: kpi-1, elementType: shape, shapeName: rect, bounds: [60, 168, 196, 150], fill: {type: solid, color: '$panel'}}
+- {elementId: kpi-1-bar, elementType: shape, shapeName: rect, bounds: [60, 168, 196, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: kpi-1-label, elementType: text, bounds: [78, 186, 160, 18], content: {text: '【待填：指标名】', style: '$group', align: [left, middle]}}
+- {elementId: kpi-1-num, elementType: text, bounds: [78, 212, 160, 52], content: {text: '【待填】', style: '$num', color: '$accent', align: [left, middle]}}
+- {elementId: kpi-1-note, elementType: text, bounds: [78, 270, 160, 40], content: {text: '【待填：单位·同比/环比·口径】', style: '$note', align: [left, top]}}
+- {elementId: kpi-2, elementType: shape, shapeName: rect, bounds: [276, 168, 196, 150], fill: {type: solid, color: '$panel'}}
+- {elementId: kpi-2-bar, elementType: shape, shapeName: rect, bounds: [276, 168, 196, 3], fill: {type: solid, color: '$primary'}}
+- {elementId: kpi-2-label, elementType: text, bounds: [294, 186, 160, 18], content: {text: '【待填：指标名】', style: '$group', align: [left, middle]}}
+- {elementId: kpi-2-num, elementType: text, bounds: [294, 212, 160, 52], content: {text: '【待填】', style: '$num', color: '$primary', align: [left, middle]}}
+- {elementId: kpi-2-note, elementType: text, bounds: [294, 270, 160, 40], content: {text: '【待填：单位·同比/环比·口径】', style: '$note', align: [left, top]}}
+- {elementId: kpi-3, elementType: shape, shapeName: rect, bounds: [492, 168, 196, 150], fill: {type: solid, color: '$panel'}}
+- {elementId: kpi-3-bar, elementType: shape, shapeName: rect, bounds: [492, 168, 196, 3], fill: {type: solid, color: '$primary'}}
+- {elementId: kpi-3-label, elementType: text, bounds: [510, 186, 160, 18], content: {text: '【待填：指标名】', style: '$group', align: [left, middle]}}
+- {elementId: kpi-3-num, elementType: text, bounds: [510, 212, 160, 52], content: {text: '【待填】', style: '$num', color: '$primary', align: [left, middle]}}
+- {elementId: kpi-3-note, elementType: text, bounds: [510, 270, 160, 40], content: {text: '【待填：单位·同比/环比·口径】', style: '$note', align: [left, top]}}
+- {elementId: kpi-4, elementType: shape, shapeName: rect, bounds: [708, 168, 196, 150], fill: {type: solid, color: '$panel'}}
+- {elementId: kpi-4-bar, elementType: shape, shapeName: rect, bounds: [708, 168, 196, 3], fill: {type: solid, color: '$primary'}}
+- {elementId: kpi-4-label, elementType: text, bounds: [726, 186, 160, 18], content: {text: '【待填：指标名】', style: '$group', align: [left, middle]}}
+- {elementId: kpi-4-num, elementType: text, bounds: [726, 212, 160, 52], content: {text: '【待填】', style: '$num', color: '$primary', align: [left, middle]}}
+- {elementId: kpi-4-note, elementType: text, bounds: [726, 270, 160, 40], content: {text: '【待填：单位·同比/环比·口径】', style: '$note', align: [left, top]}}
+- {elementId: insight-1-bar, elementType: shape, shapeName: rect, bounds: [60, 346, 3, 120], fill: {type: solid, color: '$accent'}}
+- {elementId: insight-1-title, elementType: text, bounds: [78, 344, 390, 28], content: {text: '【待填：解读结论】', style: '$h3', align: [left, middle]}}
+- {elementId: insight-1-text, elementType: text, bounds: [78, 374, 390, 92], content: {text: '【待填：原因/影响/下一步，2-3行，带数字】', style: '$body', align: [left, top]}}
+- {elementId: insight-2-bar, elementType: shape, shapeName: rect, bounds: [492, 346, 3, 120], fill: {type: solid, color: '$accent'}}
+- {elementId: insight-2-title, elementType: text, bounds: [510, 344, 390, 28], content: {text: '【待填：解读结论】', style: '$h3', align: [left, middle]}}
+- {elementId: insight-2-text, elementType: text, bounds: [510, 374, 390, 92], content: {text: '【待填：原因/影响/下一步，2-3行，带数字】', style: '$body', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [60, 506, 600, 16], content: {text: '【待填：数据来源与时点；演示数据须写明“示意数据”】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [818, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [844, 506, 56, 16], content: {text: '05 / 10', style: '$foot', align: [right, middle]}}

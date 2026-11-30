@@ -1,0 +1,25 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 640, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：案例要学习的判断，≤22字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 116, 848, 2], fill: {type: solid, color: '$line'}}
+- {elementId: case-label, elementType: text, bounds: [56, 144, 320, 24], content: {text: '案例情境 · 示意', style: '$tag', align: [left, middle]}}
+- {elementId: scenario, elementType: text, bounds: [56, 184, 320, 88], content: {text: '【待填：角色、任务与限制条件，≤64字】', style: '$body', align: [left, top]}}
+- {elementId: fact-label, elementType: text, bounds: [56, 288, 320, 22], content: {text: '已知事实', style: '$tag', align: [left, middle]}}
+- {elementId: fact-1, elementType: text, bounds: [56, 320, 320, 52], content: {text: '【待填：可观察事实，≤32字】', style: '$body', align: [left, top]}}
+- {elementId: fact-2, elementType: text, bounds: [56, 384, 320, 52], content: {text: '【待填：另一可观察事实，≤32字】', style: '$body', align: [left, top]}}
+- {elementId: case-divider, elementType: line, bounds: [408, 144, 0, 288], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: judgment-label, elementType: text, bounds: [448, 144, 456, 24], content: {text: '判断过程 · 不直接背答案', style: '$tag', align: [left, middle]}}
+- {elementId: judgment-1-num, elementType: text, bounds: [448, 192, 40, 28], content: {text: '01', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: judgment-1, elementType: text, bounds: [496, 184, 408, 56], content: {text: '【待填：先核对哪个事实或条件，≤28字】', style: '$body', align: [left, top]}}
+- {elementId: judgment-2-num, elementType: text, bounds: [448, 264, 40, 28], content: {text: '02', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: judgment-2, elementType: text, bounds: [496, 256, 408, 56], content: {text: '【待填：依据哪条规则做何判断，≤28字】', style: '$body', align: [left, top]}}
+- {elementId: judgment-3-num, elementType: text, bounds: [448, 336, 40, 28], content: {text: '03', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: judgment-3, elementType: text, bounds: [496, 328, 408, 56], content: {text: '【待填：采取什么行动并如何检查，≤28字】', style: '$body', align: [left, top]}}
+- {elementId: transfer-rule, elementType: shape, shapeName: rect, bounds: [448, 408, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: transfer-label, elementType: text, bounds: [448, 424, 112, 40], content: {text: '迁移规则', style: '$tag', align: [left, middle]}}
+- {elementId: transfer-text, elementType: text, bounds: [576, 416, 328, 56], content: {text: '【待填：下次遇到同类情况如何判断，≤44字】', style: '$body', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 680, 18], content: {text: '【待填：案例/规则来源；虚构案例标练习情境·示意，≤53字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [808, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 64, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

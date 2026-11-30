@@ -1,0 +1,42 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 24, 640, 20], content: {text: '08 · 【待填：章节，≤8字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 48, 848, 40], content: {text: '【待填：阶段与决策门结论，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 104, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: lead, elementType: text, bounds: [56, 120, 848, 32], content: {text: '【待填：为何按此顺序验证和投入，≤40字】', style: '$lead', align: [left, middle]}}
+- {elementId: phase-1-time, elementType: text, bounds: [56, 160, 168, 20], content: {text: '【待填：阶段一时间，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: phase-1-name, elementType: text, bounds: [56, 184, 168, 40], content: {text: '【待填：验证阶段，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: phase-1-detail, elementType: text, bounds: [56, 228, 168, 48], content: {text: '【待填：核心任务/投入，≤18字】', style: '$caption', align: [left, top]}}
+- {elementId: phase-2-time, elementType: text, bounds: [256, 160, 232, 20], content: {text: '【待填：阶段二时间，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: phase-2-name, elementType: text, bounds: [256, 184, 232, 40], content: {text: '【待填：扩展阶段，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: phase-2-detail, elementType: text, bounds: [256, 228, 232, 48], content: {text: '【待填：核心任务/投入，≤18字】', style: '$caption', align: [left, top]}}
+- {elementId: phase-3-time, elementType: text, bounds: [520, 160, 344, 20], content: {text: '【待填：阶段三时间，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: phase-3-name, elementType: text, bounds: [520, 184, 344, 40], content: {text: '【待填：规模阶段，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: phase-3-detail, elementType: text, bounds: [520, 228, 344, 48], content: {text: '【待填：核心任务/投入，≤18字】', style: '$caption', align: [left, top]}}
+- {elementId: phase-axis, elementType: line, bounds: [56, 288, 808, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$primary', width: 2}}
+- {elementId: gate-dot-1, elementType: shape, shapeName: ellipse, bounds: [216, 280, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: gate-dot-2, elementType: shape, shapeName: ellipse, bounds: [480, 280, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: gate-dot-3, elementType: shape, shapeName: ellipse, bounds: [856, 280, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: table-head, elementType: shape, shapeName: rect, bounds: [56, 320, 848, 32], fill: {type: solid, color: '$primary'}}
+- {elementId: head-stage, elementType: text, bounds: [64, 320, 80, 32], content: {text: '阶段', style: '$table_head', align: [left, middle]}}
+- {elementId: head-gate, elementType: text, bounds: [152, 320, 160, 32], content: {text: '决策门', style: '$table_head', align: [left, middle]}}
+- {elementId: head-criteria, elementType: text, bounds: [328, 320, 464, 32], content: {text: '通过 / 调整 / 停止标准', style: '$table_head', align: [left, middle]}}
+- {elementId: head-owner, elementType: text, bounds: [808, 320, 88, 32], content: {text: '责任人', style: '$table_head', align: [right, middle]}}
+- {elementId: gate-stage-1, elementType: text, bounds: [64, 356, 80, 36], content: {text: '【待填：阶段，≤8字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: gate-name-1, elementType: text, bounds: [152, 356, 160, 36], content: {text: '【待填：决策门一，≤12字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: gate-criteria-1, elementType: text, bounds: [328, 356, 464, 36], content: {text: '【待填：量化通过/停止标准，≤24字】', style: '$table', align: [left, middle]}}
+- {elementId: gate-owner-1, elementType: text, bounds: [808, 356, 88, 36], content: {text: '【待填：责任，≤8字】', style: '$table', align: [right, middle]}}
+- {elementId: gate-line-1, elementType: line, bounds: [56, 396, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.7}}
+- {elementId: gate-stage-2, elementType: text, bounds: [64, 400, 80, 36], content: {text: '【待填：阶段，≤8字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: gate-name-2, elementType: text, bounds: [152, 400, 160, 36], content: {text: '【待填：决策门二，≤12字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: gate-criteria-2, elementType: text, bounds: [328, 400, 464, 36], content: {text: '【待填：量化通过/停止标准，≤24字】', style: '$table', align: [left, middle]}}
+- {elementId: gate-owner-2, elementType: text, bounds: [808, 400, 88, 36], content: {text: '【待填：责任，≤8字】', style: '$table', align: [right, middle]}}
+- {elementId: gate-line-2, elementType: line, bounds: [56, 440, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.7}}
+- {elementId: gate-stage-3, elementType: text, bounds: [64, 444, 80, 36], content: {text: '【待填：阶段，≤8字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: gate-name-3, elementType: text, bounds: [152, 444, 160, 36], content: {text: '【待填：决策门三，≤12字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: gate-criteria-3, elementType: text, bounds: [328, 444, 464, 36], content: {text: '【待填：量化通过/停止标准，≤24字】', style: '$table', align: [left, middle]}}
+- {elementId: gate-owner-3, elementType: text, bounds: [808, 444, 88, 36], content: {text: '【待填：责任，≤8字】', style: '$table', align: [right, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 504, 680, 20], content: {text: '【待填：来源 · 时点 · 资源口径，≤42字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 512, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 504, 56, 20], content: {text: '09 / 14', style: '$foot', align: [right, middle]}}

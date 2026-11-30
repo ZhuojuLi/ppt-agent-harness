@@ -1,0 +1,42 @@
+{
+  "c8": {
+    "query": "做招聘复盘ppt",
+    "expect": "management-report"
+  },
+  "k04": {
+    "query": "把这份区域运营报告汇编做成一份管理层汇报 PPT，重点突出关键数据与结论，10 页左右。",
+    "expect": "management-report"
+  },
+  "mr-okr": {
+    "query": "做一份产品团队Q3 OKR进展汇报，说明目标完成度、关键结果差距、风险和下季度改进动作，发给部门管理层阅读。",
+    "expect": "management-report"
+  },
+  "mr-project": {
+    "query": "帮我做一份ERP上线项目复盘PPT，总结里程碑达成、延期原因、责任整改项和需要管理层协调的资源。",
+    "expect": "management-report"
+  },
+  "mr-quarter": {
+    "query": "根据附件经营台账做区域季度工作总结，突出预算达成、同比趋势、重点城市差异和下一步行动。",
+    "expect": "management-report"
+  },
+  "c6": {
+    "query": "做投标方案演示ppt",
+    "expect": null
+  },
+  "c2": {
+    "query": "财务数字化转型这个方向，帮我做个展望汇报PPT",
+    "expect": null
+  },
+  "c1": {
+    "query": "试用期快结束了，帮我弄个可填写的转正答辩用的PPT模板",
+    "expect": null
+  },
+  "v5": {
+    "query": "帮我做一份公司新人入职培训 PPT，面向 HR 和新员工，包含入职流程、文化价值观、办公系统使用、常见问题四个部分，要求有目录页和章节过渡页，12 页左右。",
+    "expect": null
+  },
+  "mr-tech-negative": {
+    "query": "做一次订单系统架构评审，讲清服务依赖、容量瓶颈、容灾方案和技术取舍。",
+    "expect": null
+  }
+}

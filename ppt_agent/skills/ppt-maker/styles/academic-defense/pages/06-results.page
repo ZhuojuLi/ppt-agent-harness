@@ -1,0 +1,26 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 600, 18], content: {text: '03 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：表格支持的比较结论，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [56, 116, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: table-label, elementType: text, bounds: [56, 136, 848, 24], content: {text: '【待填：表1｜比较对象、指标与单位，≤32字】', style: '$tag', color: '$ink', align: [left, middle]}}
+- elementId: table
+  elementType: table
+  style: {cellStyle: {fontFamily: Noto Sans CJK SC, fontSize: 15, color: '$ink'}, firstRowStyle: {fill: {type: solid, color: '$bg'}, color: '$ink', bold: true, fontSize: 15}, bodyStyles: [{fill: {type: solid, color: '$bg'}}, {fill: {type: solid, color: '$bg'}}]}
+  bounds: [56, 168, 848, 264]
+  columnWidths: [0.22, 0.25, 0.25, 0.28]
+  rowHeights: [0.18, 0.205, 0.205, 0.205, 0.205]
+  rows:
+  - [{text: '对象/假设'}, {text: '指标A'}, {text: '指标B'}, {text: '证据判断'}]
+  - [{text: '【待填：基线/目标】', bold: true}, {text: '【待填：数值+单位】'}, {text: '【待填：数值+单位】'}, {text: '【待填：参照口径】'}]
+  - [{text: '【待填：方案/组别A】', bold: true}, {text: '【待填：数值+单位】'}, {text: '【待填：数值+单位】'}, {text: '【待填：支持/不支持】', color: '$accent', bold: true}]
+  - [{text: '【待填：方案/组别B】', bold: true}, {text: '【待填：数值+单位】'}, {text: '【待填：数值+单位】'}, {text: '【待填：差异与区间】'}]
+  - [{text: '【待填：稳健性/复核】', bold: true}, {text: '【待填：数值+单位】'}, {text: '【待填：数值+单位】'}, {text: '【待填：结论是否保持】'}]
+- {elementId: table-top, elementType: line, bounds: [56, 168, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$ink', width: 1.5}}
+- {elementId: table-head, elementType: line, bounds: [56, 216, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$ink', width: 1}}
+- {elementId: table-bottom, elementType: line, bounds: [56, 432, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$ink', width: 1.5}}
+- {elementId: table-note, elementType: text, bounds: [56, 448, 848, 40], content: {text: '【待填：判读｜哪一行支持结论，显著性/误差或目标口径是什么，≤48字】', style: '$caption', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 506, 680, 20], content: {text: '【待填：数据来源 · 时点 · N=样本量 · 检验方法；示意数据须标注，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [816, 513, 16, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '06 / 12', style: '$foot', align: [right, middle]}}

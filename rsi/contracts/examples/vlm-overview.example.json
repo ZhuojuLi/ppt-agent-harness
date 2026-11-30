@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "run_id": "schema-example-not-a-real-run",
+  "event_id": "e-8",
+  "seq": 8,
+  "kind": "vlm_call",
+  "call_id": "vlm-8",
+  "parent_id": "review-round-1",
+  "logical_call_id": "overview-1",
+  "t": 4.2,
+  "at": "2026-10-18T00:00:04.200Z",
+  "start_s": 1.0,
+  "end_s": 4.2,
+  "duration_s": 3.2,
+  "stage": "visual_review",
+  "purpose": "overview",
+  "status": "completed",
+  "error": "",
+  "requested_model": "example-model",
+  "model": null,
+  "http_attempt": 1,
+  "generation_attempt": 1,
+  "http_status": 200,
+  "finish_reason": "stop",
+  "usage": null,
+  "request_ref": {
+    "path": "calls/vlm-8/request.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "response_ref": {
+    "path": "calls/vlm-8/response.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "validation_status": "valid",
+  "mode": "overview",
+  "deck_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "pages": [],
+  "overview_pages": [
+    1,
+    2,
+    3
+  ],
+  "images": [
+    {
+      "kind": "overview",
+      "page": null,
+      "path": "renders/example/overview.png",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rendered_from_deck_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "review_verdict": "unknown"
+}

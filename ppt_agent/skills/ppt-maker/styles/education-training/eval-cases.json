@@ -1,0 +1,38 @@
+{
+  "v5": {
+    "query": "帮我做一份公司新人入职培训 PPT，面向 HR 和新员工，包含入职流程、文化价值观、办公系统使用、常见问题四个部分，要求有目录页和章节过渡页，12 页左右。",
+    "expect": "education-training"
+  },
+  "case06_expense_training": {
+    "query": "把这份报销制度做成员工培训 PPT，要求清晰好记，10 页左右。",
+    "expect": "education-training"
+  },
+  "security_onboarding": {
+    "query": "给新员工做一份信息安全入职培训课件，讲清密码、钓鱼邮件、文件外发和事件上报，要有判断练习与答案解析，12页左右。",
+    "expect": "education-training"
+  },
+  "product_training": {
+    "query": "面向门店新员工制作收银系统操作培训PPT，包含登录、收款、退款、交班和常见错误，要求截图演示和上岗检查清单。",
+    "expect": "education-training"
+  },
+  "fraud_science": {
+    "query": "给社区老年人做一份识别电信诈骗的科普课件，用生活化案例讲清常见话术、正确处置和求助渠道，并安排课堂练习。",
+    "expect": "education-training"
+  },
+  "c7": {
+    "query": "生成客户提案ppt，风格别太死板",
+    "expect": null
+  },
+  "c8": {
+    "query": "做招聘复盘ppt",
+    "expect": null
+  },
+  "academic_boundary": {
+    "query": "把我的毕业论文研究方法和实验结果做成答辩PPT，突出创新点与论文贡献。",
+    "expect": null
+  },
+  "template_boundary": {
+    "query": "按我提供的公司品牌模板做一份新员工培训，严格沿用模板配色、字体和版式。",
+    "expect": null
+  }
+}

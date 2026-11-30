@@ -1,0 +1,32 @@
+pageType: content
+pattern: chart
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker-dash, elementType: shape, shapeName: rect, bounds: [60, 44, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: kicker, elementType: text, bounds: [88, 36, 520, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [60, 58, 840, 40], content: {text: '【待填：结论式标题，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [60, 112, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: chart-label, elementType: text, bounds: [60, 136, 520, 18], content: {text: '【待填：图名（单位）】', style: '$group', align: [left, middle]}}
+- elementId: chart
+  elementType: chart
+  bounds: [60, 160, 540, 320]
+  data:
+    cols: [类别, 数值]
+    rows: [[【待填A】, 3], [【待填B】, 5], [【待填C】, 4], [【待填D】, 6]]
+  series:
+  - {type: bar, name: '【待填：系列名（单位）】', encode: {x: 类别, y: 数值}, fill: '$primary', dataLabels: {show: true, content: value, fontSize: 11}}
+  legend: false
+  xAxis: {type: category, axisLine: false, label: {fontSize: 11}}
+  yAxis: {type: value, min: 0, axisLine: false, gridLine: false, label: false}
+- {elementId: takeaway-1-num, elementType: text, bounds: [640, 150, 60, 36], content: {text: '01', style: '$num', fontSize: 24, align: [left, top]}}
+- {elementId: takeaway-1, elementType: text, bounds: [700, 152, 200, 28], content: {text: '【待填：读图结论】', style: '$h3', align: [left, top]}}
+- {elementId: takeaway-1-note, elementType: text, bounds: [700, 176, 200, 64], content: {text: '【待填：数字证据，含单位】', style: '$note', align: [left, top]}}
+- {elementId: takeaway-2-num, elementType: text, bounds: [640, 258, 60, 36], content: {text: '02', style: '$num', fontSize: 24, align: [left, top]}}
+- {elementId: takeaway-2, elementType: text, bounds: [700, 260, 200, 28], content: {text: '【待填：读图结论】', style: '$h3', align: [left, top]}}
+- {elementId: takeaway-2-note, elementType: text, bounds: [700, 284, 200, 64], content: {text: '【待填：数字证据，含单位】', style: '$note', align: [left, top]}}
+- {elementId: takeaway-3-num, elementType: text, bounds: [640, 366, 60, 36], content: {text: '03', style: '$num', fontSize: 24, align: [left, top]}}
+- {elementId: takeaway-3, elementType: text, bounds: [700, 368, 200, 28], content: {text: '【待填：读图结论】', style: '$h3', align: [left, top]}}
+- {elementId: takeaway-3-note, elementType: text, bounds: [700, 392, 200, 64], content: {text: '【待填：数字证据，含单位】', style: '$note', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [60, 506, 600, 16], content: {text: '【待填：数据来源与时点；演示数据须写明“示意数据”】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [818, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [844, 506, 56, 16], content: {text: '06 / 10', style: '$foot', align: [right, middle]}}

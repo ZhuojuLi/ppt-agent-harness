@@ -1,0 +1,32 @@
+pageType: end
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: mast, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 8], fill: {type: solid, color: '$alt_bg'}}
+- {elementId: kicker, elementType: text, bounds: [64, 30, 600, 20], content: {text: 'NEXT · 【待填：决策收口，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 56, 832, 56], content: {text: '【待填：需要管理层决定什么，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 120, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: head-request, elementType: text, bounds: [120, 140, 400, 24], content: {text: '决策事项与推荐方案', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: head-owner, elementType: text, bounds: [584, 140, 136, 24], content: {text: '决策人', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: head-date, elementType: text, bounds: [752, 140, 144, 24], content: {text: '最晚决策时间', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: ask-1-no, elementType: text, bounds: [64, 176, 40, 28], content: {text: '01', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: ask-1-title, elementType: text, bounds: [120, 172, 400, 28], content: {text: '【待填：请求一，≤20字】', style: '$h3', align: [left, middle]}}
+- {elementId: ask-1-text, elementType: text, bounds: [120, 204, 400, 48], content: {text: '【待填：推荐选项、资源数量与影响，≤44字】', style: '$body', align: [left, top]}}
+- {elementId: ask-1-owner, elementType: text, bounds: [584, 176, 136, 56], content: {text: '【待填：角色/姓名，≤10字】', style: '$body', align: [left, middle]}}
+- {elementId: ask-1-date, elementType: text, bounds: [752, 176, 144, 56], content: {text: '【待填：日期，≤12字】', style: '$body', color: '$accent', bold: true, align: [left, middle]}}
+- {elementId: ask-1-rule, elementType: line, bounds: [64, 264, 832, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: ask-2-no, elementType: text, bounds: [64, 280, 40, 28], content: {text: '02', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: ask-2-title, elementType: text, bounds: [120, 276, 400, 28], content: {text: '【待填：请求二，≤20字】', style: '$h3', align: [left, middle]}}
+- {elementId: ask-2-text, elementType: text, bounds: [120, 308, 400, 48], content: {text: '【待填：推荐选项、资源数量与影响，≤44字】', style: '$body', align: [left, top]}}
+- {elementId: ask-2-owner, elementType: text, bounds: [584, 280, 136, 56], content: {text: '【待填：角色/姓名，≤10字】', style: '$body', align: [left, middle]}}
+- {elementId: ask-2-date, elementType: text, bounds: [752, 280, 144, 56], content: {text: '【待填：日期，≤12字】', style: '$body', color: '$accent', bold: true, align: [left, middle]}}
+- {elementId: ask-2-rule, elementType: line, bounds: [64, 368, 832, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: ask-3-no, elementType: text, bounds: [64, 384, 40, 28], content: {text: '03', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: ask-3-title, elementType: text, bounds: [120, 380, 400, 28], content: {text: '【待填：请求三，≤20字】', style: '$h3', align: [left, middle]}}
+- {elementId: ask-3-text, elementType: text, bounds: [120, 412, 400, 48], content: {text: '【待填：推荐选项、资源数量与影响，≤44字】', style: '$body', align: [left, top]}}
+- {elementId: ask-3-owner, elementType: text, bounds: [584, 384, 136, 56], content: {text: '【待填：角色/姓名，≤10字】', style: '$body', align: [left, middle]}}
+- {elementId: ask-3-date, elementType: text, bounds: [752, 384, 144, 56], content: {text: '【待填：日期，≤12字】', style: '$body', color: '$accent', bold: true, align: [left, middle]}}
+- {elementId: next-label, elementType: text, bounds: [64, 468, 80, 20], content: {text: '会后跟进', style: '$tag', align: [left, middle]}}
+- {elementId: next-step, elementType: text, bounds: [152, 464, 744, 28], content: {text: '【待填：纪要责任人、确认方式与首次检查点，≤44字】', style: '$caption', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 680, 18], content: {text: '【待填：依据 · 计划日期 · 资源口径，≤44字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

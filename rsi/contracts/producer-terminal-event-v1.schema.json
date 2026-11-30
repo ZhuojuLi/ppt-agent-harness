@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PPT producer terminal call event v1 (proposed)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "event_id",
+    "seq",
+    "kind",
+    "call_id",
+    "parent_id",
+    "t",
+    "at",
+    "start_s",
+    "end_s",
+    "duration_s",
+    "stage",
+    "purpose",
+    "status",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "kind": {
+      "enum": [
+        "llm_call",
+        "vlm_call",
+        "tool_call"
+      ]
+    },
+    "call_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "t": {
+      "type": "number",
+      "minimum": 0
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "start_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "end_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "duration_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "stage": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "error",
+        "cancelled"
+      ]
+    },
+    "error": {
+      "type": "string"
+    },
+    "logical_call_id": {
+      "type": "string"
+    },
+    "requested_model": {
+      "type": "string"
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "http_attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generation_attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "http_status": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 100,
+      "maximum": 599
+    },
+    "finish_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "usage": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "request_ref": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "response_ref": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "validation_status": {
+      "enum": [
+        "valid",
+        "invalid",
+        "not_run",
+        "not_applicable"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "overview",
+        "zoom",
+        "full_pages"
+      ]
+    },
+    "deck_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "uniqueItems": true
+    },
+    "overview_pages": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "uniqueItems": true
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "page",
+          "path",
+          "sha256",
+          "rendered_from_deck_sha256"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "page",
+              "overview"
+            ]
+          },
+          "page": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "rendered_from_deck_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "review_verdict": {
+      "enum": [
+        "pass",
+        "fail",
+        "unknown",
+        "not_run"
+      ]
+    }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "llm_call",
+              "vlm_call"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "logical_call_id",
+          "requested_model",
+          "model",
+          "http_attempt",
+          "generation_attempt",
+          "http_status",
+          "finish_reason",
+          "usage",
+          "request_ref",
+          "response_ref",
+          "validation_status"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "vlm_call"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mode",
+          "deck_sha256",
+          "pages",
+          "overview_pages",
+          "images",
+          "review_verdict"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "vlm_call"
+          },
+          "mode": {
+            "const": "overview"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pages": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

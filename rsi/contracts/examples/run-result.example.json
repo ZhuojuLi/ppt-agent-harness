@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "run_id": "schema-example-not-a-real-run",
+  "task_id": "example-task",
+  "chain_id": "freeform",
+  "status": "degraded",
+  "termination_reason": "review_incomplete",
+  "started_at": "2026-10-18T00:00:00Z",
+  "ended_at": "2026-10-18T00:00:10Z",
+  "duration_s": 10.0,
+  "inputs": [
+    {
+      "role": "query",
+      "path": "inputs/query.txt",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "provenance": {
+    "generator_code_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "prompt_pack_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "models": []
+  },
+  "final_artifact": {
+    "path": "deck.pptx",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 100,
+    "page_count": 3
+  },
+  "delivery": {
+    "mode": "normal",
+    "reasons": [
+      "final_full_page_review_missing"
+    ]
+  },
+  "review": {
+    "status": "completed",
+    "scope": "overview",
+    "reviewed_deck_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "covered_pages": [],
+    "uncovered_pages": [
+      1,
+      2,
+      3
+    ],
+    "verdict": "unknown",
+    "evidence": []
+  },
+  "trace": {
+    "path": "trace.jsonl",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "complete": true,
+    "open_call_ids": []
+  },
+  "open_issues": [],
+  "evidence": [],
+  "usage": {
+    "completeness": "unavailable",
+    "http_attempts": null,
+    "known_usage_calls": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null
+  },
+  "quality_status": "not_evaluated"
+}

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppt-agent-harness"
+version = "0.1.0"
+description = "Dual-layer harness, controlled-edit PPT agent, visual render gates, and 3-component RSI evaluation baseline"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "python-pptx>=1.0",
+    "Pillow>=10",
+    "PyYAML>=6",
+    "jsonschema>=4",
+    "reportlab>=4",
+]
+
+[project.scripts]
+ppt-agent = "ppt_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ppt_agent*"]
+
+[tool.setuptools.package-data]
+ppt_agent = [
+    "skills/**/*.md",
+    "skills/**/*.py",
+    "skills/**/*.pptd",
+    "skills/**/*.page",
+    "skills/**/*.yaml",
+    "pptd_backend/*.js",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

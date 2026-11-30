@@ -1,0 +1,19 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [64, 38, 600, 18], content: {text: '03 · 【待填：章节名，≤8字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 60, 832, 44], content: {text: '【待填：主体细节说明什么，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 116, 40, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: lead, elementType: text, bounds: [64, 134, 832, 30], content: {text: '【待填：标注对象与阅读方法，≤28字】', style: '$lead', align: [left, middle]}}
+- {elementId: subject-image, elementType: image, bounds: [216, 176, 528, 272], src: '【待填：media/产品、界面、材料或作品真图.png】', fit: {mode: contain}}
+- {elementId: callout-1-title, elementType: text, bounds: [64, 176, 136, 52], content: {text: '【待填：细节一，≤10字】', style: '$h3', fontSize: 17, align: [left, top]}}
+- {elementId: callout-1-text, elementType: text, bounds: [64, 232, 136, 92], content: {text: '【待填：细节一的价值/口径，≤32字】', style: '$caption', align: [left, top]}}
+- {elementId: callout-2-title, elementType: text, bounds: [776, 176, 120, 52], content: {text: '【待填：细节二，≤10字】', style: '$h3', fontSize: 17, align: [left, top]}}
+- {elementId: callout-2-text, elementType: text, bounds: [776, 232, 120, 92], content: {text: '【待填：细节二的价值/口径，≤32字】', style: '$caption', align: [left, top]}}
+- {elementId: callout-3-title, elementType: text, bounds: [64, 344, 136, 52], content: {text: '【待填：细节三，≤10字】', style: '$h3', fontSize: 17, align: [left, top]}}
+- {elementId: callout-3-text, elementType: text, bounds: [64, 400, 136, 88], content: {text: '【待填：细节三的价值/边界，≤32字】', style: '$caption', align: [left, top]}}
+- {elementId: callout-4-title, elementType: text, bounds: [776, 344, 120, 52], content: {text: '【待填：细节四，≤10字】', style: '$h3', fontSize: 17, align: [left, top]}}
+- {elementId: callout-4-text, elementType: text, bounds: [776, 400, 120, 88], content: {text: '【待填：细节四的价值/边界，≤32字】', style: '$caption', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 640, 18], content: {text: '【待填：图片来源 · 对象版本 · 访问日期，≤40字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '04 / 12', style: '$foot', align: [right, middle]}}

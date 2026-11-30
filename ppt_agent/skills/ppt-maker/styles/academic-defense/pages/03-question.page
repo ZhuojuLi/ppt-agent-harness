@@ -1,0 +1,26 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 600, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：由证据缺口引出的判断，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [56, 116, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: scope-label, elementType: text, bounds: [56, 144, 240, 24], content: {text: '研究范围 / SCOPE', style: '$tag', align: [left, middle]}}
+- {elementId: scope-1, elementType: text, bounds: [56, 184, 240, 48], content: {text: '【待填：对象与场景，≤18字】', style: '$body', align: [left, top]}}
+- {elementId: scope-2, elementType: text, bounds: [56, 240, 240, 48], content: {text: '【待填：时间与材料范围，≤18字】', style: '$body', align: [left, top]}}
+- {elementId: scope-3, elementType: text, bounds: [56, 296, 240, 48], content: {text: '【待填：核心概念或岗位边界，≤18字】', style: '$body', align: [left, top]}}
+- {elementId: gap-label, elementType: text, bounds: [56, 376, 240, 24], content: {text: '证据缺口', style: '$tag', align: [left, middle]}}
+- {elementId: gap, elementType: text, bounds: [56, 408, 240, 72], content: {text: '【待填：已有研究或工作尚未解释什么，≤48字】', style: '$caption', align: [left, top]}}
+- {elementId: divider, elementType: line, bounds: [336, 144, 0, 336], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: rq-label, elementType: text, bounds: [376, 144, 528, 24], content: {text: '主研究问题 / 评审问题', style: '$tag', align: [left, middle]}}
+- {elementId: rq, elementType: text, bounds: [376, 176, 528, 128], content: {text: '【待填：本研究具体回答什么，≤36字】', style: '$statement', fontSize: 32, align: [left, top]}}
+- {elementId: subq-1-num, elementType: text, bounds: [376, 312, 48, 32], content: {text: 'Q1', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: subq-1, elementType: text, bounds: [440, 312, 464, 40], content: {text: '【待填：子问题或可检验假设，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: subq-1-rule, elementType: line, bounds: [376, 360, 528, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: subq-2-num, elementType: text, bounds: [376, 376, 48, 32], content: {text: 'Q2', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: subq-2, elementType: text, bounds: [440, 376, 464, 40], content: {text: '【待填：子问题或可检验假设，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: subq-2-rule, elementType: line, bounds: [376, 424, 528, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: subq-3-num, elementType: text, bounds: [376, 440, 48, 32], content: {text: 'Q3', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: subq-3, elementType: text, bounds: [440, 440, 464, 40], content: {text: '【待填：子问题或贡献验证，≤28字；无则删除本行】', style: '$body', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 506, 680, 20], content: {text: '【待填：缺口引用来源 · 年份；无外部引用则写材料范围，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [816, 513, 16, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '03 / 12', style: '$foot', align: [right, middle]}}

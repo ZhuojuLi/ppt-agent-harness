@@ -1,0 +1,21 @@
+pageType: content
+headerless: true
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: decision-status, elementType: text, bounds: [56, 40, 560, 20], content: {text: '【待填：待评审/有条件通过/已验证，≤38字】', style: '$tag', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 76, 848, 88], content: {text: '【待填：一句话技术决策，≤32字】', style: '$statement', align: [left, top]}}
+- {elementId: decision-rule, elementType: shape, shapeName: rect, bounds: [56, 184, 80, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: decision-context, elementType: text, bounds: [56, 208, 328, 120], content: {text: '【待填：决策适用的负载、规模与约束，≤48字】', style: '$lead', align: [left, top]}}
+- {elementId: decision-cost-label, elementType: text, bounds: [56, 352, 328, 20], content: {text: '主要代价', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: decision-cost, elementType: text, bounds: [56, 380, 328, 72], content: {text: '【待填：性能/成本/复杂度代价，≤32字】', style: '$body', align: [left, top]}}
+- {elementId: evidence-axis, elementType: line, bounds: [424, 200, 0, 252], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: reason-1-num, elementType: text, bounds: [464, 200, 40, 24], content: {text: '01', style: '$tag', align: [left, middle]}}
+- {elementId: reason-1, elementType: text, bounds: [520, 196, 384, 56], content: {text: '【待填：结构或证据依据，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: reason-2-num, elementType: text, bounds: [464, 280, 40, 24], content: {text: '02', style: '$tag', align: [left, middle]}}
+- {elementId: reason-2, elementType: text, bounds: [520, 276, 384, 56], content: {text: '【待填：验证或权衡依据，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: reason-3-num, elementType: text, bounds: [464, 360, 40, 24], content: {text: '03', style: '$tag', align: [left, middle]}}
+- {elementId: reason-3, elementType: text, bounds: [520, 356, 384, 56], content: {text: '【待填：风险或退出依据，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: boundary-note, elementType: text, bounds: [56, 460, 680, 24], content: {text: '【待填：不适用条件/待补证据，≤40字】', style: '$caption', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 504, 680, 20], content: {text: '【待填：来源 · 版本 · 时点 · 证据状态，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 514, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [848, 502, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

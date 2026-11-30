@@ -1,0 +1,15 @@
+pageType: end
+background: {type: solid, color: '$dark'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [72, 96, 560, 18], content: {text: '【待填：收束语境，如“下一步” / “请决策”】', style: '$dark_kicker', align: [left, middle]}}
+- {elementId: accent-rule, elementType: shape, shapeName: rect, bounds: [72, 130, 44, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: title, elementType: text, bounds: [72, 150, 760, 60], content: {text: '【待填：一句收束主张】', style: '$divider_title', fontSize: 34, align: [left, middle]}}
+- {elementId: action-1-num, elementType: text, bounds: [72, 250, 50, 34], content: {text: '01', style: '$num', fontSize: 24, align: [left, middle]}}
+- {elementId: action-1, elementType: text, bounds: [130, 250, 700, 34], content: {text: '【待填：可执行的行动/决策项】', style: '$dark_lead', fontSize: 17, color: '$on_dark', align: [left, middle]}}
+- {elementId: action-2-num, elementType: text, bounds: [72, 304, 50, 34], content: {text: '02', style: '$num', fontSize: 24, align: [left, middle]}}
+- {elementId: action-2, elementType: text, bounds: [130, 304, 700, 34], content: {text: '【待填：可执行的行动/决策项】', style: '$dark_lead', fontSize: 17, color: '$on_dark', align: [left, middle]}}
+- {elementId: action-3-num, elementType: text, bounds: [72, 358, 50, 34], content: {text: '03', style: '$num', fontSize: 24, align: [left, middle]}}
+- {elementId: action-3, elementType: text, bounds: [130, 358, 700, 34], content: {text: '【待填：可执行的行动/决策项】', style: '$dark_lead', fontSize: 17, color: '$on_dark', align: [left, middle]}}
+- {elementId: foot-rule, elementType: line, bounds: [72, 440, 816, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$watermark', width: 1}}
+- {elementId: contact, elementType: text, bounds: [72, 456, 600, 18], content: {text: '【待填：联系人/求助入口；无则删除】', style: '$dark_kicker', align: [left, middle]}}
+- {elementId: page-no, elementType: text, bounds: [800, 506, 100, 16], content: {text: '10 / 10', style: '$dark_foot', align: [right, middle]}}

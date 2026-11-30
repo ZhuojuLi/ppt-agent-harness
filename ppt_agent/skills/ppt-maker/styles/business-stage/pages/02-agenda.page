@@ -1,0 +1,20 @@
+pageType: toc
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [64, 38, 600, 18], content: {text: 'AGENDA', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 60, 832, 44], content: {text: '目录', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 116, 40, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: agenda-1-num, elementType: text, bounds: [64, 160, 60, 40], content: {text: '01', style: '$tag', fontSize: 22, align: [left, middle]}}
+- {elementId: agenda-1, elementType: text, bounds: [140, 160, 756, 40], content: {text: '【待填：章节名；多余行删除，≤28字】', style: '$h3', align: [left, middle]}}
+- {elementId: agenda-1-rule, elementType: line, bounds: [64, 212, 832, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: agenda-2-num, elementType: text, bounds: [64, 240, 60, 40], content: {text: '02', style: '$tag', fontSize: 22, align: [left, middle]}}
+- {elementId: agenda-2, elementType: text, bounds: [140, 240, 756, 40], content: {text: '【待填：章节名；多余行删除，≤28字】', style: '$h3', align: [left, middle]}}
+- {elementId: agenda-2-rule, elementType: line, bounds: [64, 292, 832, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: agenda-3-num, elementType: text, bounds: [64, 320, 60, 40], content: {text: '03', style: '$tag', fontSize: 22, align: [left, middle]}}
+- {elementId: agenda-3, elementType: text, bounds: [140, 320, 756, 40], content: {text: '【待填：章节名；多余行删除，≤28字】', style: '$h3', align: [left, middle]}}
+- {elementId: agenda-3-rule, elementType: line, bounds: [64, 372, 832, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: agenda-4-num, elementType: text, bounds: [64, 400, 60, 40], content: {text: '04', style: '$tag', fontSize: 22, align: [left, middle]}}
+- {elementId: agenda-4, elementType: text, bounds: [140, 400, 756, 40], content: {text: '【待填：章节名；多余行删除，≤28字】', style: '$h3', align: [left, middle]}}
+- {elementId: agenda-4-rule, elementType: line, bounds: [64, 452, 832, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

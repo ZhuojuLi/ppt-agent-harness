@@ -1,0 +1,28 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: mast, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 8], fill: {type: solid, color: '$alt_bg'}}
+- {elementId: kicker, elementType: text, bounds: [64, 30, 600, 20], content: {text: '01 · 【待填：章节，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 56, 832, 56], content: {text: '【待填：管理摘要结论，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 120, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: metric-label, elementType: text, bounds: [64, 152, 280, 24], content: {text: '【待填：核心指标，≤12字】', style: '$tag', align: [left, middle]}}
+- {elementId: metric-num, elementType: text, bounds: [64, 184, 280, 64], content: {text: '【待填：数值，≤5字】', style: '$num', align: [left, middle]}}
+- {elementId: metric-basis, elementType: text, bounds: [64, 256, 280, 44], content: {text: '【待填：目标/同比与周期，≤22字】', style: '$num_label', align: [left, top]}}
+- {elementId: metric-reading, elementType: text, bounds: [64, 328, 280, 84], content: {text: '【待填：这个指标说明什么，≤52字】', style: '$body', align: [left, top]}}
+- {elementId: main-divider, elementType: line, bounds: [392, 152, 0, 264], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: finding-1-no, elementType: text, bounds: [432, 152, 40, 24], content: {text: '01', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: finding-1-title, elementType: text, bounds: [480, 152, 416, 28], content: {text: '【待填：结论一，≤18字】', style: '$h3', align: [left, middle]}}
+- {elementId: finding-1-text, elementType: text, bounds: [480, 180, 416, 48], content: {text: '【待填：关键证据与影响，≤42字】', style: '$body', align: [left, top]}}
+- {elementId: finding-1-rule, elementType: line, bounds: [432, 236, 464, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: finding-2-no, elementType: text, bounds: [432, 248, 40, 24], content: {text: '02', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: finding-2-title, elementType: text, bounds: [480, 248, 416, 28], content: {text: '【待填：结论二，≤18字】', style: '$h3', align: [left, middle]}}
+- {elementId: finding-2-text, elementType: text, bounds: [480, 276, 416, 48], content: {text: '【待填：关键证据与影响，≤42字】', style: '$body', align: [left, top]}}
+- {elementId: finding-2-rule, elementType: line, bounds: [432, 332, 464, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: finding-3-no, elementType: text, bounds: [432, 344, 40, 24], content: {text: '03', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: finding-3-title, elementType: text, bounds: [480, 344, 416, 28], content: {text: '【待填：结论三，≤18字】', style: '$h3', align: [left, middle]}}
+- {elementId: finding-3-text, elementType: text, bounds: [480, 372, 416, 48], content: {text: '【待填：关键证据与影响，≤42字】', style: '$body', align: [left, top]}}
+- {elementId: attention-label, elementType: text, bounds: [64, 440, 88, 24], content: {text: '管理关注', style: '$tag', align: [left, middle]}}
+- {elementId: attention, elementType: text, bounds: [160, 436, 736, 36], content: {text: '【待填：需要管理层关注或协调的事项，≤48字】', style: '$body', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 680, 18], content: {text: '【待填：来源 · 数据周期 · 口径，≤44字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

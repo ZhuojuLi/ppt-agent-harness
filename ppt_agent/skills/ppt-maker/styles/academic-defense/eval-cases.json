@@ -1,0 +1,46 @@
+{
+  "c5": {
+    "query": "生成答辩ppt",
+    "expect": "academic-defense"
+  },
+  "c1": {
+    "query": "试用期快结束了，帮我弄个可填写的转正答辩用的PPT模板",
+    "expect": "academic-defense"
+  },
+  "proposal": {
+    "query": "帮我做一份硕士开题答辩PPT，研究方向是城市更新中的社区参与，重点讲研究问题、文献缺口、方法设计和预期贡献，15页左右。",
+    "expect": "academic-defense"
+  },
+  "midterm": {
+    "query": "根据我的实验记录做中期答辩，交代假设、实验设置、当前结果、异常数据和下一阶段验证计划。",
+    "expect": "academic-defense"
+  },
+  "final-project": {
+    "query": "把这份课题研究报告整理成结题答辩PPT，评委最关心研究目标是否达成、证据是否可靠、创新点和局限。",
+    "expect": "academic-defense"
+  },
+  "phd-defense": {
+    "query": "做一份博士毕业答辩演示，包含理论框架、命题推导、三组实证结果、稳健性检验、研究贡献与不足。",
+    "expect": "academic-defense"
+  },
+  "c8": {
+    "query": "做招聘复盘ppt",
+    "expect": null
+  },
+  "v5": {
+    "query": "帮我做一份公司新人入职培训 PPT，面向 HR 和新员工，包含入职流程、文化价值观、办公系统使用、常见问题四个部分，要求有目录页和章节过渡页，12 页左右。",
+    "expect": null
+  },
+  "architecture": {
+    "query": "帮我做支付系统架构评审PPT，重点讲服务依赖、容量、降级方案和技术取舍。",
+    "expect": null
+  },
+  "consulting": {
+    "query": "做一份新能源汽车行业研究汇报，比较三种进入方案并给管理层投资建议。",
+    "expect": null
+  },
+  "brand-supplied": {
+    "query": "按我上传的学校官方模板和品牌色规范，把论文答辩内容排进去，不改模板版式。",
+    "expect": null
+  }
+}

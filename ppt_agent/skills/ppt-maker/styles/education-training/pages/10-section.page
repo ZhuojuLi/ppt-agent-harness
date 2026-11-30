@@ -1,0 +1,8 @@
+pageType: divider
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: chapter-no, elementType: text, bounds: [64, 132, 260, 122], content: {text: '01', style: '$chapter', align: [left, middle]}}
+- {elementId: accent-rule, elementType: shape, shapeName: rect, bounds: [64, 262, 48, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: title, elementType: text, bounds: [64, 280, 760, 64], content: {text: '【待填：章节名，≤14字】', style: '$statement', align: [left, middle]}}
+- {elementId: lead, elementType: text, bounds: [64, 356, 760, 44], content: {text: '【待填：这一章讲什么，一句话；无则删除】', style: '$lead', align: [left, top]}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

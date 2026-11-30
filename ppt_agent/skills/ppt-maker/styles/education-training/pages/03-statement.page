@@ -1,0 +1,11 @@
+pageType: content
+headerless: true
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [64, 120, 700, 18], content: {text: '【待填：小标签，如“我们的判断”】', style: '$kicker', align: [left, middle]}}
+- {elementId: accent-bar, elementType: shape, shapeName: rect, bounds: [64, 150, 72, 6], fill: {type: solid, color: '$accent'}}
+- {elementId: title, elementType: text, bounds: [64, 176, 832, 180], content: {text: '【待填：一句话主张，≤24字】', style: '$statement', align: [left, top]}}
+- {elementId: support, elementType: text, bounds: [64, 380, 700, 56], content: {text: '【待填：一句佐证或出处，≤40字；无则删除】', style: '$lead', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 640, 18], content: {text: '【待填：来源 · 时点；无则删除此元素】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

@@ -1,0 +1,45 @@
+id: brand-creative
+name: 品牌创意
+scenario: brand-creative
+mode: showcase
+density: balanced
+when: >-
+  适用：品牌故事/品牌手册/视觉焕新展示，面向公众的活动策划与文化节庆、展览/演出/市集活动，个人或团队作品集，以及读书、电影、艺术等文化分享；重点是主体识别、视觉记忆、创意表达和参与体验。
+  不用于：客户提案/商业计划/投标/路演/招商/产品商业发布，工作汇报/活动复盘/OKR，培训课件/制度讲解，论文答辩/学术研究，行业研究/方案比选/投资分析，以及用户给了模板、品牌VI或明确品牌规范的需求。
+default_theme: light
+themes: {light: deck-light.pptd, dark: deck-dark.pptd}
+layouts:
+  cover:     {file: 01-cover.page,     pageType: cover, max_chars: 100, headerless: true, budget: "图录式分栏：深色主题区 + 全高主体真图 + 定位与日期；图片需能独立认出主体"}
+  cover-photo: {file: 01b-cover-photo.page, pageType: cover, max_chars: 120, headerless: true, budget: "全幅真图 + 深色渐变；主题名 + 一句定位 + 短信息；只在有清晰横图时用"}
+  index:     {file: 02-index.page,     pageType: toc, max_chars: 150, budget: "3-4 个短章节名 + 一句策展式导语；仅分章时使用"}
+  manifesto: {file: 03-manifesto.page, pageType: content, max_chars: 100, headerless: true, budget: "一句核心主张 ≤28字 + 一句注解 ≤40字"}
+  origin:    {file: 04-origin.page,    pageType: content, max_chars: 260, budget: "3-4 个品牌/作品节点：年份 + 节点名 ≤10字 + 说明 ≤30字"}
+  spotlight: {file: 05-spotlight.page, pageType: content, max_chars: 220, budget: "双展品/双作品对照：两张真实图片 + 各自题名、媒介/年代与短注；非均分卡片"}
+  journey:   {file: 06-journey.page,   pageType: content, max_chars: 260, budget: "4 个参与/叙事节点：名 ≤10字 + 说明 ≤28字"}
+  map:       {file: 07-map.page,       pageType: content, max_chars: 260, budget: "一张空间示意 + 4 个区域/节点，各 ≤28字说明"}
+  schedule:  {file: 08-schedule.page,  pageType: content, max_chars: 280, budget: "4-5 个时段：时间 + 名称 ≤12字 + 说明 ≤28字"}
+  work:      {file: 09-work.page,      pageType: content, max_chars: 190, budget: "大幅主体图 + 从图片提取的近似视觉色样 + 题名与短注；色样不冒充标准色"}
+  numbers:   {file: 10-numbers.page,   pageType: content, max_chars: 210, budget: "一个主数字 + 两个辅助数字，各配 ≤28字口径；来源必填"}
+  closing:   {file: 11-closing.page,   pageType: end, max_chars: 150, headerless: true, budget: "一句回扣主题的收尾 + 参与方式/入口 + 日期地点"}
+  free:      {file: 12-free.page,      pageType: any, max_chars: 300, headerless: true, budget: "自由构图（style.md §9）：一个视觉重心 + 必要短语，可见文字 ≤300字"}
+# Font pairing for the whole deck (render rewrites per-element fontFamily to the role font and raises
+# text below the minimum sizes; see style_packs.pack_typography).
+typography:
+  heading: Noto Serif CJK SC
+  body: Noto Sans CJK SC
+  numbers: Noto Sans CJK SC
+  heading_styles: [title, display, statement]
+  label_min: 10.5
+checks:
+  max_page_chars: 240
+  max_block_chars: 64
+  min_font: 13
+  label_styles: [kicker, tag, foot]
+  repeat_ok: [free]
+  grid_ok: [map, journey]
+next: >-
+  1) 先提取主体识别物、确定一个视觉母题；有品牌主色时只替换 accent/secondary 的值并复测对比度，保留 token 名。
+  2) 用 patch_pptd 填页；多余节点和说明用 {elementId, delete: true} 删除，不为填满凑字，不保留槽位提示。work 的 4 个色块必须按主图实际近似色改 fill 色值，禁止直接保留主题默认色冒充图片色样；其余元素仍用 token。
+  3) 规划前下载主体/场景真图并 view_image，src 指向工程 media/；找不到则删图换自由字形构图，不用无关图库。
+  4) 模板装不下时用 free 重写整页，统一页脚，不做卡片网格；日程和场地页要可读，不靠缩字塞入。
+  5) render_pptd 后看整套总览和关键页大图，检查主体识别、满额容量、相邻页节奏和来源标注。

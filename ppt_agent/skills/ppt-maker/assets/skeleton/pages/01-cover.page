@@ -1,0 +1,13 @@
+pageType: cover
+background: {type: solid, color: '$dark'}
+elements:
+- {elementId: deco-ring, elementType: shape, shapeName: ellipse, bounds: [640, 40, 300, 300], fill: {type: solid, color: '$watermark'}}
+- {elementId: deco-ring-inner, elementType: shape, shapeName: ellipse, bounds: [700, 100, 180, 180], fill: {}, border: {color: '$accent', width: 1}}
+- {elementId: kicker, elementType: text, bounds: [72, 110, 560, 18], content: {text: '【待填：场合/机构 · 日期】', style: '$dark_kicker', align: [left, middle]}}
+- {elementId: accent-rule, elementType: shape, shapeName: rect, bounds: [72, 146, 44, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: title, elementType: text, bounds: [72, 166, 560, 120], content: {text: '【待填：主标题】', style: '$display', align: [left, top]}}
+- {elementId: subtitle, elementType: text, bounds: [72, 300, 560, 50], content: {text: '【待填：一句话说明这份材料解决什么】', style: '$dark_lead', align: [left, top]}}
+- {elementId: struct-line, elementType: line, bounds: [72, 400, 816, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$watermark', width: 1}}
+- {elementId: presenter, elementType: text, bounds: [72, 420, 500, 20], content: {text: '【待填：汇报人/部门；无则删除】', style: '$dark_kicker', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [818, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [844, 506, 56, 16], content: {text: '01 / 10', style: '$dark_foot', align: [right, middle]}}

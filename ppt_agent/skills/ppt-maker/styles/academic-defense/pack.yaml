@@ -1,0 +1,44 @@
+id: academic-defense
+name: 学术答辩
+scenario: academic-research (primary)
+mode: stage
+density: dense
+when: >-
+  适用：毕业论文/学位论文答辩、开题、中期、结题、科研项目答辩，以及以岗位职责、目标、项目证据、能力贡献和后续计划接受评审的转正答辩；典型说法是“生成答辩PPT”“做开题/中期汇报”“可填写的转正答辩模板”。
+  不用于：普通工作汇报/复盘/季度总结、培训课件、行业研究/咨询/方案比选、商业路演/投标/客户提案、单纯技术方案或架构评审、学术海报；用户已提供模板、参考PPT、学校/企业品牌规范或明确视觉规范时优先遵循用户材料，不套用本包。
+default_theme: light
+themes: {light: deck-light.pptd, dark: deck-dark.pptd}
+layouts:
+  cover:        {file: 01-cover.page,        pageType: cover,   budget: "论文/岗位主题 ≤28字 + 研究定位 ≤36字 + 答辩身份信息；研究对象图可选"}
+  agenda:       {file: 02-agenda.page,       pageType: toc,     budget: "4 个评审问题及各章证据指向；14 页以上且分章时使用"}
+  question:     {file: 03-question.page,     pageType: content, max_chars: 280, budget: "证据缺口 + 主研究问题 + 2–3 个子问题/假设 + 研究范围"}
+  method:       {file: 04-method.page,       pageType: content, max_chars: 320, budget: "研究链条 4 环节 + 样本/数据 + 分析方法 + 质量控制；说明为何能回答问题"}
+  evidence:     {file: 05-evidence.page,     pageType: content, max_chars: 250, budget: "一张占页约 2/3 的主图 + 2 条读图结论 + 图号/单位/样本口径/来源"}
+  results:      {file: 06-results.page,      pageType: content, max_chars: 320, budget: "三线表 4 行 × 4 列 + 一行判读；只保留支撑当前结论的行列"}
+  contribution: {file: 07-contribution.page, pageType: content, max_chars: 300, budget: "一条核心贡献 + 与既有工作/岗位要求的对应证据 + 适用边界"}
+  limitations:  {file: 08-limitations.page,  pageType: content, max_chars: 300, budget: "粗线分隔已证实与尚未证实；2–3 条局限各带影响和补救"}
+  progress:     {file: 09-progress.page,     pageType: content, max_chars: 320, budget: "4 个阶段的时间、交付物和验证标准；已完成与计划必须分开标注"}
+  section:      {file: 10-section.page,      pageType: divider, budget: "章节号 + 本章评审问题 + 证据预告；长稿转场"}
+  closing:      {file: 11-closing.page,      pageType: end,     budget: "逐项回答 3 个研究/评审问题，各附证据编号与贡献；最后进入提问"}
+  free:         {file: 12-free.page,         pageType: any,     headerless: true, max_chars: 360, budget: "自由构图（style.md §9）：复杂机制、公式推导、档案证据、图文组合；可见文字 ≤360"}
+# Font pairing for the whole deck (render rewrites per-element fontFamily to the role font and raises
+# text below the minimum sizes; see style_packs.pack_typography).
+typography:
+  heading: Noto Serif CJK SC
+  body: Noto Sans CJK SC
+  numbers: Noto Sans CJK SC
+  heading_styles: [title, display, statement]
+  label_min: 10.5
+checks:
+  max_page_chars: 320
+  max_block_chars: 64
+  min_font: 14
+  label_styles: [kicker, tag, foot]
+  repeat_ok: [free]
+  grid_ok: [method, evidence, results]
+next: >-
+  1) 先确定主研究/评审问题，再让每页 reader_task 对应“评估问题、相信方法、核验证据、确认贡献”之一。
+  2) 用 patch_pptd 填页；多余行、节点、图注用 {elementId, delete: true} 删除，不为填满而凑字。
+  3) 图表必须保留图号、单位、样本量/误差口径、来源与时点；需要复杂图表时用 free 和可编辑形状重建，勿截图缩成一团。
+  4) 图片只用于研究对象、实验现场、原始档案或真实界面，规划前下载并 view_image；无合适图就删除图片位或换布局。
+  5) 需要不同结构时可 write_file 重写内容区，保持 kicker/title/head-rule/foot-note/foot-dash/page-no 坐标；render_pptd 后看总览及复杂页大图。

@@ -1,0 +1,18 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [64, 38, 600, 18], content: {text: '02 · 【待填：章节名，≤8字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 60, 832, 44], content: {text: '【待填：产品与证据结论，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 116, 40, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: lead, elementType: text, bounds: [64, 134, 832, 30], content: {text: '【待填：这一主体适合什么场景，≤28字】', style: '$lead', align: [left, middle]}}
+- {elementId: main-num, elementType: text, bounds: [64, 190, 280, 84], content: {text: '【待填：主数字+单位，≤7字】', style: '$num', align: [left, middle]}}
+- {elementId: main-label, elementType: text, bounds: [64, 282, 280, 48], content: {text: '【待填：主指标名与测试口径，≤24字】', style: '$num_label', align: [left, top]}}
+- {elementId: hero-image, elementType: image, bounds: [368, 176, 528, 280], src: '【待填：media/产品、界面或现场真图.png】', fit: {mode: contain}}
+- {elementId: aux-1, elementType: text, bounds: [64, 348, 200, 56], content: {text: '【待填：辅助证据值，≤12字】', style: '$h3', fontSize: 19, align: [left, top]}}
+- {elementId: aux-1-label, elementType: text, bounds: [64, 412, 200, 56], content: {text: '【待填：辅助证据口径，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: aux-2, elementType: text, bounds: [280, 348, 200, 56], content: {text: '【待填：第二证据值，≤12字】', style: '$h3', fontSize: 19, align: [left, top]}}
+- {elementId: aux-2-label, elementType: text, bounds: [280, 412, 200, 56], content: {text: '【待填：第二证据口径，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: image-caption, elementType: text, bounds: [496, 464, 400, 24], content: {text: '【待填：主图说明/图片任务，≤28字】', style: '$caption', align: [right, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 640, 18], content: {text: '【待填：来源 · 时点 · 测试条件（必填），≤40字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '03 / 12', style: '$foot', align: [right, middle]}}

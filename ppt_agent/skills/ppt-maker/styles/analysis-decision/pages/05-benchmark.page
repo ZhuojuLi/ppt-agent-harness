@@ -1,0 +1,49 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 24, 640, 20], content: {text: '04 · 【待填：章节，≤8字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 48, 848, 40], content: {text: '【待填：对标发现，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 104, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: lead, elementType: text, bounds: [56, 120, 848, 32], content: {text: '【待填：对标范围与最重要差距，≤40字】', style: '$lead', align: [left, middle]}}
+- {elementId: table-head, elementType: shape, shapeName: rect, bounds: [56, 168, 576, 36], fill: {type: solid, color: '$primary'}}
+- {elementId: head-subject, elementType: text, bounds: [64, 168, 160, 36], content: {text: '【待填：主体，≤8字】', style: '$table_head', align: [left, middle]}}
+- {elementId: head-m1, elementType: text, bounds: [232, 168, 120, 36], content: {text: '【待填：指标一，≤8字】', style: '$table_head', align: [right, middle]}}
+- {elementId: head-m2, elementType: text, bounds: [360, 168, 120, 36], content: {text: '【待填：指标二，≤8字】', style: '$table_head', align: [right, middle]}}
+- {elementId: head-m3, elementType: text, bounds: [488, 168, 136, 36], content: {text: '【待填：指标三，≤8字】', style: '$table_head', align: [right, middle]}}
+- {elementId: subject-1, elementType: text, bounds: [64, 208, 160, 40], content: {text: '【待填：主体一，≤12字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: value-11, elementType: text, bounds: [232, 208, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-12, elementType: text, bounds: [360, 208, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-13, elementType: text, bounds: [488, 208, 136, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: row-line-1, elementType: line, bounds: [56, 252, 576, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.7}}
+- {elementId: subject-2, elementType: text, bounds: [64, 256, 160, 40], content: {text: '【待填：主体二，≤12字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: value-21, elementType: text, bounds: [232, 256, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-22, elementType: text, bounds: [360, 256, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-23, elementType: text, bounds: [488, 256, 136, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: row-line-2, elementType: line, bounds: [56, 300, 576, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.7}}
+- {elementId: subject-3, elementType: text, bounds: [64, 304, 160, 40], content: {text: '【待填：主体三，≤12字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: value-31, elementType: text, bounds: [232, 304, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-32, elementType: text, bounds: [360, 304, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-33, elementType: text, bounds: [488, 304, 136, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: row-line-3, elementType: line, bounds: [56, 348, 576, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.7}}
+- {elementId: subject-4, elementType: text, bounds: [64, 352, 160, 40], content: {text: '【待填：主体四，≤12字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: value-41, elementType: text, bounds: [232, 352, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-42, elementType: text, bounds: [360, 352, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-43, elementType: text, bounds: [488, 352, 136, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: row-line-4, elementType: line, bounds: [56, 396, 576, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.7}}
+- {elementId: subject-5, elementType: text, bounds: [64, 400, 160, 40], content: {text: '【待填：主体五，≤12字】', style: '$table', bold: true, align: [left, middle]}}
+- {elementId: value-51, elementType: text, bounds: [232, 400, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-52, elementType: text, bounds: [360, 400, 120, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: value-53, elementType: text, bounds: [488, 400, 136, 40], content: {text: '【待填：数值，≤10字】', style: '$table', align: [right, middle]}}
+- {elementId: row-line-5, elementType: line, bounds: [56, 444, 576, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.7}}
+- {elementId: side-rule, elementType: line, bounds: [656, 168, 0, 296], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: insight-1-tag, elementType: text, bounds: [680, 168, 224, 20], content: {text: '【待填：解读一，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: insight-1, elementType: text, bounds: [680, 196, 224, 68], content: {text: '【待填：差距及其原因，≤36字】', style: '$caption', align: [left, top]}}
+- {elementId: insight-sep-1, elementType: line, bounds: [680, 272, 224, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.8}}
+- {elementId: insight-2-tag, elementType: text, bounds: [680, 288, 224, 20], content: {text: '【待填：解读二，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: insight-2, elementType: text, bounds: [680, 316, 224, 68], content: {text: '【待填：异常及其边界，≤36字】', style: '$caption', align: [left, top]}}
+- {elementId: insight-sep-2, elementType: line, bounds: [680, 392, 224, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.8}}
+- {elementId: implication-tag, elementType: text, bounds: [680, 408, 224, 20], content: {text: '【待填：决策含义，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: implication, elementType: text, bounds: [680, 432, 224, 44], content: {text: '【待填：应改变什么，≤20字】', style: '$body', bold: true, align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 503, 680, 18], content: {text: '【待填：来源 · 时点 · 同口径说明，≤42字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 512, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 503, 56, 18], content: {text: '05 / 14', style: '$foot', align: [right, middle]}}

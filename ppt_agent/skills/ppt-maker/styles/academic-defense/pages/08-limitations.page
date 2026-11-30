@@ -1,0 +1,23 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 600, 18], content: {text: '04 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：结论成立到哪里为止，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [56, 116, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: proven-label, elementType: text, bounds: [56, 144, 336, 24], content: {text: '已证实 / 证据范围内', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: proven, elementType: text, bounds: [56, 184, 336, 120], content: {text: '【待填：在当前样本、条件与时段内可以下的结论，≤48字】', style: '$h3', fontSize: 22, align: [left, top]}}
+- {elementId: proven-evidence, elementType: text, bounds: [56, 312, 336, 96], content: {text: '【待填：对应图/表编号、关键条件及稳健性依据，≤48字】', style: '$body', align: [left, top]}}
+- {elementId: boundary-note, elementType: text, bounds: [56, 424, 336, 48], content: {text: '【待填：外推前还需验证的边界，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: limit-divider, elementType: shape, shapeName: rect, bounds: [432, 144, 4, 328], fill: {type: solid, color: '$accent'}}
+- {elementId: unknown-label, elementType: text, bounds: [480, 144, 424, 24], content: {text: '尚未证实 / 影响与补救', style: '$tag', align: [left, middle]}}
+- {elementId: limit-1, elementType: text, bounds: [480, 184, 424, 32], content: {text: '【待填：局限一及其影响，≤20字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: remedy-1, elementType: text, bounds: [480, 216, 424, 40], content: {text: '【待填：补救方法与可验证标准，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: limit-1-rule, elementType: line, bounds: [480, 264, 424, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: limit-2, elementType: text, bounds: [480, 280, 424, 32], content: {text: '【待填：局限二及其影响，≤20字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: remedy-2, elementType: text, bounds: [480, 312, 424, 40], content: {text: '【待填：补救方法与可验证标准，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: limit-2-rule, elementType: line, bounds: [480, 360, 424, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: limit-3, elementType: text, bounds: [480, 376, 424, 32], content: {text: '【待填：局限三及其影响，≤20字；无则删除本行】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: remedy-3, elementType: text, bounds: [480, 408, 424, 40], content: {text: '【待填：补救方法与可验证标准，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 506, 680, 20], content: {text: '【待填：局限对应的方法/数据出处；计划补救不得写成已完成，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [816, 513, 16, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '08 / 12', style: '$foot', align: [right, middle]}}

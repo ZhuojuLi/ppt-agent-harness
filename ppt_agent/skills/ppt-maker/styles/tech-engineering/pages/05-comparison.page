@@ -1,0 +1,36 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 30, 640, 20], content: {text: '03 · 【待填：选型/权衡】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 56], content: {text: '【待填：推荐判断，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 120, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: dimension-head, elementType: text, bounds: [56, 144, 136, 32], content: {text: '同口径维度', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: option-a, elementType: text, bounds: [216, 144, 208, 32], content: {text: '【待填：候选A，≤12字】', style: '$h3', color: '$accent', align: [left, middle]}}
+- {elementId: option-b, elementType: text, bounds: [448, 144, 208, 32], content: {text: '【待填：候选B，≤12字】', style: '$h3', align: [left, middle]}}
+- {elementId: option-c, elementType: text, bounds: [680, 144, 224, 32], content: {text: '【待填：候选C，≤12字】', style: '$h3', align: [left, middle]}}
+- {elementId: rule-0, elementType: line, bounds: [56, 184, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$secondary', width: 1}}
+- {elementId: dim-1, elementType: text, bounds: [56, 192, 136, 48], content: {text: '【待填：维度1，≤10字】', style: '$body', align: [left, middle]}}
+- {elementId: a-1, elementType: text, bounds: [216, 192, 208, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', color: '$ink', align: [left, middle]}}
+- {elementId: b-1, elementType: text, bounds: [448, 192, 208, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', align: [left, middle]}}
+- {elementId: c-1, elementType: text, bounds: [680, 192, 224, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', align: [left, middle]}}
+- {elementId: rule-1, elementType: line, bounds: [56, 240, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: dim-2, elementType: text, bounds: [56, 248, 136, 48], content: {text: '【待填：维度2，≤10字】', style: '$body', align: [left, middle]}}
+- {elementId: a-2, elementType: text, bounds: [216, 248, 208, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', color: '$ink', align: [left, middle]}}
+- {elementId: b-2, elementType: text, bounds: [448, 248, 208, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', align: [left, middle]}}
+- {elementId: c-2, elementType: text, bounds: [680, 248, 224, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', align: [left, middle]}}
+- {elementId: rule-2, elementType: line, bounds: [56, 296, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: dim-3, elementType: text, bounds: [56, 304, 136, 48], content: {text: '【待填：维度3，≤10字】', style: '$body', align: [left, middle]}}
+- {elementId: a-3, elementType: text, bounds: [216, 304, 208, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', color: '$ink', align: [left, middle]}}
+- {elementId: b-3, elementType: text, bounds: [448, 304, 208, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', align: [left, middle]}}
+- {elementId: c-3, elementType: text, bounds: [680, 304, 224, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', align: [left, middle]}}
+- {elementId: rule-3, elementType: line, bounds: [56, 352, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: dim-4, elementType: text, bounds: [56, 360, 136, 48], content: {text: '【待填：维度4，≤10字】', style: '$body', align: [left, middle]}}
+- {elementId: a-4, elementType: text, bounds: [216, 360, 208, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', color: '$ink', align: [left, middle]}}
+- {elementId: b-4, elementType: text, bounds: [448, 360, 208, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', align: [left, middle]}}
+- {elementId: c-4, elementType: text, bounds: [680, 360, 224, 40], content: {text: '【待填：同口径结果，≤16字】', style: '$caption', align: [left, middle]}}
+- {elementId: rule-4, elementType: line, bounds: [56, 408, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: recommendation, elementType: text, bounds: [56, 420, 520, 56], content: {text: '【待填：推荐及适用边界，≤48字】', style: '$body', color: '$accent', align: [left, top]}}
+- {elementId: exit-condition, elementType: text, bounds: [616, 420, 288, 56], content: {text: '【待填：改选/退出条件，≤40字】', style: '$caption', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 504, 680, 20], content: {text: '【待填：来源 · 测试条件 · 日期 · 不可比项，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 514, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [848, 502, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

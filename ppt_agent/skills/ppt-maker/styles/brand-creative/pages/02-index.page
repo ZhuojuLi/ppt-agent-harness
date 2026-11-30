@@ -1,0 +1,23 @@
+pageType: toc
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 34, 640, 18], content: {text: 'INDEX · 【待填：主体名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 58, 848, 48], content: {text: '【待填：目录标题，≤12字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 118, 56, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: idx-1, elementType: text, bounds: [56, 156, 48, 32], content: {text: '01', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: item-1, elementType: text, bounds: [120, 156, 360, 36], content: {text: '【待填：第一章节名，≤12字】', style: '$h3', align: [left, middle]}}
+- {elementId: rule-1, elementType: line, bounds: [56, 208, 424, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: idx-2, elementType: text, bounds: [56, 228, 48, 32], content: {text: '02', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: item-2, elementType: text, bounds: [120, 228, 360, 36], content: {text: '【待填：第二章节名，≤12字】', style: '$h3', align: [left, middle]}}
+- {elementId: rule-2, elementType: line, bounds: [56, 280, 424, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: idx-3, elementType: text, bounds: [56, 300, 48, 32], content: {text: '03', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: item-3, elementType: text, bounds: [120, 300, 360, 36], content: {text: '【待填：第三章节名，≤12字；多余删除】', style: '$h3', align: [left, middle]}}
+- {elementId: rule-3, elementType: line, bounds: [56, 352, 424, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: idx-4, elementType: text, bounds: [56, 372, 48, 32], content: {text: '04', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: item-4, elementType: text, bounds: [120, 372, 360, 36], content: {text: '【待填：第四章节名，≤12字；多余删除】', style: '$h3', align: [left, middle]}}
+- {elementId: side-rule, elementType: line, bounds: [520, 152, 0, 296], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$accent', width: 3}}
+- {elementId: index-lead, elementType: text, bounds: [560, 160, 336, 176], content: {text: '【待填：一句策展式导语，≤32字】', style: '$statement', fontSize: 36, align: [left, top]}}
+- {elementId: index-note, elementType: text, bounds: [560, 368, 336, 72], content: {text: '【待填：阅读方式或内容范围，≤32字】', style: '$lead', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 648, 18], content: {text: '【待填：说明；无则删除，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [812, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

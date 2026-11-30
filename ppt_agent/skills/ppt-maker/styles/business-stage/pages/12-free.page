@@ -1,0 +1,6 @@
+pageType: content
+headerless: true
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: title, elementType: text, bounds: [64, 60, 832, 44], content: {text: '【待填：本页标题/主张——自由页请用 write_file 按你的构图重写整页，位置字号自定，≤21字】', style: '$title', align: [left, middle]}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

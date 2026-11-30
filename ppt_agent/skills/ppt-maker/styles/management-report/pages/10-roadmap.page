@@ -1,0 +1,37 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: mast, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 8], fill: {type: solid, color: '$alt_bg'}}
+- {elementId: kicker, elementType: text, bounds: [64, 30, 600, 20], content: {text: '01 · 【待填：章节，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 56, 832, 56], content: {text: '【待填：路线与目标结论，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 120, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: lead, elementType: text, bounds: [64, 136, 832, 32], content: {text: '【待填：路线周期、最终目标与目标性质，≤44字】', style: '$lead', align: [left, middle]}}
+- {elementId: axis, elementType: line, bounds: [80, 208, 784, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 2}}
+- {elementId: dot-1, elementType: shape, shapeName: ellipse, bounds: [72, 200, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: date-1, elementType: text, bounds: [64, 176, 160, 20], content: {text: '【待填：阶段一，≤8字】', style: '$tag', align: [left, middle]}}
+- {elementId: step-1, elementType: text, bounds: [64, 232, 176, 28], content: {text: '【待填：里程碑，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: step-1-text, elementType: text, bounds: [64, 264, 176, 64], content: {text: '【待填：交付物与验收指标，≤30字】', style: '$body', align: [left, top]}}
+- {elementId: dot-2, elementType: shape, shapeName: ellipse, bounds: [288, 200, 16, 16], fill: {type: solid, color: '$secondary'}}
+- {elementId: date-2, elementType: text, bounds: [280, 176, 160, 20], content: {text: '【待填：阶段二，≤8字】', style: '$tag', align: [left, middle]}}
+- {elementId: step-2, elementType: text, bounds: [280, 232, 176, 28], content: {text: '【待填：里程碑，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: step-2-text, elementType: text, bounds: [280, 264, 176, 64], content: {text: '【待填：交付物与验收指标，≤30字】', style: '$body', align: [left, top]}}
+- {elementId: dot-3, elementType: shape, shapeName: ellipse, bounds: [504, 200, 16, 16], fill: {type: solid, color: '$secondary'}}
+- {elementId: date-3, elementType: text, bounds: [496, 176, 160, 20], content: {text: '【待填：阶段三，≤8字】', style: '$tag', align: [left, middle]}}
+- {elementId: step-3, elementType: text, bounds: [496, 232, 176, 28], content: {text: '【待填：里程碑，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: step-3-text, elementType: text, bounds: [496, 264, 176, 64], content: {text: '【待填：交付物与验收指标，≤30字】', style: '$body', align: [left, top]}}
+- {elementId: dot-4, elementType: shape, shapeName: ellipse, bounds: [720, 200, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: date-4, elementType: text, bounds: [712, 176, 160, 20], content: {text: '【待填：阶段四，≤8字】', style: '$tag', align: [left, middle]}}
+- {elementId: step-4, elementType: text, bounds: [712, 232, 184, 28], content: {text: '【待填：里程碑，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: step-4-text, elementType: text, bounds: [712, 264, 184, 64], content: {text: '【待填：交付物与验收指标，≤30字】', style: '$body', align: [left, top]}}
+- {elementId: lane-1-label, elementType: text, bounds: [64, 352, 104, 24], content: {text: '【待填：工作流一，≤7字】', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: lane-1-line, elementType: line, bounds: [176, 364, 608, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$secondary', width: 3}}
+- {elementId: lane-1-note, elementType: text, bounds: [176, 380, 608, 24], content: {text: '【待填：持续任务、责任团队与覆盖阶段，≤42字】', style: '$caption', align: [left, middle]}}
+- {elementId: lane-1-end, elementType: text, bounds: [800, 352, 96, 24], content: {text: '【待填：终点，≤7字】', style: '$tag', align: [right, middle]}}
+- {elementId: lane-2-label, elementType: text, bounds: [64, 416, 104, 24], content: {text: '【待填：工作流二，≤7字】', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: lane-2-line, elementType: line, bounds: [392, 428, 392, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 3}}
+- {elementId: lane-2-note, elementType: text, bounds: [392, 444, 392, 24], content: {text: '【待填：依赖任务与开始条件，≤30字】', style: '$caption', align: [left, middle]}}
+- {elementId: lane-2-end, elementType: text, bounds: [800, 416, 96, 24], content: {text: '【待填：终点，≤7字】', style: '$tag', align: [right, middle]}}
+- {elementId: resource, elementType: text, bounds: [64, 464, 320, 24], content: {text: '【待填：资源/依赖与最晚到位时间，≤24字】', style: '$caption', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 680, 18], content: {text: '【待填：来源 · 计划日期 · 目标口径，≤44字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

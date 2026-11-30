@@ -1,0 +1,6 @@
+pageType: content
+headerless: true
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：本页研究判断——用 write_file 按证据关系重写整页，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '12 / 12', style: '$foot', align: [right, middle]}}

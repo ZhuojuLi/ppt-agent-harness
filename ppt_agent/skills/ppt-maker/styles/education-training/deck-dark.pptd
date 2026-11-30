@@ -1,0 +1,42 @@
+# education-training · dark：暖炭色夜间课堂，适合低照度讲授，不用于打印。
+version: v2
+title: 【待填：演示标题】
+size: [960, 540]
+theme:
+  colors:
+    primary: '#F4F0E6'
+    secondary: '#B3C29D'
+    accent: '#E8A87C'
+    bg: '#241F22'
+    panel: '#322B2E'
+    ink: '#F4F0E6'
+    muted: '#BDB4A6'
+    line: '#50464A'
+    overlay: '#241F22'
+    alt_bg: '#F4F0E6'
+    alt_panel: '#E8E1D3'
+    alt_ink: '#28241F'
+    alt_muted: '#625D53'
+    alt_line: '#CFC6B7'
+    alt_accent: '#A34A32'
+  textStyles:
+    kicker: {fontFamily: Noto Sans CJK SC, fontSize: 11.5, color: '$accent', bold: true, letterSpacing: 1.5}
+    title: {fontFamily: Noto Sans CJK SC, fontSize: 28, color: '$ink', bold: true, lineHeight: 1.25}
+    display: {fontFamily: Noto Sans CJK SC, fontSize: 42, color: '$ink', bold: true, lineHeight: 1.18}
+    statement: {fontFamily: Noto Sans CJK SC, fontSize: 32, color: '$ink', bold: true, lineHeight: 1.3}
+    lead: {fontFamily: Noto Sans CJK SC, fontSize: 16.5, color: '$muted', lineHeight: 1.5}
+    h3: {fontFamily: Noto Sans CJK SC, fontSize: 18, color: '$ink', bold: true, lineHeight: 1.35}
+    body: {fontFamily: Noto Sans CJK SC, fontSize: 14.5, color: '$ink', lineHeight: 1.5}
+    caption: {fontFamily: Noto Sans CJK SC, fontSize: 13, color: '$muted', lineHeight: 1.45}
+    definition: {fontFamily: Noto Sans CJK SC, fontSize: 23, color: '$primary', bold: true, lineHeight: 1.4}
+    num: {fontFamily: Noto Sans CJK SC, fontSize: 48, color: '$accent', bold: true, lineHeight: 1}
+    num_label: {fontFamily: Noto Sans CJK SC, fontSize: 14.5, color: '$ink', lineHeight: 1.4}
+    tag: {fontFamily: Noto Sans CJK SC, fontSize: 12, color: '$accent', bold: true, letterSpacing: 0.8}
+    chapter: {fontFamily: Noto Sans CJK SC, fontSize: 84, color: '$accent', bold: true, lineHeight: 1}
+    foot: {fontFamily: Noto Sans CJK SC, fontSize: 10.5, color: '$muted'}
+  tableStyles:
+    clean:
+      cellStyle: {fontFamily: Noto Sans CJK SC, fontSize: 13.5, color: '$ink', border: [{color: '$line', width: 0.75}, {}, {color: '$line', width: 0.75}, {}]}
+      firstRowStyle: {fill: {type: solid, color: '$panel'}, color: '$primary', bold: true, fontSize: 13.5}
+      bodyStyles: [{fill: {type: solid, color: '$bg'}}, {fill: {type: solid, color: '$bg'}}]
+totalPages: 12

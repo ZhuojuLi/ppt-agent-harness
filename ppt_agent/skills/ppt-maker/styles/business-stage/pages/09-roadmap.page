@@ -1,0 +1,28 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [64, 38, 600, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 60, 832, 44], content: {text: '【待填：结论式标题，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 116, 40, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: lead, elementType: text, bounds: [64, 134, 832, 30], content: {text: '【待填：节奏概括，一句话，≤28字】', style: '$lead', align: [left, middle]}}
+- {elementId: axis, elementType: line, bounds: [64, 200, 832, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 2}}
+- {elementId: dot-1, elementType: shape, shapeName: ellipse, bounds: [64, 192, 16, 16], fill: {type: solid, color: '$accent'}, border: {color: '$accent', width: 2}}
+- {elementId: date-1, elementType: text, bounds: [64, 220, 200, 26], content: {text: '【待填：时间，≤12字】', style: '$tag', align: [left, middle]}}
+- {elementId: step-1, elementType: text, bounds: [64, 248, 196, 32], content: {text: '【待填：里程碑，≤10字】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: step-1-text, elementType: text, bounds: [64, 282, 196, 90], content: {text: '【待填：一行说明，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: dot-2, elementType: shape, shapeName: ellipse, bounds: [280, 192, 16, 16], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: date-2, elementType: text, bounds: [280, 220, 200, 26], content: {text: '【待填：时间，≤12字】', style: '$tag', align: [left, middle]}}
+- {elementId: step-2, elementType: text, bounds: [280, 248, 196, 32], content: {text: '【待填：里程碑，≤10字】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: step-2-text, elementType: text, bounds: [280, 282, 196, 90], content: {text: '【待填：一行说明，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: dot-3, elementType: shape, shapeName: ellipse, bounds: [496, 192, 16, 16], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: date-3, elementType: text, bounds: [496, 220, 200, 26], content: {text: '【待填：时间，≤12字】', style: '$tag', align: [left, middle]}}
+- {elementId: step-3, elementType: text, bounds: [496, 248, 196, 32], content: {text: '【待填：里程碑，≤10字】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: step-3-text, elementType: text, bounds: [496, 282, 196, 90], content: {text: '【待填：一行说明，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: dot-4, elementType: shape, shapeName: ellipse, bounds: [712, 192, 16, 16], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: date-4, elementType: text, bounds: [712, 220, 200, 26], content: {text: '【待填：时间，≤12字】', style: '$tag', align: [left, middle]}}
+- {elementId: step-4, elementType: text, bounds: [712, 248, 196, 32], content: {text: '【待填：里程碑，≤10字】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: step-4-text, elementType: text, bounds: [712, 282, 196, 90], content: {text: '【待填：一行说明，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: plan-note, elementType: text, bounds: [64, 400, 832, 30], content: {text: '【待填：目标口径，如“2026年底目标，2026-08公布，非当前完成量”；无则删除，≤28字】', style: '$caption', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 640, 18], content: {text: '【待填：来源 · 时点；无则删除此元素，≤40字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

@@ -1,0 +1,29 @@
+pageType: end
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 24, 640, 20], content: {text: '09 · 【待填：最终建议，≤8字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 48, 848, 40], content: {text: '【待填：最终决策判断，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 104, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: lead, elementType: text, bounds: [56, 120, 848, 32], content: {text: '【待填：建议适用的前提与范围，≤40字】', style: '$lead', align: [left, middle]}}
+- {elementId: decision-tag, elementType: text, bounds: [56, 168, 544, 20], content: {text: '【待填：建议，≤8字】', style: '$tag', align: [left, middle]}}
+- {elementId: recommendation, elementType: text, bounds: [56, 196, 544, 96], content: {text: '【待填：条件式最终推荐，≤28字】', style: '$statement', fontSize: 26, align: [left, middle]}}
+- {elementId: rationale, elementType: text, bounds: [56, 312, 544, 64], content: {text: '【待填：推荐依据与反方条件，≤48字】', style: '$body', align: [left, top]}}
+- {elementId: condition-1-tag, elementType: text, bounds: [56, 400, 256, 20], content: {text: '【待填：成立条件一，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: condition-1, elementType: text, bounds: [56, 424, 256, 48], content: {text: '【待填：验证方式/期限，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: condition-sep, elementType: line, bounds: [320, 400, 0, 72], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: condition-2-tag, elementType: text, bounds: [336, 400, 264, 20], content: {text: '【待填：成立条件二，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: condition-2, elementType: text, bounds: [336, 424, 264, 48], content: {text: '【待填：验证方式/期限，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: side-rule, elementType: line, bounds: [624, 168, 0, 304], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: ask-tag, elementType: text, bounds: [648, 168, 256, 20], content: {text: '【待填：本次需决策，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: ask-no-1, elementType: text, bounds: [648, 200, 24, 40], content: {text: '01', style: '$h3', color: '$accent', align: [left, middle]}}
+- {elementId: ask-1, elementType: text, bounds: [680, 200, 224, 56], content: {text: '【待填：批准事项/资源，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: ask-sep-1, elementType: line, bounds: [648, 264, 256, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.8}}
+- {elementId: ask-no-2, elementType: text, bounds: [648, 280, 24, 40], content: {text: '02', style: '$h3', color: '$accent', align: [left, middle]}}
+- {elementId: ask-2, elementType: text, bounds: [680, 280, 224, 56], content: {text: '【待填：批准事项/资源，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: ask-sep-2, elementType: line, bounds: [648, 344, 256, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.8}}
+- {elementId: ask-no-3, elementType: text, bounds: [648, 360, 24, 40], content: {text: '03', style: '$h3', color: '$accent', align: [left, middle]}}
+- {elementId: ask-3, elementType: text, bounds: [680, 360, 224, 56], content: {text: '【待填：批准事项/资源，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: owner, elementType: text, bounds: [648, 440, 256, 32], content: {text: '【待填：决策人 · 回复期限，≤20字】', style: '$caption', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 503, 680, 18], content: {text: '【待填：依据页码 · 假设版本 · 日期，≤42字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 512, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 503, 56, 18], content: {text: '10 / 14', style: '$foot', align: [right, middle]}}

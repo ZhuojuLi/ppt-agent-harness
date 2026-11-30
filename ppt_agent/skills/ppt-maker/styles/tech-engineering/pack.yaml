@@ -1,0 +1,44 @@
+id: tech-engineering
+name: 技术方案
+scenario: tech-engineering
+mode: review
+density: medium-high
+when: >-
+  适用：硬核技术平台/开源框架/AI与具身智能基座/云原生基础设施推介、架构/技术方案评审、技术选型、生产事故技术复盘，或要求讲清系统架构、核心链路与实现机制的技术分享；读者要看清架构分层、接口、数据流、权衡与证据。
+  不用于：消费级或传统行业商业路演（business-stage）、方向展望/行业投研分析（analysis-decision）、日常工作汇报/经营复盘（management-report）、培训课件（education-training）、学术论文答辩（academic-defense）、品牌活动策划（brand-creative），以及用户给了模板或品牌规范的需求。
+default_theme: light
+themes: {light: deck-light.pptd, dark: deck-dark.pptd}
+layouts:
+  cover:       {file: 01-cover.page,       pageType: cover,   budget: "技术主题 ≤24字 + 评审对象/版本 ≤32字 + 范围标签"}
+  decision:    {file: 02-decision.page,    pageType: content, max_chars: 260, headerless: true, budget: "结论 ≤32字 + 3条依据 ≤36字 + 2项边界 ≤32字 + 决策状态"}
+  architecture: {file: 03-architecture.page, pageType: content, max_chars: 360, budget: "分层架构 + 有向调用 + 外部依赖 + 信任/故障边界 + 路径说明"}
+  sequence:    {file: 04-sequence.page,    pageType: content, max_chars: 340, budget: "3条角色泳道 + 正常/异常路径 + 触发条件 + 降级恢复"}
+  comparison:  {file: 05-comparison.page,  pageType: content, max_chars: 420, budget: "3个候选 × 4个同口径维度 + 推荐项 + 退出条件"}
+  metrics:     {file: 06-metrics.page,     pageType: content, max_chars: 300, budget: "基线/当前/目标对比图 + 单位 + 环境/版本/负载/样本 + 结论"}
+  incident:    {file: 07-incident.page,    pageType: content, max_chars: 380, budget: "影响 + 4事件时间线 + 直接原因/促成因素 + 证据状态"}
+  migration:   {file: 08-migration.page,   pageType: content, max_chars: 380, budget: "3阶段迁移 + 依赖 + 验证门禁 + 回滚条件/恢复路径"}
+  risks:       {file: 09-risks.page,       pageType: content, max_chars: 400, budget: "风险登记表：触发/影响/控制/残余风险/责任人"}
+  evidence:    {file: 10-evidence.page,    pageType: content, max_chars: 300, budget: "一张紧密裁剪的截图/日志 + 3个证据标注 + 来源时间"}
+  closing:     {file: 11-closing.page,     pageType: end,     budget: "评审结论 + 3项带责任人的行动 + 下次验证点"}
+  free:        {file: 12-free.page,        pageType: any,     headerless: true, max_chars: 420, budget: "自由构图（style.md §9）：一个主证据对象，可见文字 ≤420字"}
+# Font pairing for the whole deck (render rewrites per-element fontFamily to the role font and raises
+# text below the minimum sizes; see style_packs.pack_typography).
+typography:
+  heading: Noto Sans CJK SC
+  body: Noto Sans CJK SC
+  numbers: Noto Sans CJK SC
+  heading_styles: [title, display, statement]
+  label_min: 10.5
+checks:
+  max_page_chars: 360
+  max_block_chars: 72
+  min_font: 12
+  label_styles: [kicker, tag, foot]
+  repeat_ok: [free]
+  grid_ok: [architecture, sequence, comparison, migration]
+next: >-
+  1) 按输入材料选架构评审/技术分享/事故复盘骨架；只保留支撑当前判断的证据。
+  2) 用 patch_pptd 填槽；多余节点/行删除，不凑满。当前、目标、候选、假设、已验证必须明确区分。
+  3) 架构和时序优先用可编辑形状/连线；截图只保留证据区域，代码/日志用等宽字体并脱敏。
+  4) 指标页脚写来源、时点、版本、环境、负载、样本、单位与基线；自拟示例明确标“示意数据/待验证”。
+  5) 可用 write_file 重写内容区或 free 页，保留统一页首页脚；渲染后逐页检查连线、标签、溢出与风险闭环。

@@ -1,0 +1,29 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 34, 640, 18], content: {text: 'MAP · 【待填：场地/空间名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 58, 848, 48], content: {text: '【待填：空间组织与动线结论，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 118, 56, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: map-base, elementType: shape, shapeName: rect, bounds: [56, 144, 560, 320], fill: {type: solid, color: '$panel'}}
+- {elementId: zone-a, elementType: shape, shapeName: rect, bounds: [72, 160, 288, 128], fill: {type: solid, color: '$bg'}, border: {color: '$line', width: 1}}
+- {elementId: zone-b, elementType: shape, shapeName: rect, bounds: [376, 160, 224, 80], fill: {type: solid, color: '$bg'}, border: {color: '$line', width: 1}}
+- {elementId: zone-c, elementType: shape, shapeName: rect, bounds: [376, 256, 224, 192], fill: {type: solid, color: '$bg'}, border: {color: '$line', width: 1}}
+- {elementId: zone-d, elementType: shape, shapeName: rect, bounds: [72, 304, 288, 144], fill: {type: solid, color: '$bg'}, border: {color: '$line', width: 1}}
+- {elementId: map-route, elementType: line, bounds: [88, 184, 480, 224], viewBox: [480, 224], points: '0,192 144,192 144,56 336,56 336,160 480,160', border: {color: '$accent', width: 3}, endArrow: triangle}
+- {elementId: map-a, elementType: text, bounds: [88, 176, 48, 36], content: {text: 'A', style: '$h3', fontSize: 24, color: '$accent', align: [left, middle]}}
+- {elementId: map-b, elementType: text, bounds: [392, 176, 48, 36], content: {text: 'B', style: '$h3', fontSize: 24, color: '$secondary', align: [left, middle]}}
+- {elementId: map-c, elementType: text, bounds: [528, 400, 48, 36], content: {text: 'C', style: '$h3', fontSize: 24, color: '$accent', align: [left, middle]}}
+- {elementId: map-d, elementType: text, bounds: [88, 392, 48, 36], content: {text: 'D', style: '$h3', fontSize: 24, color: '$secondary', align: [left, middle]}}
+- {elementId: entrance, elementType: text, bounds: [152, 416, 96, 20], content: {text: '入口', style: '$tag', align: [left, middle]}}
+- {elementId: map-side-rule, elementType: line, bounds: [640, 144, 0, 320], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: zone-1-name, elementType: text, bounds: [688, 144, 208, 30], content: {text: '【待填：A区名称，≤10字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: zone-1-desc, elementType: text, bounds: [688, 174, 208, 44], content: {text: '【待填：功能与内容，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: zone-2-name, elementType: text, bounds: [688, 224, 208, 30], content: {text: '【待填：B区名称，≤10字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: zone-2-desc, elementType: text, bounds: [688, 254, 208, 44], content: {text: '【待填：功能与内容，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: zone-3-name, elementType: text, bounds: [688, 304, 208, 30], content: {text: '【待填：C区名称，≤10字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: zone-3-desc, elementType: text, bounds: [688, 334, 208, 44], content: {text: '【待填：功能与内容，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: zone-4-name, elementType: text, bounds: [688, 384, 208, 30], content: {text: '【待填：D区名称，≤10字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: zone-4-desc, elementType: text, bounds: [688, 414, 208, 44], content: {text: '【待填：功能与内容，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 648, 18], content: {text: '【待填：平面示意，非精确比例/场地来源，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [812, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

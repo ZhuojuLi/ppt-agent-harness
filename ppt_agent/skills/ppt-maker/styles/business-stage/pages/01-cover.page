@@ -1,0 +1,12 @@
+pageType: cover
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: cover-image, elementType: image, bounds: [400, 0, 560, 540], src: '【待填：media/封面真图.jpg（产品/硬件/现场）；无真图则删除本元素与 cover-fade、cover-fade-foot】', fit: {mode: cover}}
+- {elementId: cover-fade, elementType: shape, shapeName: rect, bounds: [400, 0, 320, 540], fill: {type: gradient, angle: 0, stops: [{color: '$bg', position: 0, opacity: 1}, {color: '$bg', position: 0.35, opacity: 0.88}, {color: '$bg', position: 1, opacity: 0}]}}
+- {elementId: cover-fade-foot, elementType: shape, shapeName: rect, bounds: [400, 440, 560, 100], fill: {type: gradient, angle: 90, stops: [{color: '$bg', position: 0, opacity: 0}, {color: '$bg', position: 1, opacity: 0.85}]}}
+- {elementId: kicker, elementType: text, bounds: [64, 150, 410, 18], content: {text: '【待填：机构 · 场合 · 日期】', style: '$kicker', align: [left, middle]}}
+- {elementId: accent-rule, elementType: shape, shapeName: rect, bounds: [64, 178, 48, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: title, elementType: text, bounds: [64, 196, 410, 170], content: {text: '【待填：主题名，≤20字】', style: '$display', align: [left, top]}}
+- {elementId: subtitle, elementType: text, bounds: [64, 380, 410, 56], content: {text: '【待填：一句话定位，≤28字】', style: '$lead', align: [left, top]}}
+- {elementId: presenter, elementType: text, bounds: [64, 458, 410, 24], content: {text: '【待填：汇报人/团队；无则删除，≤24字】', style: '$caption', align: [left, middle]}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

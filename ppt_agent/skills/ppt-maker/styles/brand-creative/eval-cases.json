@@ -1,0 +1,35 @@
+{
+  "brand-creative-p1-c3": {
+    "query": "儿童节活动策划，帮我做一版PPT",
+    "expect": null,
+    "note": "2026-11-02 用户决定：短题未强调品牌创意，走默认流程"
+  },
+  "brand-creative-p2-c9": {
+    "query": "做成读书分享ppt，逻辑清楚就行",
+    "expect": "brand-creative"
+  },
+  "brand-creative-p3": {
+    "query": "帮我们一个城市独立书店品牌做品牌故事PPT，讲清创立初心、空间特色和这些年的重要时刻。",
+    "expect": "brand-creative"
+  },
+  "brand-creative-p4": {
+    "query": "做一份视觉设计师个人作品集，包含品牌设计、海报和插画项目，希望像一本有编辑感的作品册。",
+    "expect": "brand-creative"
+  },
+  "brand-creative-p5": {
+    "query": "策划一场周末社区非遗市集，需要活动主题、亮点、摊位分区、时间安排和参与方式。",
+    "expect": "brand-creative"
+  },
+  "brand-creative-n1-business": {
+    "query": "生成客户提案ppt，风格别太死板",
+    "expect": null
+  },
+  "brand-creative-n2-training": {
+    "query": "帮我做一份公司新人入职培训 PPT，面向 HR 和新员工，包含入职流程、文化价值观、办公系统使用、常见问题四个部分，要求有目录页和章节过渡页，12 页左右。",
+    "expect": null
+  },
+  "brand-creative-n3-review": {
+    "query": "把上周市集活动的参与人数、销售转化和渠道效果做成管理层复盘，重点说明下一季度怎么改进。",
+    "expect": null
+  }
+}

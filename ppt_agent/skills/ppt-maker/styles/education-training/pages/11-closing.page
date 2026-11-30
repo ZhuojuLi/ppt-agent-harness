@@ -1,0 +1,14 @@
+pageType: end
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [64, 110, 600, 18], content: {text: '【待填：下一步 · NEXT】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 134, 832, 60], content: {text: '【待填：收尾诉求，≤20字】', style: '$statement', fontSize: 38, align: [left, middle]}}
+- {elementId: ask-1-num, elementType: text, bounds: [64, 230, 40, 30], content: {text: '01', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: ask-1, elementType: text, bounds: [116, 230, 780, 30], content: {text: '【待填：一项具体行动/合作诉求，≤30字；多余删除】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: ask-2-num, elementType: text, bounds: [64, 296, 40, 30], content: {text: '02', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: ask-2, elementType: text, bounds: [116, 296, 780, 30], content: {text: '【待填：一项具体行动/合作诉求，≤30字；多余删除】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: ask-3-num, elementType: text, bounds: [64, 362, 40, 30], content: {text: '03', style: '$tag', fontSize: 18, align: [left, middle]}}
+- {elementId: ask-3, elementType: text, bounds: [116, 362, 780, 30], content: {text: '【待填：一项具体行动/合作诉求，≤30字；多余删除】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: entry, elementType: text, bounds: [64, 450, 832, 24], content: {text: '【待填：官网/联系方式/入口】', style: '$tag', fontSize: 15, align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

@@ -1,0 +1,16 @@
+pageType: end
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 64, 640, 20], content: {text: '【待填：评审结论 · DECISION】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 104, 848, 88], content: {text: '【待填：批准/有条件通过/补证后再审，≤32字】', style: '$statement', align: [left, top]}}
+- {elementId: decision-basis, elementType: text, bounds: [56, 208, 848, 48], content: {text: '【待填：结论成立的证据与适用边界，≤48字】', style: '$lead', align: [left, top]}}
+- {elementId: action-rule, elementType: line, bounds: [56, 280, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: action-1-num, elementType: text, bounds: [56, 304, 40, 28], content: {text: '01', style: '$tag', align: [left, middle]}}
+- {elementId: action-1, elementType: text, bounds: [112, 296, 792, 48], content: {text: '【待填：行动+负责人+截止时间，≤36字】', style: '$body', align: [left, middle]}}
+- {elementId: action-2-num, elementType: text, bounds: [56, 360, 40, 28], content: {text: '02', style: '$tag', align: [left, middle]}}
+- {elementId: action-2, elementType: text, bounds: [112, 352, 792, 48], content: {text: '【待填：验证+通过门禁+负责人，≤36字】', style: '$body', align: [left, middle]}}
+- {elementId: action-3-num, elementType: text, bounds: [56, 416, 40, 28], content: {text: '03', style: '$tag', align: [left, middle]}}
+- {elementId: action-3, elementType: text, bounds: [112, 408, 792, 48], content: {text: '【待填：风险/回滚复查+责任人，≤36字】', style: '$body', align: [left, middle]}}
+- {elementId: next-review, elementType: text, bounds: [56, 472, 680, 20], content: {text: '【待填：下次评审/验证点，≤32字】', style: '$tag', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 514, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [848, 502, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

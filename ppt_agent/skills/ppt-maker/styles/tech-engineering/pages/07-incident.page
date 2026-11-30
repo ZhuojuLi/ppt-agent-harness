@@ -1,0 +1,30 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 30, 640, 20], content: {text: '05 · 【待填：事故复盘】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 56], content: {text: '【待填：事故机制判断，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 120, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: impact-label, elementType: text, bounds: [56, 136, 120, 24], content: {text: '影响与证据状态', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: impact-scope, elementType: text, bounds: [192, 128, 256, 48], content: {text: '【待填：影响范围/时长，≤20字】', style: '$body', align: [left, middle]}}
+- {elementId: impact-evidence, elementType: text, bounds: [480, 136, 424, 24], content: {text: '【待填：监控/日志/用户反馈；确认程度，≤28字】', style: '$caption', align: [left, middle]}}
+- {elementId: timeline-axis, elementType: line, bounds: [80, 224, 800, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 2}}
+- {elementId: event-dot-1, elementType: shape, shapeName: ellipse, bounds: [88, 216, 16, 16], fill: {type: solid, color: '$secondary'}}
+- {elementId: event-dot-2, elementType: shape, shapeName: ellipse, bounds: [312, 216, 16, 16], fill: {type: solid, color: '$secondary'}}
+- {elementId: event-dot-3, elementType: shape, shapeName: ellipse, bounds: [536, 216, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: event-dot-4, elementType: shape, shapeName: ellipse, bounds: [760, 216, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: time-1, elementType: text, bounds: [56, 184, 160, 24], content: {text: '【待填：时间，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: time-2, elementType: text, bounds: [280, 184, 160, 24], content: {text: '【待填：时间，≤10字】', style: '$tag', align: [left, middle]}}
+- {elementId: time-3, elementType: text, bounds: [504, 184, 160, 24], content: {text: '【待填：时间，≤10字】', style: '$tag', color: '$accent', align: [left, middle]}}
+- {elementId: time-4, elementType: text, bounds: [728, 184, 160, 24], content: {text: '【待填：时间，≤10字】', style: '$tag', color: '$accent', align: [left, middle]}}
+- {elementId: event-1, elementType: text, bounds: [56, 248, 176, 72], content: {text: '【待填：事件+对应证据，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: event-2, elementType: text, bounds: [280, 248, 176, 72], content: {text: '【待填：事件+对应证据，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: event-3, elementType: text, bounds: [504, 248, 176, 72], content: {text: '【待填：事件+对应证据，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: event-4, elementType: text, bounds: [728, 248, 176, 72], content: {text: '【待填：事件+对应证据，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: cause-rule, elementType: line, bounds: [56, 336, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: direct-label, elementType: text, bounds: [56, 352, 120, 24], content: {text: '直接原因', style: '$tag', color: '$accent', align: [left, middle]}}
+- {elementId: direct-cause, elementType: text, bounds: [56, 384, 360, 72], content: {text: '【待填：已被证据支持的失败机制，≤40字】', style: '$body', align: [left, top]}}
+- {elementId: systemic-label, elementType: text, bounds: [480, 352, 160, 24], content: {text: '促成因素/控制缺口', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: systemic-cause, elementType: text, bounds: [480, 384, 424, 72], content: {text: '【待填：监控、流程、设计等系统因素；与根因区分，≤48字】', style: '$body', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 504, 680, 20], content: {text: '【待填：事故编号 · 时间窗口 · 时区 · 证据来源，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 514, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [848, 502, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

@@ -1,0 +1,27 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 30, 640, 20], content: {text: '04 · 【待填：验证/指标】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 56], content: {text: '【待填：指标判断，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 120, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: metric-name, elementType: text, bounds: [56, 144, 360, 28], content: {text: '【待填：主指标与单位，≤20字】', style: '$h3', align: [left, middle]}}
+- {elementId: metric-scale, elementType: text, bounds: [432, 148, 176, 20], content: {text: '【待填：坐标范围/单位，≤11字】', style: '$tag', color: '$secondary', align: [right, middle]}}
+- {elementId: baseline-label, elementType: text, bounds: [56, 192, 96, 28], content: {text: '基线', style: '$body', color: '$muted', align: [left, middle]}}
+- {elementId: baseline-bar, elementType: shape, shapeName: rect, bounds: [160, 196, 400, 20], fill: {type: solid, color: '$line'}}
+- {elementId: metric-baseline, elementType: text, bounds: [160, 220, 400, 24], content: {text: '【待填：基线值，≤23字】', style: '$num_label', color: '$muted', align: [right, middle]}}
+- {elementId: current-label, elementType: text, bounds: [56, 264, 96, 28], content: {text: '当前', style: '$body', align: [left, middle]}}
+- {elementId: current-bar, elementType: shape, shapeName: rect, bounds: [160, 268, 280, 20], fill: {type: solid, color: '$secondary'}}
+- {elementId: metric-current, elementType: text, bounds: [160, 292, 280, 24], content: {text: '【待填：当前值，≤16字】', style: '$num_label', align: [right, middle]}}
+- {elementId: target-label, elementType: text, bounds: [56, 336, 96, 28], content: {text: '目标', style: '$body', align: [left, middle]}}
+- {elementId: target-bar, elementType: shape, shapeName: rect, bounds: [160, 340, 320, 20], fill: {type: solid, color: '$accent'}}
+- {elementId: metric-target, elementType: text, bounds: [160, 364, 320, 24], content: {text: '【待填：目标值，≤18字】', style: '$num_label', color: '$accent', align: [right, middle]}}
+- {elementId: chart-note, elementType: text, bounds: [56, 408, 552, 48], content: {text: '【待填：异常/波动/分位数及意义，≤48字】', style: '$caption', align: [left, top]}}
+- {elementId: condition-rule, elementType: line, bounds: [640, 152, 0, 304], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: condition-title, elementType: text, bounds: [672, 152, 232, 24], content: {text: '测量条件', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: environment, elementType: text, bounds: [672, 192, 232, 48], content: {text: '【待填：环境/版本/配置，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: workload, elementType: text, bounds: [672, 256, 232, 48], content: {text: '【待填：负载/样本/时长，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: baseline-note, elementType: text, bounds: [672, 320, 232, 48], content: {text: '【待填：基线定义/统计口径，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: verification-status, elementType: text, bounds: [672, 392, 232, 48], content: {text: '【待填：已验证/目标/待复测，≤20字】', style: '$body', color: '$accent', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 504, 680, 20], content: {text: '【待填：来源 · 时间窗口 · 单位 · 样本 · 测量依据（必填），≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 514, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [848, 502, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

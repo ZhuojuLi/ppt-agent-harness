@@ -1,0 +1,20 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 34, 640, 18], content: {text: 'WORK · 【待填：作品类别/章节，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 58, 848, 48], content: {text: '【待填：主体色彩或图像说明什么，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 118, 56, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: work-image, elementType: image, bounds: [56, 144, 568, 320], src: '【待填：media/作品、书影、文物或现场真图.jpg】', fit: {mode: cover}}
+- {elementId: palette-title, elementType: text, bounds: [664, 144, 232, 28], content: {text: '【待填：主体视觉色样，≤10字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: swatch-1, elementType: shape, shapeName: rect, bounds: [664, 184, 48, 48], fill: {type: solid, color: '$accent'}}
+- {elementId: swatch-2, elementType: shape, shapeName: rect, bounds: [728, 184, 48, 48], fill: {type: solid, color: '$secondary'}}
+- {elementId: swatch-3, elementType: shape, shapeName: rect, bounds: [792, 184, 48, 48], fill: {type: solid, color: '$panel'}}
+- {elementId: swatch-4, elementType: shape, shapeName: rect, bounds: [856, 184, 40, 48], fill: {type: solid, color: '$line'}}
+- {elementId: swatch-labels, elementType: text, bounds: [664, 240, 232, 44], content: {text: '【待填：各色样名称/来源区域，≤24字】', style: '$caption', fontSize: 13, align: [left, top]}}
+- {elementId: palette-note, elementType: text, bounds: [664, 288, 232, 48], content: {text: '【待填：近似视觉色，非标准色/颜料检测，≤28字】', style: '$caption', fontSize: 13, align: [left, top]}}
+- {elementId: work-title, elementType: text, bounds: [664, 336, 232, 64], content: {text: '【待填：作品/项目题名，≤16字】', style: '$h3', fontSize: 22, align: [left, middle]}}
+- {elementId: work-meta, elementType: text, bounds: [664, 404, 232, 24], content: {text: '【待填：作者/年份/媒介，≤16字】', style: '$tag', align: [left, middle]}}
+- {elementId: work-note, elementType: text, bounds: [664, 432, 232, 64], content: {text: '【待填：图像值得读出的一个细节，≤40字】', style: '$caption', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 648, 18], content: {text: '【待填：图片/作品来源 · 作者 · 访问日期，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [812, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '09 / 12', style: '$foot', align: [right, middle]}}

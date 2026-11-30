@@ -1,0 +1,41 @@
+# academic-defense · light：档案纸色 + 朱砂，适合教室答辩、打印与评审查阅。
+version: v2
+title: 【待填：演示标题】
+size: [960, 540]
+theme:
+  colors:
+    primary: '#242321'
+    secondary: '#355C52'
+    accent: '#8B3E35'
+    bg: '#FAF8F4'
+    panel: '#FFFFFF'
+    ink: '#242321'
+    muted: '#615E56'
+    line: '#E5E0D5'
+    overlay: '#FAF8F4'
+    alt_bg: '#202522'
+    alt_panel: '#2C322F'
+    alt_ink: '#F2EBDD'
+    alt_muted: '#B8B1A4'
+    alt_line: '#4B534D'
+    alt_accent: '#D79B61'
+  textStyles:
+    kicker: {fontFamily: Noto Sans CJK SC, fontSize: 11.5, color: '$accent', bold: true, letterSpacing: 1.6}
+    title: {fontFamily: Noto Serif CJK SC, fontSize: 32, color: '$ink', bold: true, lineHeight: 1.2}
+    display: {fontFamily: Noto Serif CJK SC, fontSize: 46, color: '$ink', bold: true, lineHeight: 1.18}
+    statement: {fontFamily: Noto Serif CJK SC, fontSize: 38, color: '$ink', bold: true, lineHeight: 1.25}
+    lead: {fontFamily: Noto Sans CJK SC, fontSize: 18, color: '$muted', lineHeight: 1.35}
+    h3: {fontFamily: Noto Sans CJK SC, fontSize: 20, color: '$ink', bold: true, lineHeight: 1.3}
+    body: {fontFamily: Noto Sans CJK SC, fontSize: 16, color: '$ink', lineHeight: 1.35}
+    caption: {fontFamily: Noto Sans CJK SC, fontSize: 14, color: '$muted', lineHeight: 1.35}
+    num: {fontFamily: Noto Sans CJK SC, fontSize: 54, color: '$accent', bold: true, lineHeight: 1}
+    num_label: {fontFamily: Noto Sans CJK SC, fontSize: 16, color: '$ink', lineHeight: 1.35}
+    tag: {fontFamily: Noto Sans CJK SC, fontSize: 13, color: '$accent', bold: true, letterSpacing: 0.8}
+    chapter: {fontFamily: Noto Sans CJK SC, fontSize: 104, color: '$accent', bold: true, lineHeight: 1}
+    foot: {fontFamily: Noto Sans CJK SC, fontSize: 10.5, color: '$muted'}
+  tableStyles:
+    clean:
+      cellStyle: {fontFamily: Noto Sans CJK SC, fontSize: 15, color: '$ink', border: [{color: '$line', width: 0.75}, {}, {color: '$line', width: 0.75}, {}]}
+      firstRowStyle: {fill: {type: solid, color: '$bg'}, color: '$ink', bold: true, fontSize: 15}
+      bodyStyles: [{fill: {type: solid, color: '$bg'}}, {fill: {type: solid, color: '$bg'}}]
+totalPages: 12

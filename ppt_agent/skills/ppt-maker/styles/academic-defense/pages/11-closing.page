@@ -1,0 +1,22 @@
+pageType: end
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 40, 600, 18], content: {text: 'ANSWERS · 结论回链', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 64, 640, 52], content: {text: '【待填：逐项回答研究/评审问题，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: questions, elementType: text, bounds: [736, 64, 168, 52], content: {text: 'QUESTIONS', style: '$tag', fontSize: 18, align: [right, middle]}}
+- {elementId: closing-rule, elementType: line, bounds: [56, 128, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: answer-1-num, elementType: text, bounds: [56, 152, 56, 40], content: {text: 'Q1', style: '$num', fontSize: 28, align: [left, middle]}}
+- {elementId: answer-1, elementType: text, bounds: [128, 144, 560, 64], content: {text: '【待填：对第一个问题的直接回答，≤36字】', style: '$h3', fontSize: 20, align: [left, middle]}}
+- {elementId: answer-1-ref, elementType: text, bounds: [720, 152, 184, 40], content: {text: '【待填：图1·表1·页码，≤20字】', style: '$tag', align: [right, middle]}}
+- {elementId: answer-1-rule, elementType: line, bounds: [56, 224, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: answer-2-num, elementType: text, bounds: [56, 248, 56, 40], content: {text: 'Q2', style: '$num', fontSize: 28, align: [left, middle]}}
+- {elementId: answer-2, elementType: text, bounds: [128, 240, 560, 64], content: {text: '【待填：对第二个问题的直接回答，≤36字】', style: '$h3', fontSize: 20, align: [left, middle]}}
+- {elementId: answer-2-ref, elementType: text, bounds: [720, 248, 184, 40], content: {text: '【待填：图2·表2·页码，≤20字】', style: '$tag', align: [right, middle]}}
+- {elementId: answer-2-rule, elementType: line, bounds: [56, 320, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: answer-3-num, elementType: text, bounds: [56, 344, 56, 40], content: {text: 'Q3', style: '$num', fontSize: 28, align: [left, middle]}}
+- {elementId: answer-3, elementType: text, bounds: [128, 336, 560, 64], content: {text: '【待填：对贡献或第三个问题的回答，≤36字】', style: '$h3', fontSize: 20, align: [left, middle]}}
+- {elementId: answer-3-ref, elementType: text, bounds: [720, 344, 184, 40], content: {text: '【待填：图3·局限·页码，≤20字】', style: '$tag', align: [right, middle]}}
+- {elementId: answer-3-rule, elementType: line, bounds: [56, 416, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: closing-contribution, elementType: text, bounds: [56, 440, 848, 40], content: {text: '【待填：一句话归纳可核验贡献及适用边界，≤40字】', style: '$body', color: '$muted', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [816, 513, 16, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '11 / 12', style: '$foot', align: [right, middle]}}

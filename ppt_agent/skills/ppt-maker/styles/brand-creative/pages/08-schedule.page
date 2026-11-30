@@ -1,0 +1,35 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 34, 640, 18], content: {text: 'SCHEDULE · 【待填：日期/阶段】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 58, 848, 48], content: {text: '【待填：日程安排结论，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 118, 56, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: schedule-axis, elementType: line, bounds: [160, 144, 0, 304], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 2}}
+- {elementId: time-1, elementType: text, bounds: [56, 144, 88, 26], content: {text: '【待填：时间，≤4字】', style: '$tag', fontSize: 14, align: [left, middle]}}
+- {elementId: schedule-dot-1, elementType: shape, shapeName: ellipse, bounds: [154, 150, 12, 12], fill: {type: solid, color: '$accent'}}
+- {elementId: program-1, elementType: text, bounds: [184, 144, 240, 28], content: {text: '【待填：环节名称，≤12字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: detail-1, elementType: text, bounds: [448, 144, 448, 44], content: {text: '【待填：地点、内容与参与提示，≤28字】', style: '$body', fontSize: 13.5, align: [left, top]}}
+- {elementId: schedule-rule-1, elementType: line, bounds: [56, 192, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: time-2, elementType: text, bounds: [56, 208, 88, 26], content: {text: '【待填：时间，≤4字】', style: '$tag', fontSize: 14, align: [left, middle]}}
+- {elementId: schedule-dot-2, elementType: shape, shapeName: ellipse, bounds: [154, 214, 12, 12], fill: {type: solid, color: '$secondary'}}
+- {elementId: program-2, elementType: text, bounds: [184, 208, 240, 28], content: {text: '【待填：环节名称，≤12字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: detail-2, elementType: text, bounds: [448, 208, 448, 44], content: {text: '【待填：地点、内容与参与提示，≤28字】', style: '$body', fontSize: 13.5, align: [left, top]}}
+- {elementId: schedule-rule-2, elementType: line, bounds: [56, 256, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: time-3, elementType: text, bounds: [56, 272, 88, 26], content: {text: '【待填：时间，≤4字】', style: '$tag', fontSize: 14, align: [left, middle]}}
+- {elementId: schedule-dot-3, elementType: shape, shapeName: ellipse, bounds: [154, 278, 12, 12], fill: {type: solid, color: '$accent'}}
+- {elementId: program-3, elementType: text, bounds: [184, 272, 240, 28], content: {text: '【待填：环节名称，≤12字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: detail-3, elementType: text, bounds: [448, 272, 448, 44], content: {text: '【待填：地点、内容与参与提示，≤28字】', style: '$body', fontSize: 13.5, align: [left, top]}}
+- {elementId: schedule-rule-3, elementType: line, bounds: [56, 320, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: time-4, elementType: text, bounds: [56, 336, 88, 26], content: {text: '【待填：时间，≤4字】', style: '$tag', fontSize: 14, align: [left, middle]}}
+- {elementId: schedule-dot-4, elementType: shape, shapeName: ellipse, bounds: [154, 342, 12, 12], fill: {type: solid, color: '$secondary'}}
+- {elementId: program-4, elementType: text, bounds: [184, 336, 240, 28], content: {text: '【待填：环节名称，≤12字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: detail-4, elementType: text, bounds: [448, 336, 448, 44], content: {text: '【待填：地点、内容与参与提示，≤28字】', style: '$body', fontSize: 13.5, align: [left, top]}}
+- {elementId: schedule-rule-4, elementType: line, bounds: [56, 384, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: time-5, elementType: text, bounds: [56, 400, 88, 26], content: {text: '【待填：时间，≤4字】', style: '$tag', fontSize: 14, align: [left, middle]}}
+- {elementId: schedule-dot-5, elementType: shape, shapeName: ellipse, bounds: [154, 406, 12, 12], fill: {type: solid, color: '$accent'}}
+- {elementId: program-5, elementType: text, bounds: [184, 400, 240, 28], content: {text: '【待填：环节名称，≤12字；多余删除】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: detail-5, elementType: text, bounds: [448, 400, 448, 44], content: {text: '【待填：地点、内容与参与提示，≤28字】', style: '$body', fontSize: 13.5, align: [left, top]}}
+- {elementId: schedule-rule-5, elementType: line, bounds: [56, 448, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 648, 18], content: {text: '【待填：日程为示意/实际发布版本 · 日期，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [812, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

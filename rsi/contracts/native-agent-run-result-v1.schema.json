@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ppt_agent optimizer adapter run-result v1",
+  "type": "object",
+  "required": ["schema_version", "producer", "run_id", "task_id", "status", "termination_reason", "started_at", "ended_at", "duration_s", "workspace", "final_artifact", "quality_status"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "producer": {"const": "ppt_agent"},
+    "run_id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["incomplete", "completed", "degraded", "failed", "cancelled"]},
+    "termination_reason": {"type": "string"},
+    "started_at": {"type": "string"},
+    "ended_at": {"type": ["string", "null"]},
+    "duration_s": {"type": ["number", "null"], "minimum": 0},
+    "workspace": {"type": "string"},
+    "final_artifact": {
+      "type": ["object", "null"],
+      "required": ["path", "sha256", "bytes", "page_count"],
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "page_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "quality_status": {"const": "not_evaluated"},
+    "provenance": {"type": "object"},
+    "query": {"type": "object"},
+    "inputs": {"type": "array"},
+    "usage": {"type": "object"}
+  }
+}

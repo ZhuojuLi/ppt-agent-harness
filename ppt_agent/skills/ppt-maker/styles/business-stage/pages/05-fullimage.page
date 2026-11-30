@@ -1,0 +1,13 @@
+pageType: content
+headerless: true
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: bg-image, elementType: image, bounds: [0, 0, 960, 540], src: '【待填：media/场景真图.jpg（现场/产品/用户）；没有合适真图就换用 statement 布局】', fit: {mode: cover}}
+- {elementId: shade, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 540], fill: {type: solid, color: '$overlay', opacity: 0.3}}
+- {elementId: band, elementType: shape, shapeName: rect, bounds: [0, 330, 960, 210], fill: {type: solid, color: '$overlay', opacity: 0.82}}
+- {elementId: kicker, elementType: text, bounds: [64, 356, 600, 18], content: {text: '【待填：小标签】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 380, 832, 52], content: {text: '【待填：这张图要说明的结论，≤24字】', style: '$statement', fontSize: 32, align: [left, middle]}}
+- {elementId: caption, elementType: text, bounds: [64, 440, 760, 44], content: {text: '【待填：图注，≤28字】', style: '$lead', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 640, 18], content: {text: '【待填：图片来源 · 时点，≤40字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

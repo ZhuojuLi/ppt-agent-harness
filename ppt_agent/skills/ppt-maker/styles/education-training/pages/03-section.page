@@ -1,0 +1,19 @@
+pageType: divider
+headerless: true
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: chapter-band, elementType: shape, shapeName: rect, bounds: [0, 0, 24, 540], fill: {type: solid, color: '$primary'}}
+- {elementId: chapter-no, elementType: text, bounds: [56, 72, 360, 104], content: {text: '01', style: '$chapter', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 192, 400, 88], content: {text: '【待填：章节名，≤14字】', style: '$statement', align: [left, top]}}
+- {elementId: mission, elementType: text, bounds: [56, 304, 400, 80], content: {text: '【待填：本章要解决的真实任务，≤36字】', style: '$lead', align: [left, top]}}
+- {elementId: section-divider, elementType: line, bounds: [496, 72, 0, 360], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: goal-label, elementType: text, bounds: [544, 80, 360, 24], content: {text: '本章结束后，你能够', style: '$tag', align: [left, middle]}}
+- {elementId: goal-1-num, elementType: text, bounds: [544, 136, 40, 28], content: {text: '01', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: goal-1, elementType: text, bounds: [592, 136, 312, 56], content: {text: '【待填：可观察的学习目标，≤24字】', style: '$body', align: [left, top]}}
+- {elementId: goal-2-num, elementType: text, bounds: [544, 216, 40, 28], content: {text: '02', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: goal-2, elementType: text, bounds: [592, 216, 312, 56], content: {text: '【待填：可观察的学习目标，≤24字】', style: '$body', align: [left, top]}}
+- {elementId: entry-rule, elementType: shape, shapeName: rect, bounds: [544, 320, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: entry-label, elementType: text, bounds: [544, 344, 360, 22], content: {text: '先想一想', style: '$tag', align: [left, middle]}}
+- {elementId: entry-question, elementType: text, bounds: [544, 376, 360, 64], content: {text: '【待填：与本章相关的入口问题，≤32字】', style: '$h3', align: [left, top]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [808, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 64, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

@@ -1,0 +1,46 @@
+id: business-stage
+name: 商业上台演示
+scenario: business-proposal (primary) + brand-creative (auxiliary)
+mode: stage
+density: sparse
+when: >-
+  商业上台演示——创业/商业路演、客户提案/方案演示、投标述标、消费/企业级商业产品发布、招商与合作宣讲等“听众看屏幕、演讲者讲解”的场合。
+  不用于：硬核技术平台/开源框架/AI与具身大脑基座/系统架构推介与技术评审（tech-engineering），工作汇报/复盘/季度总结（management-report），行业研究/市场分析/方案比选/投资分析（analysis-decision），品牌故事/活动策划/文化节庆/作品集（brand-creative），培训课件（education-training），毕业/转正答辩与学术汇报（academic-defense），需要发出去阅读的详细方案文档，以及用户给了模板或品牌规范的需求。
+default_theme: light
+themes: {dark: deck-dark.pptd, light: deck-light.pptd}
+layouts:
+  cover:      {file: 01-cover.page,      pageType: cover,   budget: "主题名 ≤20字 + 一句定位 ≤30字 + 一张真图（可无）"}
+  cover-photo: {file: 01b-cover-photo.page, pageType: cover, max_chars: 120, headerless: true, budget: "全幅真图 + 深色渐变；主题名 + 一句定位 + 短信息；只在有清晰横图时用"}
+  agenda:     {file: 02-agenda.page,     pageType: toc,     budget: "3-5 个章节名；12 页以上且分章时才用"}
+  statement:  {file: 03-statement.page,  pageType: content, max_chars: 90, headerless: true, budget: "一句主张 ≤24字 + 一句佐证 ≤40字"}
+  bignumber:  {file: 04-bignumber.page,  pageType: content, max_chars: 180, budget: "1-3 个数字，各配 ≤24字口径；来源必填"}
+  product-hero: {file: 04b-product-hero.page, pageType: content, max_chars: 240, budget: "一个产品/界面/现场主视觉 + 1个主数字与口径 + 2个辅助证据；真实主体优先"}
+  fullimage:  {file: 05-fullimage.page,  pageType: content, max_chars: 90, headerless: true, budget: "一张真图 + 结论 ≤24字 + 图注 ≤40字"}
+  product-callouts: {file: 06-product-callouts.page, pageType: content, max_chars: 260, budget: "一张大幅产品/界面真图 + 4个锚点标注（各≤10字名 + ≤32字说明）；截图、材料、细节均可"}
+  diagram:    {file: 07-diagram.page,    pageType: content, max_chars: 220, budget: "3-5 个节点（≤8字名 + ≤20字说明）+ 可选底座一句 + 一句结论"}
+  contrast:   {file: 08-contrast.page,   pageType: content, max_chars: 230, budget: "左右各 2-3 条，每条 ≤24字 + 一句结论"}
+  roadmap:    {file: 09-roadmap.page,    pageType: content, max_chars: 250, budget: "3-5 个里程碑（时间 + ≤10字名 + ≤24字说明）"}
+  section:    {file: 10-section.page,    pageType: divider, budget: "章节名 ≤14字 + 一句导语"}
+  closing:    {file: 11-closing.page,    pageType: end,     budget: "收尾诉求 ≤20字 + 2-3 条行动 + 入口"}
+  free:       {file: 12-free.page,       pageType: any,     headerless: true, max_chars: 260, budget: "自由构图（style.md §9）：一个视觉重心 + 短语，可见文字 ≤260"}
+# Font pairing for the whole deck (render rewrites per-element fontFamily to the role font and raises
+# text below the minimum sizes; see style_packs.pack_typography).
+typography:
+  heading: Noto Sans CJK SC
+  body: Noto Sans CJK SC
+  numbers: Noto Sans CJK SC
+  heading_styles: [title, display, statement]
+  label_min: 10.5
+checks:          # advisory warnings for decks built with this pack (render_pptd attention)
+  max_page_chars: 180     # default visible text per content page (footer/kicker excluded); layouts may set max_chars
+  max_block_chars: 48     # one text element
+  min_font: 13
+  label_styles: [kicker, tag, foot]   # short labels may be small
+  repeat_ok: [free]
+  grid_ok: [diagram]      # diagram nodes are a figure, not a card grid
+next: >-
+  1) 按需改 deck.pptd 的 theme.colors 值（品牌色只替换 accent/secondary，保留 token 名）。
+  2) 用 patch_pptd 按 slots 填页；多余的行/节点/数字用 {elementId, delete: true} 删除，不要为了填满而加字。product-callouts 默认不画标注线；只有能写出真实对象与端点时才新增线，禁止照抄装饰性交叉线。
+  3) 图片位：先 fetch_url/web_search 下载真图并 view_image 确认，再把 src 指向工程内 media/ 文件；没有合适真图就删除该元素或换布局。
+  4) 需要不同结构时可用 write_file 重写内容区，保持 kicker/title/head-rule/页脚位置不变；不要改回卡片网格。
+  5) render_pptd 后逐页看大图：检查每页一个视觉重心、文字不超预算、相邻页布局不同。

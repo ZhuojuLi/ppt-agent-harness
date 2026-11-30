@@ -1,0 +1,39 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 24, 640, 20], content: {text: '07 · 【待填：章节，≤8字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 48, 848, 40], content: {text: '【待填：风险判断，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 104, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: lead, elementType: text, bounds: [56, 120, 848, 32], content: {text: '【待填：最需监控的风险及原因，≤40字】', style: '$lead', align: [left, middle]}}
+- {elementId: risk-head, elementType: text, bounds: [56, 160, 144, 24], content: {text: '风险 / 概率与影响', style: '$tag', align: [left, middle]}}
+- {elementId: scale-low, elementType: text, bounds: [224, 160, 64, 24], content: {text: '低影响', style: '$caption', align: [left, middle]}}
+- {elementId: scale-high, elementType: text, bounds: [496, 160, 64, 24], content: {text: '高影响', style: '$caption', align: [right, middle]}}
+- {elementId: risk-1, elementType: text, bounds: [56, 200, 144, 40], content: {text: '【待填：风险一，≤10字】', style: '$body', bold: true, align: [left, middle]}}
+- {elementId: risk-line-1, elementType: line, bounds: [224, 216, 336, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 2}}
+- {elementId: risk-dot-1, elementType: shape, shapeName: ellipse, bounds: [472, 208, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: risk-score-1, elementType: text, bounds: [544, 200, 72, 32], content: {text: '【待填：P/I，≤4字】', style: '$table', align: [right, middle]}}
+- {elementId: risk-2, elementType: text, bounds: [56, 256, 144, 40], content: {text: '【待填：风险二，≤10字】', style: '$body', bold: true, align: [left, middle]}}
+- {elementId: risk-line-2, elementType: line, bounds: [224, 272, 336, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 2}}
+- {elementId: risk-dot-2, elementType: shape, shapeName: ellipse, bounds: [384, 264, 16, 16], fill: {type: solid, color: '$primary'}}
+- {elementId: risk-score-2, elementType: text, bounds: [544, 256, 72, 32], content: {text: '【待填：P/I，≤4字】', style: '$table', align: [right, middle]}}
+- {elementId: risk-3, elementType: text, bounds: [56, 312, 144, 40], content: {text: '【待填：风险三，≤10字】', style: '$body', bold: true, align: [left, middle]}}
+- {elementId: risk-line-3, elementType: line, bounds: [224, 328, 336, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 2}}
+- {elementId: risk-dot-3, elementType: shape, shapeName: ellipse, bounds: [312, 320, 16, 16], fill: {type: solid, color: '$secondary'}}
+- {elementId: risk-score-3, elementType: text, bounds: [544, 312, 72, 32], content: {text: '【待填：P/I，≤4字】', style: '$table', align: [right, middle]}}
+- {elementId: risk-4, elementType: text, bounds: [56, 368, 144, 40], content: {text: '【待填：风险四，≤10字】', style: '$body', bold: true, align: [left, middle]}}
+- {elementId: risk-line-4, elementType: line, bounds: [224, 384, 336, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 2}}
+- {elementId: risk-dot-4, elementType: shape, shapeName: ellipse, bounds: [424, 376, 16, 16], fill: {type: solid, color: '$primary'}}
+- {elementId: risk-score-4, elementType: text, bounds: [544, 368, 72, 32], content: {text: '【待填：P/I，≤4字】', style: '$table', align: [right, middle]}}
+- {elementId: risk-note, elementType: text, bounds: [56, 440, 560, 32], content: {text: '【待填：点图评分尺度与评估日期，≤30字】', style: '$caption', align: [left, middle]}}
+- {elementId: side-rule, elementType: line, bounds: [632, 168, 0, 304], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: trigger-1-tag, elementType: text, bounds: [656, 168, 248, 20], content: {text: '【待填：触发器一，≤12字】', style: '$tag', align: [left, middle]}}
+- {elementId: trigger-1, elementType: text, bounds: [656, 196, 248, 68], content: {text: '【待填：阈值/责任/预案，≤36字】', style: '$caption', align: [left, top]}}
+- {elementId: trigger-sep-1, elementType: line, bounds: [656, 272, 248, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.8}}
+- {elementId: trigger-2-tag, elementType: text, bounds: [656, 280, 248, 20], content: {text: '【待填：触发器二，≤12字】', style: '$tag', align: [left, middle]}}
+- {elementId: trigger-2, elementType: text, bounds: [656, 308, 248, 68], content: {text: '【待填：阈值/责任/预案，≤36字】', style: '$caption', align: [left, top]}}
+- {elementId: trigger-sep-2, elementType: line, bounds: [656, 384, 248, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 0.8}}
+- {elementId: trigger-3-tag, elementType: text, bounds: [656, 392, 248, 20], content: {text: '【待填：触发器三，≤12字】', style: '$tag', align: [left, middle]}}
+- {elementId: trigger-3, elementType: text, bounds: [656, 420, 248, 52], content: {text: '【待填：阈值/责任/预案，≤28字】', style: '$caption', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 504, 680, 20], content: {text: '【待填：来源 · 评估时点 · 评分口径，≤42字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 512, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 504, 56, 20], content: {text: '08 / 14', style: '$foot', align: [right, middle]}}

@@ -1,0 +1,12 @@
+pageType: divider
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: section-band, elementType: shape, shapeName: rect, bounds: [0, 0, 296, 540], fill: {type: solid, color: '$panel'}}
+- {elementId: chapter-no, elementType: text, bounds: [56, 144, 208, 128], content: {text: '01', style: '$chapter', align: [left, middle]}}
+- {elementId: section-caption, elementType: text, bounds: [56, 288, 208, 24], content: {text: 'SECTION / 评审进度', style: '$tag', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [344, 128, 560, 64], content: {text: '【待填：章节名，≤14字】', style: '$title', fontSize: 36, align: [left, middle]}}
+- {elementId: accent-rule, elementType: shape, shapeName: rect, bounds: [344, 216, 72, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: section-question, elementType: text, bounds: [344, 248, 560, 104], content: {text: '【待填：本章回答哪个评审问题，≤24字】', style: '$statement', fontSize: 32, align: [left, top]}}
+- {elementId: section-evidence, elementType: text, bounds: [344, 384, 560, 64], content: {text: '【待填：将看到的图、表、实验或项目证据，≤36字】', style: '$lead', align: [left, top]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [816, 513, 16, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '10 / 12', style: '$foot', align: [right, middle]}}

@@ -1,0 +1,42 @@
+{
+  "c2": {
+    "query": "财务数字化转型这个方向，帮我做个展望汇报PPT",
+    "expect": "analysis-decision"
+  },
+  "w1": {
+    "query": "帮我做一份2026年中国新能源汽车市场分析PPT，给管理层汇报用，要有最新数据，10页左右。",
+    "expect": "analysis-decision"
+  },
+  "market-entry": {
+    "query": "帮我做一份东南亚新能源商用车市场进入分析，比较泰国、印尼和越南，给出优先进入国家、依据和风险，15页左右",
+    "expect": "analysis-decision"
+  },
+  "investment": {
+    "query": "我们要评估是否投资一家工业视觉检测公司，请做一份投委会阅读版PPT，包含市场空间、单位经济性、估值情景和退出条件",
+    "expect": "analysis-decision"
+  },
+  "tech-review": {
+    "query": "评审客服系统的微服务架构、服务依赖、数据一致性和容灾方案，给出技术改造建议",
+    "expect": null
+  },
+  "pilot": {
+    "query": "为直营网点无人机配送试点做一份决策报告，测算三种单量情景下的成本，明确扩大、维持和停止试点的阈值",
+    "expect": "analysis-decision"
+  },
+  "k04": {
+    "query": "把这份区域运营报告汇编做成一份管理层汇报 PPT，重点突出关键数据与结论，10 页左右。",
+    "expect": null
+  },
+  "c10": {
+    "query": "帮我生成路演ppt，讲清楚项目价值",
+    "expect": null
+  },
+  "c8": {
+    "query": "做招聘复盘ppt",
+    "expect": null
+  },
+  "brand-control": {
+    "query": "按我们上传的品牌模板和字体规范做一份投资分析PPT，配色和版式必须完全遵循模板",
+    "expect": null
+  }
+}

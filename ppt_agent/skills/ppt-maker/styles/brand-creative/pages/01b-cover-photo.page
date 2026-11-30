@@ -1,0 +1,14 @@
+pageType: cover
+headerless: true
+background: {type: solid, color: '$photo_shade'}
+elements:
+- {elementId: cover-image, elementType: image, bounds: [0, 0, 960, 540], src: '【待填：media/封面全幅真图.jpg（横图、主体在右半边、画面干净；没有合适的图就改用 cover 布局）】', fit: {mode: cover}}
+- {elementId: cover-shade, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 540], fill: {type: gradient, angle: 0, stops: [{color: '$photo_shade', position: 0, opacity: 0.86}, {color: '$photo_shade', position: 0.45, opacity: 0.62}, {color: '$photo_shade', position: 1, opacity: 0.08}]}}
+- {elementId: cover-shade-foot, elementType: shape, shapeName: rect, bounds: [0, 380, 960, 160], fill: {type: gradient, angle: 90, stops: [{color: '$photo_shade', position: 0, opacity: 0}, {color: '$photo_shade', position: 1, opacity: 0.7}]}}
+- {elementId: kicker, elementType: text, bounds: [64, 150, 520, 18], content: {text: '【待填：主体类型 · 日期，≤20字】', style: '$kicker', color: '$photo_muted', align: [left, middle]}}
+- {elementId: accent-rule, elementType: shape, shapeName: rect, bounds: [64, 178, 48, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: title, elementType: text, bounds: [64, 196, 560, 150], content: {text: '【待填：品牌/活动/作品主题名，≤18字】', style: '$display', color: '$photo_ink', align: [left, top]}}
+- {elementId: subtitle, elementType: text, bounds: [64, 360, 520, 56], content: {text: '【待填：一句有主体特征的定位，≤28字】', style: '$lead', color: '$photo_muted', align: [left, top]}}
+- {elementId: presenter, elementType: text, bounds: [64, 440, 520, 24], content: {text: '【待填：主办/作者/团队，≤18字；无则删除】', style: '$caption', color: '$photo_muted', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 680, 18], content: {text: '【待填：图片来源，≤40字】', style: '$foot', color: '$photo_muted', align: [left, middle]}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', color: '$photo_muted', align: [right, middle]}}

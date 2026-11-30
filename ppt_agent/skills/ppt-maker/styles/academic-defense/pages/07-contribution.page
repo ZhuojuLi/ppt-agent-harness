@@ -1,0 +1,22 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 600, 18], content: {text: '04 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：新增价值由哪组证据支撑，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [56, 116, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: contribution-label, elementType: text, bounds: [56, 144, 320, 24], content: {text: '核心贡献 / CONTRIBUTION', style: '$tag', align: [left, middle]}}
+- {elementId: contribution, elementType: text, bounds: [56, 184, 320, 168], content: {text: '【待填：相对既有研究或职责基线，新解决了什么，≤36字】', style: '$statement', fontSize: 32, align: [left, top]}}
+- {elementId: baseline, elementType: text, bounds: [56, 360, 320, 72], content: {text: '【待填：既有工作/岗位要求基线及比较口径，≤44字】', style: '$caption', align: [left, top]}}
+- {elementId: contribution-divider, elementType: line, bounds: [416, 144, 0, 288], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: evidence-1-ref, elementType: text, bounds: [456, 144, 88, 28], content: {text: '图1 / 项目A', style: '$tag', align: [left, middle]}}
+- {elementId: evidence-1, elementType: text, bounds: [560, 144, 344, 64], content: {text: '【待填：证据如何支撑贡献，不含空泛形容，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: evidence-1-rule, elementType: line, bounds: [456, 224, 448, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: evidence-2-ref, elementType: text, bounds: [456, 240, 88, 28], content: {text: '表2 / 项目B', style: '$tag', align: [left, middle]}}
+- {elementId: evidence-2, elementType: text, bounds: [560, 240, 344, 64], content: {text: '【待填：第二组独立证据或个人行动，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: evidence-2-rule, elementType: line, bounds: [456, 320, 448, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: evidence-3-ref, elementType: text, bounds: [456, 336, 88, 28], content: {text: '图3 / 复核', style: '$tag', align: [left, middle]}}
+- {elementId: evidence-3, elementType: text, bounds: [560, 336, 344, 64], content: {text: '【待填：稳健性、复用价值或第三方反馈，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: boundary, elementType: text, bounds: [56, 448, 848, 40], content: {text: '【待填：适用边界｜贡献在哪些对象、条件或团队分工下成立，≤44字】', style: '$body', color: '$muted', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 506, 680, 20], content: {text: '【待填：对比文献/岗位目标来源 · 年份；个人贡献注明分工口径，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [816, 513, 16, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '07 / 12', style: '$foot', align: [right, middle]}}

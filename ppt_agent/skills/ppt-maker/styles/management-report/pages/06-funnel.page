@@ -1,0 +1,38 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: mast, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 8], fill: {type: solid, color: '$alt_bg'}}
+- {elementId: kicker, elementType: text, bounds: [64, 30, 600, 20], content: {text: '01 · 【待填：章节，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 56, 832, 56], content: {text: '【待填：漏斗瓶颈结论，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 120, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: lead, elementType: text, bounds: [64, 136, 832, 32], content: {text: '【待填：流程范围、周期与总体转化率，≤44字】', style: '$lead', align: [left, middle]}}
+- {elementId: stage-1-name, elementType: text, bounds: [64, 180, 72, 28], content: {text: '【待填：环节，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: stage-1-bar, elementType: shape, shapeName: rect, bounds: [144, 186, 360, 16], fill: {type: solid, color: '$secondary'}}
+- {elementId: stage-1-value, elementType: text, bounds: [520, 180, 80, 28], content: {text: '【待填：数量，≤5字】', style: '$body', bold: true, align: [right, middle]}}
+- {elementId: stage-2-name, elementType: text, bounds: [64, 232, 72, 28], content: {text: '【待填：环节，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: stage-2-bar, elementType: shape, shapeName: rect, bounds: [144, 238, 296, 16], fill: {type: solid, color: '$secondary', opacity: 0.9}}
+- {elementId: stage-2-value, elementType: text, bounds: [520, 232, 80, 28], content: {text: '【待填：数量，≤5字】', style: '$body', bold: true, align: [right, middle]}}
+- {elementId: conversion-2, elementType: text, bounds: [448, 228, 64, 24], content: {text: '【待填：转化，≤5字】', style: '$tag', align: [right, middle]}}
+- {elementId: stage-3-name, elementType: text, bounds: [64, 284, 72, 28], content: {text: '【待填：环节，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: stage-3-bar, elementType: shape, shapeName: rect, bounds: [144, 290, 224, 16], fill: {type: solid, color: '$secondary', opacity: 0.8}}
+- {elementId: stage-3-value, elementType: text, bounds: [520, 284, 80, 28], content: {text: '【待填：数量，≤5字】', style: '$body', bold: true, align: [right, middle]}}
+- {elementId: conversion-3, elementType: text, bounds: [448, 280, 64, 24], content: {text: '【待填：转化，≤5字】', style: '$tag', align: [right, middle]}}
+- {elementId: stage-4-name, elementType: text, bounds: [64, 336, 72, 28], content: {text: '【待填：环节，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: stage-4-bar, elementType: shape, shapeName: rect, bounds: [144, 342, 144, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: stage-4-value, elementType: text, bounds: [520, 336, 80, 28], content: {text: '【待填：数量，≤5字】', style: '$body', color: '$accent', bold: true, align: [right, middle]}}
+- {elementId: conversion-4, elementType: text, bounds: [448, 332, 64, 24], content: {text: '【待填：转化，≤5字】', style: '$tag', align: [right, middle]}}
+- {elementId: stage-5-name, elementType: text, bounds: [64, 388, 72, 28], content: {text: '【待填：环节，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: stage-5-bar, elementType: shape, shapeName: rect, bounds: [144, 394, 80, 16], fill: {type: solid, color: '$accent', opacity: 0.75}}
+- {elementId: stage-5-value, elementType: text, bounds: [520, 388, 80, 28], content: {text: '【待填：数量，≤5字】', style: '$body', color: '$accent', bold: true, align: [right, middle]}}
+- {elementId: conversion-5, elementType: text, bounds: [448, 384, 64, 24], content: {text: '【待填：转化，≤5字】', style: '$tag', align: [right, middle]}}
+- {elementId: scale-note, elementType: text, bounds: [64, 440, 536, 28], content: {text: '【待填：条长按数量重设；转化口径，≤28字】', style: '$caption', align: [left, middle]}}
+- {elementId: main-divider, elementType: line, bounds: [632, 176, 0, 272], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: leak-1-title, elementType: text, bounds: [664, 176, 232, 28], content: {text: '【待填：最大流失点，≤14字】', style: '$h3', align: [left, middle]}}
+- {elementId: leak-1-text, elementType: text, bounds: [664, 212, 232, 64], content: {text: '【待填：流失规模与证据化原因，≤42字】', style: '$body', align: [left, top]}}
+- {elementId: leak-rule, elementType: line, bounds: [664, 288, 232, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: leak-2-title, elementType: text, bounds: [664, 304, 232, 28], content: {text: '【待填：次要流失点，≤14字】', style: '$h3', align: [left, middle]}}
+- {elementId: leak-2-text, elementType: text, bounds: [664, 340, 232, 64], content: {text: '【待填：影响人群与待验证假设，≤42字】', style: '$body', align: [left, top]}}
+- {elementId: improvement, elementType: text, bounds: [664, 420, 232, 52], content: {text: '【待填：优先改进环节及验收指标，≤32字】', style: '$body', color: '$accent', bold: true, align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 680, 18], content: {text: '【待填：来源 · 数据周期 · 口径，≤44字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

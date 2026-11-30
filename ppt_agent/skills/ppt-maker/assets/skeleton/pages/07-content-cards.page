@@ -1,0 +1,30 @@
+pageType: content
+pattern: cards
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker-dash, elementType: shape, shapeName: rect, bounds: [60, 44, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: kicker, elementType: text, bounds: [88, 36, 520, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [60, 58, 840, 40], content: {text: '【待填：结论式标题，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [60, 112, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: lead, elementType: text, bounds: [60, 132, 840, 28], content: {text: '【待填：这几项为什么并列，一句话】', style: '$lead', align: [left, middle]}}
+- {elementId: card-1, elementType: shape, shapeName: rect, bounds: [60, 172, 264, 300], fill: {type: solid, color: '$panel'}}
+- {elementId: card-1-bar, elementType: shape, shapeName: rect, bounds: [60, 172, 264, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: card-1-num, elementType: text, bounds: [84, 196, 80, 40], content: {text: '01', style: '$num', fontSize: 30, color: '$accent', align: [left, middle]}}
+- {elementId: card-1-title, elementType: text, bounds: [84, 248, 216, 28], content: {text: '【待填：要点名】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: card-1-text, elementType: text, bounds: [84, 284, 216, 120], content: {text: '【待填：解释与证据，3-4行】', style: '$body', align: [left, top]}}
+- {elementId: card-1-foot, elementType: text, bounds: [84, 432, 216, 23], content: {text: '【待填：一个具体数字/例子】', style: '$note', color: '$primary', align: [left, middle]}}
+- {elementId: card-2, elementType: shape, shapeName: rect, bounds: [348, 172, 264, 300], fill: {type: solid, color: '$panel'}}
+- {elementId: card-2-bar, elementType: shape, shapeName: rect, bounds: [348, 172, 264, 3], fill: {type: solid, color: '$primary'}}
+- {elementId: card-2-num, elementType: text, bounds: [372, 196, 80, 40], content: {text: '02', style: '$num', fontSize: 30, color: '$primary', align: [left, middle]}}
+- {elementId: card-2-title, elementType: text, bounds: [372, 248, 216, 28], content: {text: '【待填：要点名】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: card-2-text, elementType: text, bounds: [372, 284, 216, 120], content: {text: '【待填：解释与证据，3-4行】', style: '$body', align: [left, top]}}
+- {elementId: card-2-foot, elementType: text, bounds: [372, 432, 216, 23], content: {text: '【待填：一个具体数字/例子】', style: '$note', color: '$primary', align: [left, middle]}}
+- {elementId: card-3, elementType: shape, shapeName: rect, bounds: [636, 172, 264, 300], fill: {type: solid, color: '$panel'}}
+- {elementId: card-3-bar, elementType: shape, shapeName: rect, bounds: [636, 172, 264, 3], fill: {type: solid, color: '$primary'}}
+- {elementId: card-3-num, elementType: text, bounds: [660, 196, 80, 40], content: {text: '03', style: '$num', fontSize: 30, color: '$primary', align: [left, middle]}}
+- {elementId: card-3-title, elementType: text, bounds: [660, 248, 216, 28], content: {text: '【待填：要点名】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: card-3-text, elementType: text, bounds: [660, 284, 216, 120], content: {text: '【待填：解释与证据，3-4行】', style: '$body', align: [left, top]}}
+- {elementId: card-3-foot, elementType: text, bounds: [660, 432, 216, 23], content: {text: '【待填：一个具体数字/例子】', style: '$note', color: '$primary', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [60, 506, 600, 16], content: {text: '【待填：来源/口径/提示；无则删除此元素】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [818, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [844, 506, 56, 16], content: {text: '08 / 10', style: '$foot', align: [right, middle]}}

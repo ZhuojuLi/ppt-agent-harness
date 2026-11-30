@@ -1,0 +1,29 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 600, 18], content: {text: '03 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：主图支持的一个结论，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [56, 116, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: figure-label, elementType: text, bounds: [56, 136, 560, 24], content: {text: '【待填：图1｜指标与比较对象（单位），≤28字】', style: '$tag', color: '$ink', align: [left, middle]}}
+- elementId: chart
+  elementType: chart
+  bounds: [56, 168, 560, 272]
+  data:
+    cols: [组别, 数值]
+    rows: [[【待填：组别A】, 3], [【待填：组别B】, 5], [【待填：组别C】, 4], [【待填：组别D】, 6]]
+  series:
+  - {type: bar, name: '【待填：指标（单位）】', encode: {x: 组别, y: 数值}, fill: '$primary', dataLabels: {show: false, content: value, fontSize: 12}}
+  legend: false
+  xAxis: {type: category, axisLine: false, label: {fontSize: 12}}
+  yAxis: {type: value, min: 0, axisLine: false, gridLine: false, label: {fontSize: 12}}
+- {elementId: figure-caption, elementType: text, bounds: [56, 448, 560, 44], content: {text: '【待填：图注｜样本量、误差/统计口径与读图条件，≤48字】', style: '$caption', align: [left, top]}}
+- {elementId: finding-1-num, elementType: text, bounds: [656, 144, 48, 40], content: {text: '01', style: '$num', fontSize: 28, align: [left, middle]}}
+- {elementId: finding-1-title, elementType: text, bounds: [712, 144, 192, 56], content: {text: '【待填：读图结论，≤16字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: finding-1, elementType: text, bounds: [712, 208, 192, 88], content: {text: '【待填：关键数值、比较对象与口径，≤40字】', style: '$body', fontSize: 15, align: [left, top]}}
+- {elementId: finding-rule, elementType: line, bounds: [656, 312, 248, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: finding-2-num, elementType: text, bounds: [656, 328, 48, 40], content: {text: '02', style: '$num', fontSize: 28, align: [left, middle]}}
+- {elementId: finding-2-title, elementType: text, bounds: [712, 328, 192, 56], content: {text: '【待填：边界或异常，≤16字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: finding-2, elementType: text, bounds: [712, 392, 192, 88], content: {text: '【待填：反向结果、误差或不能推出什么，≤40字】', style: '$body', fontSize: 15, align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 506, 680, 20], content: {text: '【待填：数据来源 · 采集/实验时段 · N=样本量 · 示意数据须标注，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [816, 513, 16, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '05 / 12', style: '$foot', align: [right, middle]}}

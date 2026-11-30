@@ -1,0 +1,36 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: mast, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 8], fill: {type: solid, color: '$alt_bg'}}
+- {elementId: kicker, elementType: text, bounds: [64, 30, 600, 20], content: {text: '01 · 【待填：章节，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 56, 832, 56], content: {text: '【待填：趋势结论，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 120, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: lead, elementType: text, bounds: [64, 136, 832, 32], content: {text: '【待填：指标、单位与比较周期，≤44字】', style: '$lead', align: [left, middle]}}
+- {elementId: axis, elementType: line, bounds: [64, 400, 512, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: bar-1, elementType: shape, shapeName: rect, bounds: [80, 320, 48, 80], fill: {type: solid, color: '$secondary', opacity: 0.55}}
+- {elementId: value-1, elementType: text, bounds: [64, 292, 80, 24], content: {text: '【待填：值，≤5字】', style: '$body', align: [center, middle]}}
+- {elementId: period-1, elementType: text, bounds: [64, 408, 80, 24], content: {text: '【待填：期，≤5字】', style: '$tag', color: '$muted', align: [center, middle]}}
+- {elementId: bar-2, elementType: shape, shapeName: rect, bounds: [176, 280, 48, 120], fill: {type: solid, color: '$secondary', opacity: 0.65}}
+- {elementId: value-2, elementType: text, bounds: [160, 252, 80, 24], content: {text: '【待填：值，≤5字】', style: '$body', align: [center, middle]}}
+- {elementId: period-2, elementType: text, bounds: [160, 408, 80, 24], content: {text: '【待填：期，≤5字】', style: '$tag', color: '$muted', align: [center, middle]}}
+- {elementId: bar-3, elementType: shape, shapeName: rect, bounds: [272, 250, 48, 150], fill: {type: solid, color: '$secondary', opacity: 0.75}}
+- {elementId: value-3, elementType: text, bounds: [256, 222, 80, 24], content: {text: '【待填：值，≤5字】', style: '$body', align: [center, middle]}}
+- {elementId: period-3, elementType: text, bounds: [256, 408, 80, 24], content: {text: '【待填：期，≤5字】', style: '$tag', color: '$muted', align: [center, middle]}}
+- {elementId: bar-4, elementType: shape, shapeName: rect, bounds: [368, 220, 48, 180], fill: {type: solid, color: '$secondary', opacity: 0.85}}
+- {elementId: value-4, elementType: text, bounds: [352, 192, 80, 24], content: {text: '【待填：值，≤5字】', style: '$body', align: [center, middle]}}
+- {elementId: period-4, elementType: text, bounds: [352, 408, 80, 24], content: {text: '【待填：期，≤5字】', style: '$tag', color: '$muted', align: [center, middle]}}
+- {elementId: bar-5, elementType: shape, shapeName: rect, bounds: [464, 190, 48, 210], fill: {type: solid, color: '$accent'}}
+- {elementId: value-5, elementType: text, bounds: [448, 162, 80, 24], content: {text: '【待填：值，≤5字】', style: '$body', color: '$accent', bold: true, align: [center, middle]}}
+- {elementId: period-5, elementType: text, bounds: [448, 408, 80, 24], content: {text: '【待填：期，≤5字】', style: '$tag', align: [center, middle]}}
+- {elementId: chart-note, elementType: text, bounds: [64, 448, 512, 28], content: {text: '【待填：柱高按真实值重设；单位，≤24字】', style: '$caption', align: [left, middle]}}
+- {elementId: main-divider, elementType: line, bounds: [616, 176, 0, 276], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: insight-1-no, elementType: text, bounds: [648, 176, 40, 24], content: {text: '01', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: insight-1-title, elementType: text, bounds: [696, 176, 200, 28], content: {text: '【待填：拐点，≤12字】', style: '$h3', align: [left, middle]}}
+- {elementId: insight-1-text, elementType: text, bounds: [648, 208, 248, 76], content: {text: '【待填：变化幅度、原因证据与影响，≤48字】', style: '$body', align: [left, top]}}
+- {elementId: insight-rule, elementType: line, bounds: [648, 296, 248, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: insight-2-no, elementType: text, bounds: [648, 312, 40, 24], content: {text: '02', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: insight-2-title, elementType: text, bounds: [696, 312, 200, 28], content: {text: '【待填：后续判断，≤12字】', style: '$h3', align: [left, middle]}}
+- {elementId: insight-2-text, elementType: text, bounds: [648, 344, 248, 76], content: {text: '【待填：是否可持续及需观察指标，≤48字】', style: '$body', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 680, 18], content: {text: '【待填：来源 · 数据周期 · 口径，≤44字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

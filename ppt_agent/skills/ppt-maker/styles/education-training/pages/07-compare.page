@@ -1,0 +1,25 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 640, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：辨析型标题，≤22字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 116, 848, 2], fill: {type: solid, color: '$line'}}
+- {elementId: correct-label, elementType: text, bounds: [56, 144, 440, 24], content: {text: '正确做法 · 先判断条件', style: '$tag', align: [left, middle]}}
+- {elementId: correct-1-num, elementType: text, bounds: [56, 192, 40, 28], content: {text: '01', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: correct-1, elementType: text, bounds: [104, 184, 408, 52], content: {text: '【待填：正确做法及依据，≤30字】', style: '$body', align: [left, top]}}
+- {elementId: correct-2-num, elementType: text, bounds: [56, 264, 40, 28], content: {text: '02', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: correct-2, elementType: text, bounds: [104, 256, 408, 52], content: {text: '【待填：正确做法及依据，≤30字】', style: '$body', align: [left, top]}}
+- {elementId: correct-3-num, elementType: text, bounds: [56, 336, 40, 28], content: {text: '03', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: correct-3, elementType: text, bounds: [104, 328, 408, 52], content: {text: '【待填：正确做法及依据，≤30字】', style: '$body', align: [left, top]}}
+- {elementId: compare-divider, elementType: line, bounds: [552, 144, 0, 248], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: error-label, elementType: text, bounds: [592, 144, 312, 24], content: {text: '易错判断 · 不要这样做', style: '$tag', align: [left, middle]}}
+- {elementId: error-1-mark, elementType: text, bounds: [592, 192, 32, 32], content: {text: '×', style: '$h3', color: '$accent', align: [left, middle]}}
+- {elementId: error-1, elementType: text, bounds: [632, 184, 272, 64], content: {text: '【待填：易错做法及为什么错，≤30字】', style: '$body', align: [left, top]}}
+- {elementId: error-2-mark, elementType: text, bounds: [592, 288, 32, 32], content: {text: '×', style: '$h3', color: '$accent', align: [left, middle]}}
+- {elementId: error-2, elementType: text, bounds: [632, 280, 272, 64], content: {text: '【待填：易错做法及为什么错，≤30字】', style: '$body', align: [left, top]}}
+- {elementId: criterion-rule, elementType: shape, shapeName: rect, bounds: [56, 416, 4, 48], fill: {type: solid, color: '$accent'}}
+- {elementId: criterion-label, elementType: text, bounds: [80, 416, 112, 48], content: {text: '判别准则', style: '$tag', align: [left, middle]}}
+- {elementId: criterion, elementType: text, bounds: [208, 416, 696, 48], content: {text: '【待填：遇到新情境时先看哪个条件再行动，≤48字】', style: '$body', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 680, 18], content: {text: '【待填：制度/概念来源 · 版本；无则删除，≤53字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [808, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 64, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

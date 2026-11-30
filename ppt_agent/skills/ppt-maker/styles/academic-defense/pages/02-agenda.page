@@ -1,0 +1,25 @@
+pageType: toc
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 600, 18], content: {text: 'DEFENSE MAP · 评审路径', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '四个问题构成答辩主线', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [56, 116, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: agenda-1-num, elementType: text, bounds: [56, 144, 56, 44], content: {text: '01', style: '$num', fontSize: 30, align: [left, middle]}}
+- {elementId: agenda-1, elementType: text, bounds: [128, 144, 384, 44], content: {text: '【待填：研究为什么值得做，≤18字】', style: '$h3', align: [left, middle]}}
+- {elementId: agenda-1-evidence, elementType: text, bounds: [552, 144, 352, 44], content: {text: '【待填：缺口与研究问题 · 第2–3页，≤20字】', style: '$caption', align: [left, middle]}}
+- {elementId: agenda-1-rule, elementType: line, bounds: [56, 200, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: agenda-2-num, elementType: text, bounds: [56, 216, 56, 44], content: {text: '02', style: '$num', fontSize: 30, align: [left, middle]}}
+- {elementId: agenda-2, elementType: text, bounds: [128, 216, 384, 44], content: {text: '【待填：方法为什么可信，≤18字】', style: '$h3', align: [left, middle]}}
+- {elementId: agenda-2-evidence, elementType: text, bounds: [552, 216, 352, 44], content: {text: '【待填：样本、实验与质量控制，≤20字】', style: '$caption', align: [left, middle]}}
+- {elementId: agenda-2-rule, elementType: line, bounds: [56, 272, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: agenda-3-num, elementType: text, bounds: [56, 288, 56, 44], content: {text: '03', style: '$num', fontSize: 30, align: [left, middle]}}
+- {elementId: agenda-3, elementType: text, bounds: [128, 288, 384, 44], content: {text: '【待填：证据支持什么结论，≤18字】', style: '$h3', align: [left, middle]}}
+- {elementId: agenda-3-evidence, elementType: text, bounds: [552, 288, 352, 44], content: {text: '【待填：图1–4与稳健性检验，≤20字】', style: '$caption', align: [left, middle]}}
+- {elementId: agenda-3-rule, elementType: line, bounds: [56, 344, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: agenda-4-num, elementType: text, bounds: [56, 360, 56, 44], content: {text: '04', style: '$num', fontSize: 30, align: [left, middle]}}
+- {elementId: agenda-4, elementType: text, bounds: [128, 360, 384, 44], content: {text: '【待填：贡献与边界是什么，≤18字】', style: '$h3', align: [left, middle]}}
+- {elementId: agenda-4-evidence, elementType: text, bounds: [552, 360, 352, 44], content: {text: '【待填：贡献、局限与逐项回答，≤20字】', style: '$caption', align: [left, middle]}}
+- {elementId: agenda-4-rule, elementType: line, bounds: [56, 416, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: foot-note, elementType: text, bounds: [56, 506, 680, 20], content: {text: '【待填：答辩时长与章节时间分配；无则删除，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [816, 513, 16, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '02 / 12', style: '$foot', align: [right, middle]}}

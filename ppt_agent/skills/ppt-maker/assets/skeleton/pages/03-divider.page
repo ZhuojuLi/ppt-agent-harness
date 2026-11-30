@@ -1,0 +1,12 @@
+pageType: divider
+background: {type: solid, color: '$dark'}
+elements:
+- {elementId: watermark-num, elementType: text, bounds: [600, 100, 320, 340], content: {text: '01', fontFamily: Noto Serif CJK SC, fontSize: 220, color: '$watermark', bold: true, lineHeight: 1, align: [right, middle]}}
+- {elementId: accent-bar, elementType: shape, shapeName: rect, bounds: [72, 170, 3, 44], fill: {type: solid, color: '$accent'}}
+- {elementId: badge, elementType: shape, shapeName: rect, bounds: [100, 170, 44, 44], fill: {}, border: {color: '$on_dark_muted', width: 1}}
+- {elementId: badge-num, elementType: text, bounds: [100, 170, 44, 44], content: {text: '01', style: '$badge', color: '$on_dark'}}
+- {elementId: kicker, elementType: text, bounds: [160, 170, 400, 44], content: {text: 'PART 01 · 共 04 章', style: '$dark_kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [100, 250, 520, 64], content: {text: '【待填：章节名】', style: '$divider_title', align: [left, middle]}}
+- {elementId: lead, elementType: text, bounds: [100, 332, 500, 70], content: {text: '【待填：本章导览一句话，不剧透具体条目】', style: '$dark_lead', align: [left, top]}}
+- {elementId: foot-rule, elementType: line, bounds: [60, 492, 840, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$watermark', width: 1}}
+- {elementId: page-no, elementType: text, bounds: [800, 506, 100, 16], content: {text: '03 / 10', style: '$dark_foot', align: [right, middle]}}

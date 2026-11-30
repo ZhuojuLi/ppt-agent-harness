@@ -1,0 +1,45 @@
+id: management-report
+name: 管理汇报
+scenario: management-reporting
+mode: reading
+density: dense
+when: >-
+  适用：给管理层或内部评审者阅读的工作汇报、项目/招聘/运营复盘、月度/季度/年度总结、OKR 进展、经营简报与整改计划；重点是现状、差距、原因、责任行动和决策请求。
+  不用于：路演/客户提案/投标/产品发布等商业上台演示，行业研究/方案比选/投资分析，毕业/转正等答辩，培训课件，技术架构评审，品牌活动/作品集，以及用户给了模板或品牌规范的需求。
+default_theme: light
+themes: {light: deck-light.pptd, dark: deck-dark.pptd}
+layouts:
+  cover:      {file: 01-cover.page,      pageType: cover,   max_chars: 180, headerless: true, budget: "汇报主题 ≤20字 + 周期/团队 + 核心状态 ≤48字 + 1个关键指标"}
+  cover-photo: {file: 01b-cover-photo.page, pageType: cover, max_chars: 120, headerless: true, budget: "全幅真图 + 深色渐变；主题名 + 一句定位 + 短信息；只在有清晰横图时用"}
+  executive:  {file: 02-executive.page,  pageType: content, max_chars: 380, budget: "1个核心指标 + 3条结论（各≤42字）+ 1条管理关注 ≤48字"}
+  scorecard:  {file: 03-scorecard.page,  pageType: content, max_chars: 380, budget: "4项指标：名称/目标/实际/差异 + 进度条 + 1条结论"}
+  trend:      {file: 04-trend.page,      pageType: content, max_chars: 340, budget: "5期同口径柱图 + 2条解释（各≤48字）+ 结论"}
+  breakdown:  {file: 05-breakdown.page,  pageType: content, max_chars: 400, budget: "4项排名条 + 右侧明细表 + 1条结构结论"}
+  funnel:     {file: 06-funnel.page,     pageType: content, max_chars: 360, budget: "5级漏斗数量与转化率 + 2个流失诊断 + 改进指向"}
+  gap:        {file: 07-gap.page,        pageType: content, max_chars: 400, budget: "4个目标的目标/实际差距 + 2条差距解释 + 收口"}
+  rootcause:  {file: 08-rootcause.page,  pageType: content, max_chars: 400, budget: "1个问题 + 3条证据化原因 + 对应干预 + 验证指标"}
+  actions:    {file: 09-actions.page,    pageType: content, max_chars: 440, budget: "4项行动的责任人/期限/验收指标 + 1条依赖"}
+  roadmap:    {file: 10-roadmap.page,    pageType: content, max_chars: 400, budget: "4阶段里程碑 + 两条工作流 + 资源/依赖说明"}
+  decisions:  {file: 11-decisions.page,  pageType: end,     max_chars: 360, budget: "3项决策请求：事项/选项或资源/决策人/期限 + 下一步"}
+  free:       {file: 12-free.page,       pageType: any,     max_chars: 460, headerless: true, budget: "自由构图（style.md §8）：一个管理关系主图，可见文字 ≤460字"}
+# Font pairing for the whole deck (render rewrites per-element fontFamily to the role font and raises
+# text below the minimum sizes; see style_packs.pack_typography).
+typography:
+  heading: Noto Sans CJK SC
+  body: Noto Sans CJK SC
+  numbers: Noto Sans CJK SC
+  heading_styles: [title, display, statement]
+  label_min: 10.5
+checks:
+  max_page_chars: 420
+  max_block_chars: 96
+  min_font: 12
+  label_styles: [kicker, tag, foot]
+  repeat_ok: [free]
+  grid_ok: [scorecard, actions]
+next: >-
+  1) 先确定标题结论、比较基线与每页 reader_task，再按 slots 填页；多余行/节点用 {elementId, delete: true} 删除。
+  2) 图表只比较同单位、同口径数据；按真实数值重设条长/点位，目标、实际、同比与预测不得混写。
+  3) 每页保留来源、周期与口径；真实主体缺数据时删除数字并改写事实，不补造。自拟示例必须标“示意数据”。
+  4) 可重写内容区，但保持 kicker/title/head-rule/foot-note/foot-dash/page-no 的统一坐标；不要改成卡片网格。
+  5) render_pptd 后看总览和复杂页大图：检查图表比例、文字换行、责任人与期限完整、决策请求可执行。

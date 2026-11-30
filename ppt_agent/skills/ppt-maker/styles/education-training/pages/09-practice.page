@@ -1,0 +1,24 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 640, 18], content: {text: 'PRACTICE · 现在轮到你', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：练习任务标题，≤22字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 116, 848, 2], fill: {type: solid, color: '$line'}}
+- {elementId: scenario-label, elementType: text, bounds: [56, 144, 520, 22], content: {text: '练习情境 · 示意', style: '$tag', align: [left, middle]}}
+- {elementId: scenario, elementType: text, bounds: [56, 176, 520, 72], content: {text: '【待填：输入材料、角色与限制条件，≤64字】', style: '$body', align: [left, top]}}
+- {elementId: task-label, elementType: text, bounds: [624, 144, 280, 22], content: {text: '你要完成', style: '$tag', align: [left, middle]}}
+- {elementId: task, elementType: text, bounds: [624, 176, 280, 80], content: {text: '【待填：明确要作出的选择或操作，≤48字】', style: '$h3', fontSize: 16, align: [left, top]}}
+- {elementId: work-label, elementType: text, bounds: [56, 280, 520, 22], content: {text: '作答区 · 写下判断与依据', style: '$tag', align: [left, middle]}}
+- {elementId: work-area, elementType: shape, shapeName: rect, bounds: [56, 312, 520, 120], fill: {type: solid, color: '$panel'}, border: {color: '$line', width: 1}}
+- {elementId: work-1, elementType: text, bounds: [72, 324, 488, 40], content: {text: '【待填：作答提示一，≤32字】', style: '$caption', align: [left, middle]}}
+- {elementId: work-line-1, elementType: line, bounds: [72, 368, 488, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: work-2, elementType: text, bounds: [72, 380, 488, 40], content: {text: '【待填：作答提示二，≤32字】', style: '$caption', align: [left, middle]}}
+- {elementId: criteria-label, elementType: text, bounds: [624, 280, 280, 22], content: {text: '完成标准', style: '$tag', align: [left, middle]}}
+- {elementId: criteria-1-num, elementType: text, bounds: [624, 320, 32, 32], content: {text: '□', style: '$h3', color: '$accent', align: [left, middle]}}
+- {elementId: criteria-1, elementType: text, bounds: [664, 312, 240, 56], content: {text: '【待填：可检查的完成标准，≤28字】', style: '$body', align: [left, top]}}
+- {elementId: criteria-2-num, elementType: text, bounds: [624, 392, 32, 32], content: {text: '□', style: '$h3', color: '$accent', align: [left, middle]}}
+- {elementId: criteria-2, elementType: text, bounds: [664, 384, 240, 56], content: {text: '【待填：另一可检查的完成标准，≤28字】', style: '$body', align: [left, top]}}
+- {elementId: practice-note, elementType: text, bounds: [56, 456, 848, 24], content: {text: '【待填：作答方式与时间；答案见下一页，≤32字】', style: '$caption', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 680, 18], content: {text: '练习情境·示意；不代表现实人物或事件', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [808, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 64, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

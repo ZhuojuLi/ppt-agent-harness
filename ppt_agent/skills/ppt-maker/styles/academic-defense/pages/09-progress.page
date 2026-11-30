@@ -1,0 +1,33 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 600, 18], content: {text: '02 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：当前进展与下一验证点，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: line, bounds: [56, 116, 848, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: delivery-label, elementType: text, bounds: [216, 136, 280, 24], content: {text: '阶段交付物', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: verify-label, elementType: text, bounds: [536, 136, 368, 24], content: {text: '验证标准 / 证据', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: timeline, elementType: line, bounds: [176, 176, 0, 280], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 2}}
+- {elementId: date-1, elementType: text, bounds: [56, 176, 104, 28], content: {text: '【待填：时间，≤5字】', style: '$tag', align: [left, middle]}}
+- {elementId: dot-1, elementType: shape, shapeName: ellipse, bounds: [168, 184, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: delivery-1, elementType: text, bounds: [216, 168, 280, 56], content: {text: '【待填：已完成交付物，≤20字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: verify-1, elementType: text, bounds: [536, 168, 368, 48], content: {text: '【待填：已有证据编号与达成口径，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: row-1-rule, elementType: line, bounds: [216, 224, 688, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: date-2, elementType: text, bounds: [56, 248, 104, 28], content: {text: '【待填：时间，≤5字】', style: '$tag', align: [left, middle]}}
+- {elementId: dot-2, elementType: shape, shapeName: ellipse, bounds: [168, 256, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: delivery-2, elementType: text, bounds: [216, 240, 280, 56], content: {text: '【待填：当前交付物与偏差，≤20字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: verify-2, elementType: text, bounds: [536, 240, 368, 48], content: {text: '【待填：当前结果、异常与影响，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: row-2-rule, elementType: line, bounds: [216, 296, 688, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: date-3, elementType: text, bounds: [56, 320, 104, 28], content: {text: '【待填：时间，≤5字】', style: '$tag', align: [left, middle]}}
+- {elementId: dot-3, elementType: shape, shapeName: ellipse, bounds: [168, 328, 16, 16], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: delivery-3, elementType: text, bounds: [216, 312, 280, 56], content: {text: '【待填：计划交付物，≤20字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: verify-3, elementType: text, bounds: [536, 312, 368, 48], content: {text: '【待填：拟补实验/项目结果与验收标准，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: row-3-rule, elementType: line, bounds: [216, 368, 688, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: date-4, elementType: text, bounds: [56, 392, 104, 28], content: {text: '【待填：时间，≤5字】', style: '$tag', align: [left, middle]}}
+- {elementId: dot-4, elementType: shape, shapeName: ellipse, bounds: [168, 400, 16, 16], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: delivery-4, elementType: text, bounds: [216, 384, 280, 56], content: {text: '【待填：最终交付物，≤20字】', style: '$h3', fontSize: 18, align: [left, middle]}}
+- {elementId: verify-4, elementType: text, bounds: [536, 384, 368, 48], content: {text: '【待填：结题/转正后目标与核验方式，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: row-4-rule, elementType: line, bounds: [216, 440, 688, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: status-note, elementType: text, bounds: [56, 456, 848, 32], content: {text: '实心为已完成，空心为计划；计划均非当前完成量', style: '$caption', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 506, 680, 20], content: {text: '【待填：计划版本 · 更新日期 · 已完成项证据出处，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [816, 513, 16, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '09 / 12', style: '$foot', align: [right, middle]}}

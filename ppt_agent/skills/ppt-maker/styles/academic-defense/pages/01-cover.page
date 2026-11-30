@@ -1,0 +1,14 @@
+pageType: cover
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: cover-image, elementType: image, bounds: [520, 0, 440, 540], src: '【待填：media/研究对象或实验现场真图.jpg；无合适图则删除 cover-image 与 cover-fade、cover-fade-foot】', fit: {mode: cover}}
+- {elementId: cover-fade, elementType: shape, shapeName: rect, bounds: [520, 0, 280, 540], fill: {type: gradient, angle: 0, stops: [{color: '$bg', position: 0, opacity: 1}, {color: '$bg', position: 0.35, opacity: 0.88}, {color: '$bg', position: 1, opacity: 0}]}}
+- {elementId: cover-fade-foot, elementType: shape, shapeName: rect, bounds: [520, 440, 440, 100], fill: {type: gradient, angle: 90, stops: [{color: '$bg', position: 0, opacity: 0}, {color: '$bg', position: 1, opacity: 0.85}]}}
+- {elementId: cover-swatch, elementType: shape, shapeName: rect, bounds: [0, 0, 16, 540], fill: {type: solid, color: '$accent'}}
+- {elementId: kicker, elementType: text, bounds: [56, 64, 544, 20], content: {text: '【待填：机构 · 答辩类型 · 日期】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 120, 544, 152], content: {text: '【待填：论文或岗位主题，≤28字】', style: '$display', align: [left, top]}}
+- {elementId: accent-rule, elementType: shape, shapeName: rect, bounds: [56, 296, 72, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: subtitle, elementType: text, bounds: [56, 320, 544, 72], content: {text: '【待填：研究对象、核心问题与证据定位，≤36字】', style: '$lead', align: [left, top]}}
+- {elementId: presenter, elementType: text, bounds: [56, 424, 544, 28], content: {text: '【待填：答辩人 · 学号/岗位 · 指导教师，≤26字】', style: '$body', align: [left, middle]}}
+- {elementId: affiliation, elementType: text, bounds: [56, 456, 544, 24], content: {text: '【待填：院系/部门 · 专业 · 答辩日期，≤30字】', style: '$caption', align: [left, middle]}}
+- {elementId: page-no, elementType: text, bounds: [840, 506, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

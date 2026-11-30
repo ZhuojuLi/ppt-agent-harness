@@ -1,0 +1,48 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: mast, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 8], fill: {type: solid, color: '$alt_bg'}}
+- {elementId: kicker, elementType: text, bounds: [64, 30, 600, 20], content: {text: '01 · 【待填：章节，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 56, 832, 56], content: {text: '【待填：结构差异结论，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 120, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: left-label, elementType: text, bounds: [64, 140, 440, 24], content: {text: '【待填：同一指标排名 · 单位，≤24字】', style: '$tag', align: [left, middle]}}
+- {elementId: item-1-name, elementType: text, bounds: [64, 176, 104, 48], content: {text: '【待填：对象一，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: item-1-track, elementType: shape, shapeName: rect, bounds: [176, 194, 240, 8], fill: {type: solid, color: '$panel'}}
+- {elementId: item-1-bar, elementType: shape, shapeName: rect, bounds: [176, 194, 216, 8], fill: {type: solid, color: '$accent'}}
+- {elementId: item-1-value, elementType: text, bounds: [432, 176, 72, 48], content: {text: '【待填：值，≤5字】', style: '$body', color: '$accent', bold: true, align: [right, middle]}}
+- {elementId: item-2-name, elementType: text, bounds: [64, 240, 104, 48], content: {text: '【待填：对象二，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: item-2-track, elementType: shape, shapeName: rect, bounds: [176, 258, 240, 8], fill: {type: solid, color: '$panel'}}
+- {elementId: item-2-bar, elementType: shape, shapeName: rect, bounds: [176, 258, 176, 8], fill: {type: solid, color: '$secondary'}}
+- {elementId: item-2-value, elementType: text, bounds: [432, 240, 72, 48], content: {text: '【待填：值，≤5字】', style: '$body', align: [right, middle]}}
+- {elementId: item-3-name, elementType: text, bounds: [64, 304, 104, 48], content: {text: '【待填：对象三，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: item-3-track, elementType: shape, shapeName: rect, bounds: [176, 322, 240, 8], fill: {type: solid, color: '$panel'}}
+- {elementId: item-3-bar, elementType: shape, shapeName: rect, bounds: [176, 322, 128, 8], fill: {type: solid, color: '$secondary', opacity: 0.8}}
+- {elementId: item-3-value, elementType: text, bounds: [432, 304, 72, 48], content: {text: '【待填：值，≤5字】', style: '$body', align: [right, middle]}}
+- {elementId: item-4-name, elementType: text, bounds: [64, 368, 104, 48], content: {text: '【待填：对象四，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: item-4-track, elementType: shape, shapeName: rect, bounds: [176, 386, 240, 8], fill: {type: solid, color: '$panel'}}
+- {elementId: item-4-bar, elementType: shape, shapeName: rect, bounds: [176, 386, 80, 8], fill: {type: solid, color: '$secondary', opacity: 0.6}}
+- {elementId: item-4-value, elementType: text, bounds: [432, 368, 72, 48], content: {text: '【待填：值，≤5字】', style: '$body', align: [right, middle]}}
+- {elementId: main-divider, elementType: line, bounds: [536, 144, 0, 280], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: table-head-1, elementType: text, bounds: [568, 140, 120, 24], content: {text: '对象', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: table-head-2, elementType: text, bounds: [696, 140, 88, 24], content: {text: '结果', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: table-head-3, elementType: text, bounds: [792, 140, 104, 24], content: {text: '同比/目标差', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: table-1-name, elementType: text, bounds: [568, 180, 120, 32], content: {text: '【待填：对象，≤8字】', style: '$body', align: [left, middle]}}
+- {elementId: table-1-result, elementType: text, bounds: [696, 180, 88, 32], content: {text: '【待填：结果，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: table-1-gap, elementType: text, bounds: [792, 180, 104, 32], content: {text: '【待填：差异，≤5字】', style: '$body', color: '$accent', align: [left, middle]}}
+- {elementId: table-1-rule, elementType: line, bounds: [568, 220, 328, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: table-2-name, elementType: text, bounds: [568, 244, 120, 32], content: {text: '【待填：对象，≤8字】', style: '$body', align: [left, middle]}}
+- {elementId: table-2-result, elementType: text, bounds: [696, 244, 88, 32], content: {text: '【待填：结果，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: table-2-gap, elementType: text, bounds: [792, 244, 104, 32], content: {text: '【待填：差异，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: table-2-rule, elementType: line, bounds: [568, 284, 328, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: table-3-name, elementType: text, bounds: [568, 308, 120, 32], content: {text: '【待填：对象，≤8字】', style: '$body', align: [left, middle]}}
+- {elementId: table-3-result, elementType: text, bounds: [696, 308, 88, 32], content: {text: '【待填：结果，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: table-3-gap, elementType: text, bounds: [792, 308, 104, 32], content: {text: '【待填：差异，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: table-3-rule, elementType: line, bounds: [568, 348, 328, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: table-4-name, elementType: text, bounds: [568, 372, 120, 32], content: {text: '【待填：对象，≤8字】', style: '$body', align: [left, middle]}}
+- {elementId: table-4-result, elementType: text, bounds: [696, 372, 88, 32], content: {text: '【待填：结果，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: table-4-gap, elementType: text, bounds: [792, 372, 104, 32], content: {text: '【待填：差异，≤5字】', style: '$body', align: [left, middle]}}
+- {elementId: table-4-rule, elementType: line, bounds: [568, 412, 328, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: takeaway, elementType: text, bounds: [64, 444, 832, 36], content: {text: '【待填：结构差异意味着什么及先处理哪里，≤48字】', style: '$body', bold: true, align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 680, 18], content: {text: '【待填：来源 · 数据周期 · 口径，≤44字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

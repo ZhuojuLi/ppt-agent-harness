@@ -1,0 +1,21 @@
+pageType: cover
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: cover-axis, elementType: line, bounds: [592, 72, 0, 360], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: system-boundary, elementType: shape, shapeName: rect, bounds: [632, 88, 272, 304], fill: {type: solid, color: '$panel', opacity: 0.45}, border: {color: '$secondary', width: 1.25}}
+- {elementId: boundary-label, elementType: text, bounds: [648, 100, 224, 20], content: {text: '【待填：系统/信任边界，≤12字】', style: '$tag', color: '$secondary', align: [left, middle]}}
+- {elementId: node-a, elementType: shape, shapeName: rect, bounds: [664, 144, 192, 56], fill: {type: solid, color: '$bg'}, border: {color: '$secondary', width: 1}}
+- {elementId: node-a-label, elementType: text, bounds: [680, 144, 160, 56], content: {text: '【待填：入口层，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: arrow-a, elementType: line, bounds: [760, 200, 0, 40], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$accent', width: 2}, endArrow: triangle}
+- {elementId: node-b, elementType: shape, shapeName: rect, bounds: [664, 240, 192, 56], fill: {type: solid, color: '$bg'}, border: {color: '$secondary', width: 1}}
+- {elementId: node-b-label, elementType: text, bounds: [680, 240, 160, 56], content: {text: '【待填：核心服务，≤10字】', style: '$h3', align: [left, middle]}}
+- {elementId: arrow-b, elementType: line, bounds: [760, 296, 0, 40], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$secondary', width: 1.5}, endArrow: triangle}
+- {elementId: node-c, elementType: text, bounds: [664, 336, 192, 32], content: {text: '【待填：数据/依赖层，≤12字】', style: '$body', align: [center, middle]}}
+- {elementId: external-label, elementType: text, bounds: [632, 408, 272, 40], content: {text: '【待填：关键路径或外部依赖，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: kicker, elementType: text, bounds: [56, 88, 480, 20], content: {text: '【待填：评审类型 · 版本 · 日期】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 136, 480, 120], content: {text: '【待填：技术方案主题，≤24字】', style: '$display', align: [left, top]}}
+- {elementId: subtitle, elementType: text, bounds: [56, 272, 480, 64], content: {text: '【待填：评审对象与核心问题，≤32字】', style: '$lead', align: [left, top]}}
+- {elementId: scope-label, elementType: text, bounds: [56, 368, 480, 24], content: {text: '【待填：范围 · 架构 / 验证 / 风险，≤32字】', style: '$tag', align: [left, middle]}}
+- {elementId: presenter, elementType: text, bounds: [56, 424, 480, 24], content: {text: '【待填：负责人/团队；无则删除，≤30字】', style: '$caption', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 514, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [848, 502, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

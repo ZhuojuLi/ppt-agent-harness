@@ -1,0 +1,27 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 30, 640, 20], content: {text: '02 · 【待填：调用时序/状态】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 56], content: {text: '【待填：链路判断，≤26字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 120, 848, 1], fill: {type: solid, color: '$line'}}
+- {elementId: actor-1, elementType: text, bounds: [104, 128, 192, 56], content: {text: '【待填：角色/调用方，≤12字】', style: '$h3', align: [center, middle]}}
+- {elementId: actor-2, elementType: text, bounds: [384, 128, 192, 56], content: {text: '【待填：核心服务，≤12字】', style: '$h3', align: [center, middle]}}
+- {elementId: actor-3, elementType: text, bounds: [664, 128, 192, 56], content: {text: '【待填：依赖/存储，≤12字】', style: '$h3', align: [center, middle]}}
+- {elementId: life-1, elementType: line, bounds: [200, 192, 0, 240], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1, style: dash}}
+- {elementId: life-2, elementType: line, bounds: [480, 192, 0, 240], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1, style: dash}}
+- {elementId: life-3, elementType: line, bounds: [760, 192, 0, 240], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1, style: dash}}
+- {elementId: msg-1-label, elementType: text, bounds: [216, 184, 248, 24], content: {text: '【待填：请求/协议/数据，≤18字】', style: '$caption', align: [center, middle]}}
+- {elementId: msg-1, elementType: line, bounds: [200, 216, 280, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$secondary', width: 1.5}, endArrow: triangle}
+- {elementId: msg-2-label, elementType: text, bounds: [496, 224, 248, 24], content: {text: '【待填：同步调用/写入，≤18字】', style: '$caption', align: [center, middle]}}
+- {elementId: msg-2, elementType: line, bounds: [480, 256, 280, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 2}, endArrow: triangle}
+- {elementId: msg-3-label, elementType: text, bounds: [216, 272, 248, 24], content: {text: '【待填：响应/确认，≤18字】', style: '$caption', align: [center, middle]}}
+- {elementId: msg-3, elementType: line, bounds: [200, 304, 280, 0], viewBox: [1, 1], points: '1,0 0,0', border: {color: '$secondary', width: 1.5}, endArrow: triangle}
+- {elementId: exception-label, elementType: text, bounds: [496, 320, 248, 24], content: {text: '【待填：超时/失败触发，≤18字】', style: '$caption', color: '$accent', align: [center, middle]}}
+- {elementId: exception-path, elementType: line, bounds: [480, 352, 280, 0], viewBox: [1, 1], points: '1,0 0,0', border: {color: '$accent', width: 1.5, style: dash}, endArrow: triangle}
+- {elementId: wait-note, elementType: text, bounds: [216, 360, 248, 40], content: {text: '【待填：等待/重试/幂等约束，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: fallback-label, elementType: text, bounds: [56, 432, 112, 24], content: {text: '降级与恢复', style: '$tag', align: [left, middle]}}
+- {elementId: fallback-note, elementType: text, bounds: [184, 424, 336, 48], content: {text: '【待填：降级路径与触发条件，≤40字】', style: '$body', align: [left, top]}}
+- {elementId: recovery-note, elementType: text, bounds: [568, 424, 336, 48], content: {text: '【待填：补偿/恢复与验证，≤40字】', style: '$body', align: [left, top]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 504, 680, 20], content: {text: '【待填：来源 · 接口版本 · 正常/异常路径，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [800, 514, 32, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [848, 502, 56, 20], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

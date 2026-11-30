@@ -1,0 +1,47 @@
+id: education-training
+name: 培训课件
+scenario: education-training / knowledge-popularization
+mode: read
+默认用途: 现场讲授与课后自学兼顾
+density: medium-full
+when: >-
+  适用：新人入职、制度/合规、产品或办公系统操作、岗位技能、安全培训、教学课件，以及面向公众或特定人群的知识科普；
+  典型说法是“培训课件 / 教学 / 学会操作 / 讲清原理 / 练习 / 让学员照做”。
+  不用于：商业路演/客户提案/产品发布，管理汇报/复盘，学术答辩/开题，技术架构评审，品牌活动/作品集，
+  只要求介绍而没有学习目标的材料，以及用户给了模板、参考PPT风格或品牌规范的需求。
+default_theme: light
+themes: {light: deck-light.pptd, dark: deck-dark.pptd}
+layouts:
+  cover:     {file: 01-cover.page,     pageType: cover,   budget: "课程名 ≤20字 + 学习对象 ≤24字 + 2项退出能力；情境图可选"}
+  route:     {file: 02-route.page,     pageType: toc,     max_chars: 260, budget: "3-4个学习章节 + 每章问题 ≤18字 + 2项退出能力"}
+  section:   {file: 03-section.page,   pageType: divider, headerless: true, max_chars: 180, budget: "章节名 ≤14字 + 本章任务 ≤36字 + 2项学习目标 + 入口问题"}
+  concept:   {file: 04-concept.page,   pageType: content, max_chars: 330, budget: "1条定义 + 2条边界 + 1个例子 + 1个复述检查"}
+  process:   {file: 05-process.page,   pageType: content, max_chars: 370, budget: "4步流程，每步动作 ≤24字 + 检查 ≤20字 + 异常处理"}
+  demo:      {file: 06-demo.page,      pageType: content, max_chars: 340, budget: "1张真实截图 + 3步操作/判断 + 完成标准；截图来源必填"}
+  compare:   {file: 07-compare.page,   pageType: content, max_chars: 310, budget: "3条正确做法 + 2条易错判断 + 1条判别准则"}
+  case:      {file: 08-case.page,      pageType: content, max_chars: 350, budget: "案例情境 + 2条事实 + 3步判断 + 可迁移规则"}
+  practice:  {file: 09-practice.page,  pageType: content, max_chars: 350, budget: "练习情境 + 明确任务 + 作答区 + 2条完成标准；不放答案"}
+  feedback:  {file: 10-feedback.page,  pageType: content, max_chars: 340, budget: "参考答案 + 3条理由 + 错因定位 + 下次自检"}
+  transfer:  {file: 11-transfer.page,  pageType: end,     headerless: true, budget: "5项行动清单 + 求助入口 + 资料入口"}
+  free:      {file: 12-free.page,      pageType: any,     headerless: true, max_chars: 380, budget: "自由构图（style.md §9）：一个学习对象 + 支持层 + 检查，可见文字 ≤380字"}
+# Font pairing for the whole deck (render rewrites per-element fontFamily to the role font and raises
+# text below the minimum sizes; see style_packs.pack_typography).
+typography:
+  heading: Noto Sans CJK SC
+  body: Noto Sans CJK SC
+  numbers: Noto Sans CJK SC
+  heading_styles: [title, display, statement]
+  label_min: 10.5
+checks:
+  max_page_chars: 320
+  max_block_chars: 72
+  min_font: 13
+  label_styles: [kicker, tag, foot]
+  repeat_ok: [free]
+  grid_ok: [process, demo, practice, feedback]
+next: >-
+  1) 先写学习者、起点误区、退出能力和练习任务，再按学习闭环选布局；每页 reader_task 只写一个学习动作。
+  2) 用 patch_pptd 填页；多余行删除。定义、条件、判断依据、完成标准必须写在页内，不依赖讲师补讲。
+  3) 操作课先准备真实界面截图并 view_image 确认；情境图仅在能帮助观察或进入任务时使用，无合适图片就删除并改构图。
+  4) 练习与反馈分开；复杂分支、科学机制、数据证据模板装不下时用 free，保持统一页首页脚与 token。
+  5) render_pptd 后看总览和关键页大图：检查满而不挤、步骤可执行、练习有完成标准、来源贴近证据。

@@ -1,0 +1,31 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: mast, elementType: shape, shapeName: rect, bounds: [0, 0, 960, 8], fill: {type: solid, color: '$alt_bg'}}
+- {elementId: kicker, elementType: text, bounds: [64, 30, 600, 20], content: {text: '01 · 【待填：章节，≤12字】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 56, 832, 56], content: {text: '【待填：问题归因结论，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 120, 48, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: problem-label, elementType: text, bounds: [64, 148, 200, 24], content: {text: '待解决问题', style: '$tag', align: [left, middle]}}
+- {elementId: problem, elementType: text, bounds: [64, 184, 200, 100], content: {text: '【待填：问题及量化影响，≤24字】', style: '$statement', fontSize: 24, align: [left, top]}}
+- {elementId: problem-evidence, elementType: text, bounds: [64, 304, 200, 72], content: {text: '【待填：问题边界与关键事实，≤40字】', style: '$body', align: [left, top]}}
+- {elementId: problem-rule, elementType: shape, shapeName: rect, bounds: [64, 400, 48, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: problem-note, elementType: text, bounds: [64, 420, 200, 48], content: {text: '【待填：不归因于无证据因素，≤24字】', style: '$caption', align: [left, top]}}
+- {elementId: cause-label, elementType: text, bounds: [320, 148, 280, 24], content: {text: '证据化原因', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: action-label, elementType: text, bounds: [680, 148, 216, 24], content: {text: '对应干预', style: '$tag', color: '$muted', align: [left, middle]}}
+- {elementId: cause-1-title, elementType: text, bounds: [320, 184, 280, 28], content: {text: '01 · 【待填：原因一，≤13字】', style: '$h3', align: [left, middle]}}
+- {elementId: cause-1-text, elementType: text, bounds: [320, 216, 280, 48], content: {text: '【待填：支持该原因的事实，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: arrow-1, elementType: line, bounds: [616, 224, 40, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 1.5}, endArrow: triangle}
+- {elementId: action-1, elementType: text, bounds: [680, 184, 216, 80], content: {text: '【待填：对应干预及验证方式，≤38字】', style: '$body', align: [left, middle]}}
+- {elementId: row-1-rule, elementType: line, bounds: [320, 276, 576, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: cause-2-title, elementType: text, bounds: [320, 292, 280, 28], content: {text: '02 · 【待填：原因二，≤13字】', style: '$h3', align: [left, middle]}}
+- {elementId: cause-2-text, elementType: text, bounds: [320, 324, 280, 48], content: {text: '【待填：支持该原因的事实，≤36字】', style: '$body', align: [left, top]}}
+- {elementId: arrow-2, elementType: line, bounds: [616, 332, 40, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 1.5}, endArrow: triangle}
+- {elementId: action-2, elementType: text, bounds: [680, 292, 216, 80], content: {text: '【待填：对应干预及验证方式，≤38字】', style: '$body', align: [left, middle]}}
+- {elementId: row-2-rule, elementType: line, bounds: [320, 384, 576, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: cause-3-title, elementType: text, bounds: [320, 400, 280, 28], content: {text: '03 · 【待填：原因三，≤13字】', style: '$h3', align: [left, middle]}}
+- {elementId: cause-3-text, elementType: text, bounds: [320, 432, 280, 44], content: {text: '【待填：事实或标待验证假设，≤32字】', style: '$body', align: [left, top]}}
+- {elementId: arrow-3, elementType: line, bounds: [616, 432, 40, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 1.5}, endArrow: triangle}
+- {elementId: action-3, elementType: text, bounds: [680, 400, 216, 76], content: {text: '【待填：干预、责任人及验证指标，≤36字】', style: '$body', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 680, 18], content: {text: '【待填：来源 · 数据周期 · 口径，≤44字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

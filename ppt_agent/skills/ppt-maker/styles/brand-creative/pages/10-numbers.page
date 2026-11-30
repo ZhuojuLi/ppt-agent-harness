@@ -1,0 +1,19 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 34, 640, 18], content: {text: 'FIGURES · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 58, 848, 48], content: {text: '【待填：数字说明的主体特征，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 118, 56, 4], fill: {type: solid, color: '$accent'}}
+- {elementId: metric-main, elementType: text, bounds: [56, 152, 384, 112], content: {text: '【待填：主数字+单位，≤3字】', style: '$num', fontSize: 88, align: [left, middle]}}
+- {elementId: metric-main-label, elementType: text, bounds: [56, 272, 360, 64], content: {text: '【待填：主数字口径与意义，≤28字】', style: '$h3', fontSize: 20, align: [left, top]}}
+- {elementId: metric-takeaway, elementType: text, bounds: [56, 368, 360, 72], content: {text: '【待填：目标/完成量及必要注释，≤36字】', style: '$caption', fontSize: 14.5, align: [left, top]}}
+- {elementId: metric-side-rule, elementType: line, bounds: [472, 152, 0, 296], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: metric-1, elementType: text, bounds: [512, 160, 160, 72], content: {text: '【待填：辅助数字，≤2字】', style: '$num', fontSize: 56, align: [left, middle]}}
+- {elementId: metric-1-label, elementType: text, bounds: [688, 160, 208, 72], content: {text: '【待填：指标名、单位与口径，≤28字】', style: '$num_label', align: [left, top]}}
+- {elementId: metric-rule, elementType: line, bounds: [512, 256, 384, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$line', width: 1}}
+- {elementId: metric-2, elementType: text, bounds: [512, 304, 160, 72], content: {text: '【待填：辅助数字，≤2字】', style: '$num', fontSize: 56, align: [left, middle]}}
+- {elementId: metric-2-label, elementType: text, bounds: [688, 304, 208, 72], content: {text: '【待填：指标名、单位与口径，≤28字】', style: '$num_label', align: [left, top]}}
+- {elementId: metric-mark, elementType: shape, shapeName: rect, bounds: [512, 416, 96, 5], fill: {type: solid, color: '$secondary'}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 648, 18], content: {text: '【待填：来源 · 时点 · 口径；示意数据须标注，≤51字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [812, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

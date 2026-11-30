@@ -1,0 +1,6 @@
+pageType: content
+headerless: true
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '【待填：学习问题/结论标题——用 write_file 按主展品、支持层与检查重写整页，≤24字】', style: '$title', align: [left, middle]}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 64, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

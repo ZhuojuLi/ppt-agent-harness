@@ -1,0 +1,51 @@
+# 整套视觉契约：只在这里改色板/字体/字级，页面通过 $token 引用，换色板不需要改页面。
+version: v2
+title: 【待填：演示标题】
+size: [960, 540]
+theme:
+  colors:
+    primary: '#1F4E4A'      # 主色：kicker、徽章描边、表头、强调块
+    secondary: '#7C9A94'    # 辅色：次级图形、第二系列
+    accent: '#C0662E'       # 强调色：每页 1-2 处锚点（短线、关键数字），不铺大面积
+    bg: '#F7F5F1'           # 内容页底色
+    panel: '#EFEAE2'        # 面板/卡片/斑马纹
+    ink: '#1B1B19'          # 正文
+    muted: '#5F5B55'        # 说明、脚注
+    line: '#D9D3C8'         # 细线
+    dark: '#14302C'         # 封面/过渡/结尾深底
+    on_dark: '#F3F0EA'      # 深底上的主文字
+    on_dark_muted: '#9FB3AD' # 深底上的次级文字
+    watermark: '#1C423C'    # 深底上的水印数字（接近 dark）
+  textStyles:
+    kicker: {fontFamily: Noto Sans CJK SC, fontSize: 11, color: '$primary', bold: true, letterSpacing: 1.5}
+    title: {fontFamily: Noto Serif CJK SC, fontSize: 28, color: '$ink', bold: true, lineHeight: 1.2}
+    lead: {fontFamily: Noto Sans CJK SC, fontSize: 15, color: '$muted', lineHeight: 1.5}
+    h3: {fontFamily: Noto Sans CJK SC, fontSize: 17, color: '$ink', bold: true, lineHeight: 1.3}
+    group: {fontFamily: Noto Sans CJK SC, fontSize: 12, color: '$primary', bold: true, letterSpacing: 1}
+    body: {fontFamily: Noto Sans CJK SC, fontSize: 14, color: '$ink', lineHeight: 1.5}
+    note: {fontFamily: Noto Sans CJK SC, fontSize: 12.5, color: '$muted', lineHeight: 1.4}
+    foot: {fontFamily: Noto Sans CJK SC, fontSize: 9.5, color: '$muted'}
+    num: {fontFamily: Noto Sans CJK SC, fontSize: 40, color: '$accent', bold: true, lineHeight: 1}
+    badge: {fontFamily: Noto Sans CJK SC, fontSize: 13, color: '$primary', bold: true, letterSpacing: 1, align: [center, middle]}
+    display: {fontFamily: Noto Serif CJK SC, fontSize: 44, color: '$on_dark', bold: true, lineHeight: 1.2}
+    divider_title: {fontFamily: Noto Serif CJK SC, fontSize: 40, color: '$on_dark', bold: true, lineHeight: 1.2}
+    dark_lead: {fontFamily: Noto Sans CJK SC, fontSize: 15, color: '$on_dark_muted', lineHeight: 1.6}
+    dark_kicker: {fontFamily: Noto Sans CJK SC, fontSize: 10.5, color: '$on_dark_muted', letterSpacing: 2.5}
+    dark_foot: {fontFamily: Noto Sans CJK SC, fontSize: 9.5, color: '$on_dark_muted'}
+  tableStyles:
+    clean:
+      cellStyle: {fontFamily: Noto Sans CJK SC, fontSize: 13.5, color: '$ink', border: [{color: '$line', width: 0.75}, {}, {color: '$line', width: 0.75}, {}]}
+      firstRowStyle: {fill: {type: solid, color: '$primary'}, color: '$on_dark', bold: true, fontSize: 13.5}
+      bodyStyles: [{fill: {type: solid, color: '$bg'}}, {fill: {type: solid, color: '$panel'}}]
+totalPages: 10
+pages:
+- pages/01-cover.page
+- pages/02-toc.page
+- pages/03-divider.page
+- pages/04-content-list.page
+- pages/10-content-kpi.page
+- pages/05-content-chart.page
+- pages/06-content-process.page
+- pages/07-content-cards.page
+- pages/08-content-table.page
+- pages/09-end.page

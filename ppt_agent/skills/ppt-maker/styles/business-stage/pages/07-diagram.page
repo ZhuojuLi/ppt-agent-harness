@@ -1,0 +1,28 @@
+pageType: content
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [64, 38, 600, 18], content: {text: '01 · 【待填：章节名】', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [64, 60, 832, 44], content: {text: '【待填：结论式标题，≤20字】', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [64, 116, 40, 3], fill: {type: solid, color: '$accent'}}
+- {elementId: lead, elementType: text, bounds: [64, 134, 832, 30], content: {text: '【待填：这条链路解决什么，一句话，≤28字】', style: '$lead', align: [left, middle]}}
+- {elementId: node-1, elementType: shape, shapeName: rect, bounds: [64, 196, 176, 120], fill: {type: solid, color: '$panel'}, border: {color: '$line', width: 1}}
+- {elementId: node-1-label, elementType: text, bounds: [80, 212, 144, 28], content: {text: '【待填：环节名，≤8字】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: node-1-text, elementType: text, bounds: [80, 246, 144, 56], content: {text: '【待填：做什么，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: arrow-1, elementType: line, bounds: [240, 256, 36, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 1.5}, endArrow: triangle}
+- {elementId: node-2, elementType: shape, shapeName: rect, bounds: [276, 196, 176, 120], fill: {type: solid, color: '$panel'}, border: {color: '$line', width: 1}}
+- {elementId: node-2-label, elementType: text, bounds: [292, 212, 144, 28], content: {text: '【待填：环节名，≤8字】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: node-2-text, elementType: text, bounds: [292, 246, 144, 56], content: {text: '【待填：做什么，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: arrow-2, elementType: line, bounds: [452, 256, 36, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 1.5}, endArrow: triangle}
+- {elementId: node-3, elementType: shape, shapeName: rect, bounds: [488, 196, 176, 120], fill: {type: solid, color: '$panel'}, border: {color: '$line', width: 1}}
+- {elementId: node-3-label, elementType: text, bounds: [504, 212, 144, 28], content: {text: '【待填：环节名，≤8字】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: node-3-text, elementType: text, bounds: [504, 246, 144, 56], content: {text: '【待填：做什么，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: arrow-3, elementType: line, bounds: [664, 256, 36, 0], viewBox: [1, 1], points: '0,0 1,0', border: {color: '$accent', width: 1.5}, endArrow: triangle}
+- {elementId: node-4, elementType: shape, shapeName: rect, bounds: [700, 196, 176, 120], fill: {type: solid, color: '$panel'}, border: {color: '$line', width: 1}}
+- {elementId: node-4-label, elementType: text, bounds: [716, 212, 144, 28], content: {text: '【待填：环节名，≤8字】', style: '$h3', fontSize: 17, align: [left, middle]}}
+- {elementId: node-4-text, elementType: text, bounds: [716, 246, 144, 56], content: {text: '【待填：做什么，≤20字】', style: '$caption', align: [left, top]}}
+- {elementId: base, elementType: shape, shapeName: rect, bounds: [64, 346, 832, 52], fill: {type: solid, color: '$panel'}, border: {color: '$accent', width: 1}}
+- {elementId: base-text, elementType: text, bounds: [84, 346, 792, 52], content: {text: '【待填：底座/支撑层，一句话；无则删除 base 与 base-text，≤28字】', style: '$h3', fontSize: 16, align: [left, middle]}}
+- {elementId: takeaway, elementType: text, bounds: [64, 420, 832, 40], content: {text: '【待填：这张图说明什么，一句话，≤28字】', style: '$body', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [64, 505, 640, 18], content: {text: '【待填：来源 · 时点；无则删除此元素，≤40字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [814, 513, 20, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 56, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

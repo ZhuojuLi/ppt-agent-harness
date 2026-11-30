@@ -1,0 +1,63 @@
+{
+  "c4": {
+    "query": "帮我做个项目介绍ppt",
+    "expect": null,
+    "note": "泛项目/平台介绍，未明确要求架构评审或实现机制；按商业介绍或默认流程处理，不因材料含平台流程就进入本包"
+  },
+  "c2": {
+    "query": "财务数字化转型这个方向，帮我做个展望汇报PPT",
+    "expect": null,
+    "note": "方向展望与分析判断，归 analysis-decision；只有用户进一步明确架构评审、技术选型、事故复盘或实现机制时才进入本包"
+  },
+  "tech-security-review": {
+    "query": "为第三方支付平台做安全架构评审PPT，画清资产、信任边界、攻击路径、控制措施、残余风险与监控响应。",
+    "expect": "tech-engineering"
+  },
+  "tech-validation-review": {
+    "query": "为搜索服务重写做上线验证方案评审，说明风险模型、分层测试、压测环境、发布门禁、覆盖缺口和回滚条件。",
+    "expect": "tech-engineering"
+  },
+  "tech-architecture-review": {
+    "query": "帮我做一份订单中台架构评审PPT，说明服务边界、同步与异步依赖、峰值容量、降级方案、迁移门禁和回滚条件，供架构委员会评审。",
+    "expect": "tech-engineering"
+  },
+  "tech-incident-review": {
+    "query": "把支付网关超时事故做成技术复盘PPT，要有影响范围、告警到处置的时间线、直接原因、系统性因素、整改验证和残余风险，不要写成领导汇报。",
+    "expect": "tech-engineering"
+  },
+  "tech-selection": {
+    "query": "做一份 Kafka 与 Pulsar 的技术选型评审，统一比较吞吐、P99 延迟、运维复杂度、迁移成本和退出条件，给出有适用边界的推荐。",
+    "expect": "tech-engineering"
+  },
+  "tech-mechanism-talk": {
+    "query": "给研发团队做一次向量检索技术分享，讲清索引构建、召回与重排链路、评测方法、已知限制和上线验证，不要做成产品推介。",
+    "expect": "tech-engineering"
+  },
+  "c10": {
+    "query": "帮我生成路演ppt，讲清楚项目价值",
+    "expect": null,
+    "note": "相邻商业上台演示，重点为项目价值与资源诉求"
+  },
+  "v5": {
+    "query": "帮我做一份公司新人入职培训 PPT，面向 HR 和新员工，包含入职流程、文化价值观、办公系统使用、常见问题四个部分，要求有目录页和章节过渡页，12 页左右。",
+    "expect": null,
+    "note": "相邻培训课件，目标是理解、记住和照做"
+  },
+  "c5": {
+    "query": "生成答辩ppt",
+    "expect": null,
+    "note": "相邻学术答辩，虽涉及平台技术名词但主任务是研究论证"
+  },
+  "adjacent-management": {
+    "query": "做一份三季度研发管理工作汇报，突出团队目标完成率、人员投入、延期事项和下季度管理动作。",
+    "expect": null
+  },
+  "adjacent-analysis": {
+    "query": "分析财务软件行业的市场规模、竞争格局和投资机会，做成决策汇报。",
+    "expect": null
+  },
+  "user-template": {
+    "query": "严格按我上传的公司模板和品牌色，做一份微服务架构评审PPT，不改母版。",
+    "expect": null
+  }
+}

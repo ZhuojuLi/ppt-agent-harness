@@ -1,0 +1,28 @@
+pageType: toc
+background: {type: solid, color: '$bg'}
+elements:
+- {elementId: kicker, elementType: text, bounds: [56, 32, 640, 18], content: {text: 'LEARNING MAP · 学习路径', style: '$kicker', align: [left, middle]}}
+- {elementId: title, elementType: text, bounds: [56, 56, 848, 48], content: {text: '这条学习路径要解决哪些问题', style: '$title', align: [left, middle]}}
+- {elementId: head-rule, elementType: shape, shapeName: rect, bounds: [56, 116, 848, 2], fill: {type: solid, color: '$line'}}
+- {elementId: route-line, elementType: line, bounds: [80, 156, 0, 238], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 2}}
+- {elementId: route-1-dot, elementType: shape, shapeName: ellipse, bounds: [72, 144, 16, 16], fill: {type: solid, color: '$accent'}}
+- {elementId: route-1-num, elementType: text, bounds: [104, 136, 40, 28], content: {text: '01', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: route-1, elementType: text, bounds: [152, 136, 408, 56], content: {text: '【待填：本章要解决的学习问题，≤18字】', style: '$h3', align: [left, top]}}
+- {elementId: route-2-dot, elementType: shape, shapeName: ellipse, bounds: [72, 216, 16, 16], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: route-2-num, elementType: text, bounds: [104, 208, 40, 28], content: {text: '02', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: route-2, elementType: text, bounds: [152, 208, 408, 56], content: {text: '【待填：本章要解决的学习问题，≤18字】', style: '$h3', align: [left, top]}}
+- {elementId: route-3-dot, elementType: shape, shapeName: ellipse, bounds: [72, 288, 16, 16], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: route-3-num, elementType: text, bounds: [104, 280, 40, 28], content: {text: '03', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: route-3, elementType: text, bounds: [152, 280, 408, 56], content: {text: '【待填：本章要解决的学习问题，≤18字】', style: '$h3', align: [left, top]}}
+- {elementId: route-4-dot, elementType: shape, shapeName: ellipse, bounds: [72, 360, 16, 16], fill: {type: solid, color: '$bg'}, border: {color: '$accent', width: 2}}
+- {elementId: route-4-num, elementType: text, bounds: [104, 352, 40, 28], content: {text: '04', style: '$tag', fontSize: 16, align: [left, middle]}}
+- {elementId: route-4, elementType: text, bounds: [152, 352, 408, 56], content: {text: '【待填：本章要解决的学习问题，≤18字；多余章节删除】', style: '$h3', align: [left, top]}}
+- {elementId: route-divider, elementType: line, bounds: [592, 144, 0, 280], viewBox: [1, 1], points: '0,0 0,1', border: {color: '$line', width: 1}}
+- {elementId: exit-label, elementType: text, bounds: [632, 144, 272, 24], content: {text: '离开课程时', style: '$tag', align: [left, middle]}}
+- {elementId: exit-title, elementType: text, bounds: [632, 184, 272, 64], content: {text: '你能独立完成', style: '$statement', fontSize: 26, align: [left, middle]}}
+- {elementId: exit-1, elementType: text, bounds: [632, 272, 272, 48], content: {text: '【待填：退出能力一，≤22字】', style: '$body', align: [left, top]}}
+- {elementId: exit-2, elementType: text, bounds: [632, 344, 272, 48], content: {text: '【待填：退出能力二，≤22字】', style: '$body', align: [left, top]}}
+- {elementId: route-check, elementType: text, bounds: [56, 448, 848, 32], content: {text: '【待填：如何使用本课程与练习，≤32字】', style: '$caption', align: [left, middle]}}
+- {elementId: foot-note, elementType: text, bounds: [56, 505, 680, 18], content: {text: '【待填：课程版本/适用对象；无则删除，≤53字】', style: '$foot', align: [left, middle]}}
+- {elementId: foot-dash, elementType: shape, shapeName: rect, bounds: [808, 513, 24, 2], fill: {type: solid, color: '$accent'}}
+- {elementId: page-no, elementType: text, bounds: [840, 505, 64, 18], content: {text: '01 / 12', style: '$foot', align: [right, middle]}}

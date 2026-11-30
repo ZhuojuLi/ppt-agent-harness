@@ -1,0 +1,44 @@
+id: analysis-decision
+name: 分析决策
+scenario: analysis-decision
+mode: reading
+density: dense
+when: >-
+  适用：需要独立阅读并支持判断的行业/市场研究、咨询分析、趋势展望、商业/投资分析、试点论证和方案比选；典型说法是“分析值不值得”“比较几个方案”“研究市场机会”“给出投资建议”“财务数字化转型展望”。核心任务是核验证据、比较选项、形成判断或作出决策。
+  不用于：路演/客户提案/投标述标/产品发布等上台演示（business-stage），工作汇报/经营复盘/OKR/招聘复盘（management-report），架构评审/技术实现/事故复盘（tech-engineering），学术答辩、培训课件、品牌故事与活动策划；也不用于纯换色/改模板/压缩扩写但没有分析决策主问题的请求，以及用户给了模板、品牌规范、指定配色字体或参考风格的情况。
+default_theme: light
+themes: {light: deck-light.pptd, dark: deck-dark.pptd}
+layouts:
+  cover:     {file: 01-cover.page,     pageType: cover,   max_chars: 150, budget: "报告题名 ≤22字 + 本报告回答的决策问题 ≤40字 + 机构/日期；不放大数字或图表"}
+  cover-photo: {file: 01b-cover-photo.page, pageType: cover, max_chars: 120, headerless: true, budget: "全幅真图 + 深色渐变；主题名 + 一句定位 + 短信息；只在有清晰横图时用"}
+  brief:     {file: 02-brief.page,     pageType: content, max_chars: 420, budget: "批准事项通栏 + 4个决策问题回答 + 右侧排序/条件；写清启动前提与停止边界"}
+  evidence:  {file: 03-evidence.page,  pageType: content, max_chars: 520, budget: "一组条形证据 + 3级判断/可核验支持 + 图意；单位、来源、时点必填"}
+  compare:   {file: 04-compare.page,   pageType: content, max_chars: 480, budget: "3个选项×4项同口径标准 + 权重/评分 + 最强反证与结论边界；禁止只写优缺点"}
+  benchmark: {file: 05-benchmark.page, pageType: content, max_chars: 520, budget: "5行对标表 + 右侧2条解读 + 决策含义；数字右对齐"}
+  economics: {file: 06-economics.page, pageType: content, max_chars: 500, budget: "价值/成本模型 + 3项假设 + 一个可推翻基准结论的反例；实际/目标/预测分开"}
+  scenario:  {file: 07-scenario.page,  pageType: content, max_chars: 440, budget: "基准/上行/下行3种情景：触发条件、概率或区间、应对；不是三列卡片"}
+  risk:      {file: 08-risk.page,      pageType: content, max_chars: 460, budget: "4项风险点图 + 3项触发器与预案；概率、影响、时点可核验"}
+  roadmap:   {file: 09-roadmap.page,   pageType: content, max_chars: 500, budget: "3个不等长阶段 + 3道决策门（标准/责任人）；不是单纯进度表"}
+  decision:  {file: 10-decision.page,  pageType: end,     max_chars: 400, budget: "条件式推荐 + 2项成立条件 + 3项待决事项 + 责任人与期限"}
+  free:      {file: 11-free.page,      pageType: any,     max_chars: 520, headerless: true, budget: "自由构图（style.md §9）：一个证据关系主图，可见文字 ≤520字"}
+# Font pairing for the whole deck (render rewrites per-element fontFamily to the role font and raises
+# text below the minimum sizes; see style_packs.pack_typography).
+typography:
+  heading: Noto Sans CJK SC
+  body: Noto Sans CJK SC
+  numbers: Noto Sans CJK SC
+  heading_styles: [title, display, statement]
+  label_min: 10.5
+checks:
+  max_page_chars: 420
+  max_block_chars: 88
+  min_font: 12
+  label_styles: [kicker, tag, foot]
+  repeat_ok: [free]
+  grid_ok: [economics, roadmap]
+next: >-
+  1) 先写决策问题、标题结论、备选项和比较基线，再按 slots 填页；多余行/指标用 {elementId, delete: true} 删除，不为填满凑字。
+  2) 图表按真实数值调整条长/点位，保留轴/单位/图例/来源/时点/口径；金额与百分比不得共用柱高，毛利率另列文字或拆图。目标、实际、预测不得混写，真实主体缺数据就删数字并改写事实。
+  3) compare 的权重、评分和推荐理由必须同口径；economics/scenario 标明假设与敏感性，decision 明确批准/维持/停止的条件。
+  4) 用户只给题目时自拟合理示例并在每页标“示意数据/示意判断”，不留 xx、20XX 或待填提示；有外部事实则给原始来源链接。
+  5) 需要地图、因果链、组合图或真实截图时用 free/write_file，保留统一页脚；render_pptd 后看总览和复杂页大图，修溢出、低对比、无依据的均分构图。
