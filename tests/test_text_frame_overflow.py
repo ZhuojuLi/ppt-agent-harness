@@ -1,16 +1,16 @@
 """Rendered frame overflow gate: only overlap with another text frame blocks."""
-from pathlib import Path
 import sys
+from pathlib import Path
 
+import pytest
 from pptx import Presentation
 from pptx.enum.text import MSO_AUTO_SIZE
 from pptx.util import Pt
 from reportlab.pdfgen import canvas
-import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
-from ppt_agent.render_checks import text_frame_issues, _frame_line_parts, _frame_owner_for_line
+from ppt_agent.render_checks import _frame_line_parts, _frame_owner_for_line, text_frame_issues
 
 
 def _pptx(path: Path, *, second: bool = True, chart: bool = False) -> Path:
@@ -52,7 +52,7 @@ def _pdf(path: Path, *, overflow: bool = True, duplicate: bool = False) -> Path:
     return out
 
 
-def test_intruding_overflow_is_blocking_and_located(tmp_path):
+def test_intruding_overflow_is_blocking_and_located(tmp_path) -> None:
     issues = text_frame_issues(_pptx(tmp_path / "bad.pptx"), _pdf(tmp_path / "bad"))
     blocking = [i for i in issues if i["severity"] == "block"]
     assert blocking
@@ -63,12 +63,12 @@ def test_intruding_overflow_is_blocking_and_located(tmp_path):
     assert "do not shrink" in blocking[0]["hint"]
 
 
-def test_isolated_overflow_is_warning(tmp_path):
+def test_isolated_overflow_is_warning(tmp_path) -> None:
     issues = text_frame_issues(_pptx(tmp_path / "isolated.pptx", second=False), _pdf(tmp_path / "isolated"))
     assert issues and all(i["severity"] == "warn" for i in issues)
 
 
-def test_duplicate_text_uses_nearest_owner_and_does_not_create_remote_match(tmp_path):
+def test_duplicate_text_uses_nearest_owner_and_does_not_create_remote_match(tmp_path) -> None:
     path = _pptx(tmp_path / "dup.pptx")
     deck = Presentation(path)
     far = deck.slides[0].shapes.add_textbox(Pt(700), Pt(100), Pt(200), Pt(30))
@@ -81,7 +81,7 @@ def test_duplicate_text_uses_nearest_owner_and_does_not_create_remote_match(tmp_
     assert len(issues) == 1
 
 
-def test_chart_text_is_not_a_text_frame_owner(tmp_path):
+def test_chart_text_is_not_a_text_frame_owner(tmp_path) -> None:
     # The chart label text has no matching text frame; it must not be reported
     # as an overflow of the nearby tag frame.
     pptx = _pptx(tmp_path / "chart.pptx", second=False, chart=True)
@@ -89,7 +89,7 @@ def test_chart_text_is_not_a_text_frame_owner(tmp_path):
     assert not text_frame_issues(pptx, pdf)
 
 
-def test_auto_grow_is_exempt_but_no_autofit_is_checked(tmp_path):
+def test_auto_grow_is_exempt_but_no_autofit_is_checked(tmp_path) -> None:
     path = _pptx(tmp_path / "autosize.pptx")
     deck = Presentation(path)
     deck.slides[0].shapes[0].text_frame.auto_size = MSO_AUTO_SIZE.SHAPE_TO_FIT_TEXT
@@ -97,7 +97,7 @@ def test_auto_grow_is_exempt_but_no_autofit_is_checked(tmp_path):
     assert not text_frame_issues(path, _pdf(tmp_path / "autosize"))
 
 
-def test_baseline_can_exclude_existing_issue(tmp_path):
+def test_baseline_can_exclude_existing_issue(tmp_path) -> None:
     pptx = _pptx(tmp_path / "source.pptx")
     pdf = _pdf(tmp_path / "source")
     current = text_frame_issues(pptx, pdf)
@@ -105,7 +105,7 @@ def test_baseline_can_exclude_existing_issue(tmp_path):
     assert text_frame_issues(pptx, pdf, baseline=current) == []
 
 
-def test_isolated_source_warning_does_not_excuse_new_intrusion(tmp_path):
+def test_isolated_source_warning_does_not_excuse_new_intrusion(tmp_path) -> None:
     pptx = _pptx(tmp_path / "changed.pptx")
     pdf = _pdf(tmp_path / "changed")
     current = text_frame_issues(pptx, pdf)
@@ -115,11 +115,11 @@ def test_isolated_source_warning_does_not_excuse_new_intrusion(tmp_path):
 
 @pytest.mark.parametrize(("word", "remote_text"), [("3", "32"), ("110", "110"), ("35", "35%")])
 @pytest.mark.parametrize("auto_first", [False, True])
-def test_autogrow_owns_its_numbers_before_exemption_in_either_shape_order(tmp_path, word, remote_text, auto_first):
+def test_autogrow_owns_its_numbers_before_exemption_in_either_shape_order(tmp_path, word, remote_text, auto_first) -> None:
     deck = Presentation()
     deck.slide_width, deck.slide_height = Pt(960), Pt(540)
     slide = deck.slides.add_slide(deck.slide_layouts[6])
-    def add(name, text, y, height, auto):
+    def add(name, text, y, height, auto) -> None:
         shape = slide.shapes.add_textbox(Pt(100), Pt(y), Pt(400), Pt(height))
         shape.name = f"PPTD:{name}:0"; shape.text = text
         shape.text_frame.auto_size = auto
@@ -139,7 +139,7 @@ def test_autogrow_owns_its_numbers_before_exemption_in_either_shape_order(tmp_pa
     assert text_frame_issues(pptx, pdf) == []
 
 
-def test_mixed_pdf_line_assigns_autogrow_words_locally_before_fixed_frame_part():
+def test_mixed_pdf_line_assigns_autogrow_words_locally_before_fixed_frame_part() -> None:
     frames = [
         {"id": "remote-kpi", "text": "32 110 35%", "box": (100, 100, 400, 194), "auto_size": False},
         {"id": "auto-note", "text": "3 110 35", "box": (100, 230, 280, 280), "auto_size": True},
@@ -155,7 +155,7 @@ def test_mixed_pdf_line_assigns_autogrow_words_locally_before_fixed_frame_part()
         ("311035", "auto-note"), ("Body", "fixed-note")]
 
 
-def test_actual_cafe_short_words_remain_owned_by_autogrow_frame_geometry():
+def test_actual_cafe_short_words_remain_owned_by_autogrow_frame_geometry() -> None:
     # Final failed cafe PPTX geometry: e13's valid 3/110/35 words were previously assigned to
     # e8/e9/e10 because e13 was removed before choosing an owner.
     frames = [
@@ -199,7 +199,7 @@ def _table_spill_case(tmp_path: Path, *, spill: bool) -> tuple[Path, Path]:
     return pptx, out
 
 
-def test_table_row_growth_is_blamed_on_the_table_not_a_frame_sharing_its_unit(tmp_path):
+def test_table_row_growth_is_blamed_on_the_table_not_a_frame_sharing_its_unit(tmp_path) -> None:
     issues = text_frame_issues(*_table_spill_case(tmp_path, spill=True))
     assert not [i for i in issues if i["text_element"] == "e28"], issues
     blocking = [i for i in issues if i["severity"] == "block"]
@@ -208,7 +208,7 @@ def test_table_row_growth_is_blamed_on_the_table_not_a_frame_sharing_its_unit(tm
     assert "Table e24b" in blocking[0]["hint"]
 
 
-def test_table_inside_its_bounds_reports_nothing(tmp_path):
+def test_table_inside_its_bounds_reports_nothing(tmp_path) -> None:
     assert text_frame_issues(*_table_spill_case(tmp_path, spill=False)) == []
 
 
@@ -234,7 +234,7 @@ def _collision_case(tmp_path: Path, *, kpi_bottom: float) -> tuple[Path, Path]:
     return tmp_path / "kpi.pptx", out
 
 
-def test_small_spill_drawn_over_another_frames_text_blocks(tmp_path):
+def test_small_spill_drawn_over_another_frames_text_blocks(tmp_path) -> None:
     from ppt_agent.render_checks import _frame_rendered_lines
     pptx, pdf = _collision_case(tmp_path, kpi_bottom=196)
     line = next(l for l in _frame_rendered_lines(pdf)[0] if "Expected" in l["text"])
@@ -244,7 +244,7 @@ def test_small_spill_drawn_over_another_frames_text_blocks(tmp_path):
     assert [(i["text_element"], i["intruding_text_elements"]) for i in blocking] == [("e5", ["e6"])]
 
 
-def test_frame_that_holds_its_text_does_not_collide(tmp_path):
+def test_frame_that_holds_its_text_does_not_collide(tmp_path) -> None:
     pptx, pdf = _collision_case(tmp_path, kpi_bottom=230)
     assert not [i for i in text_frame_issues(pptx, pdf) if i["text_element"] == "e5" and i["severity"] == "block"]
 
@@ -255,7 +255,7 @@ def _autogrow_footer_case(tmp_path: Path, *, collide: bool) -> tuple[Path, Path]
     deck = Presentation()
     deck.slide_width, deck.slide_height = Pt(960), Pt(540)
     slide = deck.slides.add_slide(deck.slide_layouts[6])
-    def add(name, text, x, y, w, h):
+    def add(name, text, x, y, w, h) -> None:
         shape = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(w), Pt(h))
         shape.name = f"PPTD:{name}:0"; shape.text = text
         shape.text_frame.auto_size = MSO_AUTO_SIZE.SHAPE_TO_FIT_TEXT
@@ -266,7 +266,7 @@ def _autogrow_footer_case(tmp_path: Path, *, collide: bool) -> tuple[Path, Path]
     pptx = tmp_path / "autogrow.pptx"; deck.save(pptx)
     pdf = tmp_path / "autogrow.pdf"
     out = canvas.Canvas(str(pdf), pagesize=(960, 540)); out.setFont("Helvetica", 12)
-    def draw(x, top, text):
+    def draw(x, top, text) -> None:
         out.drawString(x, 540 - top - 10, text)
     draw(18, 492, "Observe walk-by and stop rates")
     draw(footer_x, 518, "Planning example only")
@@ -276,7 +276,7 @@ def _autogrow_footer_case(tmp_path: Path, *, collide: bool) -> tuple[Path, Path]
     return pptx, pdf
 
 
-def test_autogrow_text_drawn_over_footer_blocks(tmp_path):
+def test_autogrow_text_drawn_over_footer_blocks(tmp_path) -> None:
     issues = text_frame_issues(*_autogrow_footer_case(tmp_path, collide=True))
     blocking = [i for i in issues if i["severity"] == "block"]
     assert [i["text_element"] for i in blocking] == ["c1b"]
@@ -284,5 +284,5 @@ def test_autogrow_text_drawn_over_footer_blocks(tmp_path):
     assert blocking[0]["direction"] == "below"
 
 
-def test_autogrow_into_empty_space_stays_exempt(tmp_path):
+def test_autogrow_into_empty_space_stays_exempt(tmp_path) -> None:
     assert text_frame_issues(*_autogrow_footer_case(tmp_path, collide=False)) == []

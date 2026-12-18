@@ -1,24 +1,25 @@
 from __future__ import annotations
 
-import json
 import copy
+import json
 import re
 import time
 from pathlib import Path
+from typing import Any
 
 from . import __version__
 from .cases import load_case
 from .checks import chart_coverage, chart_suspects, deterministic, keep_pages_check, trace_check
 from .common import DIMENSIONS, digest, reserve_output, result, text_digest, write_json
-from .extract import read_deck
+from .editing import check_edit
 from .evidence import collect_evidence, discover_artifacts
+from .extract import read_deck
 from .health import ToolProfiler, build_health, inspect_trace, operation_status, save_health
 from .judge import judge_content, judge_visual
 from .model import ModelClient, load_config
+from .producer import inspect_run
 from .render import render_deck
 from .reviewer import reconcile, run_review
-from .producer import inspect_run
-from .editing import check_edit
 
 
 def aggregate(checks: list[dict]) -> dict:
@@ -86,6 +87,85 @@ def _director(client: ModelClient, report: dict) -> dict:
         return {"status": "error", "reason": str(exc)}
 
 
+def _audit_original_deck(case: dict, path: Path, deck: dict, producer: dict | None, source: str, report: dict, context: dict, checks: list[dict], profiler: ToolProfiler, output: Path) -> str:
+    if not case.get("original"):
+        return source
+    bounds = case["constraints"]
+    try:
+        original = profiler.invoke("pptx.extract", read_deck, Path(case["original"]), details={"input": "original"})
+        write_json(output / "original.json", original)
+        context["original_slides"] = [{"page": s["page"], "text": s["text"], "notes": s.get("notes", ""), "charts": s["charts"]} for s in original["slides"]]
+        if not source:
+            source = "\n\n".join(f"[原稿 P{s['page']}]\n{s['text']}\n[原稿 P{s['page']} 备注]\n{s.get('notes', '')}" for s in original["slides"])
+            report["source"] = {"provided": True, "derived_from": "original_native_text"}
+        if "changed_pages" in bounds:
+            checks.append(profiler.invoke("ooxml.keep_pages", keep_pages_check, Path(case["original"]), path, bounds["changed_pages"]))
+        edit_checks, edit_details = profiler.invoke("check.edit_preservation", check_edit, case, original, deck, producer)
+        checks.extend(edit_checks)
+        context["independent_edit_accounting"] = edit_details
+        report["edit_accounting"] = edit_details
+    except Exception as exc:  # noqa: BLE001
+        checks.append(result("delivery.original_evidence", "delivery", "error", f"原稿核验失败：{type(exc).__name__}: {exc}", critical=True))
+        context["original_error"] = str(exc)
+    return source
+
+
+def _finalize_reviews_and_findings(
+    case: dict,
+    deck: dict,
+    source: str,
+    context: dict,
+    report: dict,
+    bundle: dict,
+    evidence: dict,
+    reference_pages: list[Path],
+    client: ModelClient,
+    profiler: ToolProfiler,
+    output: Path,
+    event,
+    review,
+) -> None:
+    checks = report["checks"]
+    r = report["render"]
+    rendered_pages = [Path(p) for p in r["pages"]] if r["status"] == "pass" else []
+    event("content_audit")
+    content_checks, content_findings = review("audit.content_review", judge_content, client, case, deck, source, context)
+    checks.extend(content_checks)
+    report["findings"].extend(content_findings)
+    event("visual_audit")
+    visual_checks, visual_findings = review("audit.visual_review", judge_visual, client, case, deck, rendered_pages, source, context, reference_pages)
+    checks.extend(visual_checks)
+    report["findings"].extend(visual_findings)
+    for check in checks:
+        if check["verdict"] == "fail":
+            report["findings"].append({"title": check["id"], "severity": "P0" if check["critical"] else "P1",
+                                       "support": "model_judgment" if check["method"].startswith("judge_") else "verified_check",
+                                       "reason": check["reason"], "suggestion": "依据该项证据修订后复审", "evidence": check["evidence"]})
+    report["findings"].sort(key=lambda f: (f["severity"], f["support"] == "suspect"))
+    for i, finding in enumerate(report["findings"], 1):
+        finding["id"] = f"F{i:03d}"
+    report["initial_checks"] = copy.deepcopy(checks)
+    report["initial_findings"] = copy.deepcopy(report["findings"])
+    event("evidence_review")
+    reviewed = profiler.invoke("audit.evidence_review", run_review, client, case, deck, source, report, bundle, evidence,
+                               rendered_pages, kind="operation", classify=operation_status)
+    reconcile(report, reviewed, evidence)
+    if report.get("edit_accounting", {}).get("semantic_review_items"):
+        meaning = [c for c in checks if c["method"] == "judge_content" and c["dimension"] == "source_fidelity"]
+        verdict = ("fail" if any(c["verdict"] == "fail" for c in meaning) else
+                   "pass" if meaning and all(c["verdict"] == "pass" for c in meaning) else "unknown")
+        checks.append(result("edit.semantic_review", "source_fidelity", verdict,
+                             "有改写或省略的映射需独立内容评委核对理由、语义、数字与来源；依据证据复核后的最终判定，生成端自查不能代替", critical=True))
+    write_json(output / "cross-review.json", reviewed)
+    if reviewed["status"] not in {"not_run"}:
+        checks.append(result("delivery.evidence_review", "delivery", "pass" if reviewed["status"] == "completed" else "error",
+                             f"证据复核 {reviewed['status']}；模式 {reviewed.get('mode')}，有效覆盖 {reviewed.get('covered_pages', [])}",
+                             evidence=[{"unreviewed_pages": reviewed.get("unreviewed_pages", [])}]))
+    report["summary"] = aggregate(checks)
+    event("director")
+    report["director"] = profiler.invoke("audit.director", _director, client, report, kind="operation", classify=operation_status)
+
+
 def run_audit(case_path: Path, output: Path, *, deck_path: Path | None = None,
               config_path: Path | None = None, render: bool = False,
               render_reference: bool = False) -> dict:
@@ -97,16 +177,16 @@ def run_audit(case_path: Path, output: Path, *, deck_path: Path | None = None,
         raise ValueError("需要指定存在的 PPTX")
     config = load_config(config_path)
     producer = inspect_run(case, path)
-    bundle = discover_artifacts(path, {**case, **({"artifact_dir": producer['workspace']} if producer else {})},
-                                project_roots=producer['project_roots'] if producer else ())
-    producer_inputs = producer['inputs'] if producer else {}
+    bundle = discover_artifacts(path, {**case, **({"artifact_dir": producer["workspace"]} if producer else {})},
+                                project_roots=producer["project_roots"] if producer else ())
+    producer_inputs = producer["inputs"] if producer else {}
     inputs = [case_path, path] + [Path(case[k]) for k in ("source", "original", "trace", "reference", "producer_result") if case.get(k)]
     if config_path:
         inputs.append(config_path)
     output = reserve_output(output, inputs + [Path(p) for p in {**bundle["inputs"], **producer_inputs}])
     (output / "judges").mkdir()
 
-    def event(stage, **kw):
+    def event(stage: str, **kw) -> None:
         with (output / "events.jsonl").open("a") as f:
             f.write(json.dumps({"t": round(time.monotonic() - t0, 3), "stage": stage, **kw}, ensure_ascii=False) + "\n")
 
@@ -123,25 +203,26 @@ def run_audit(case_path: Path, output: Path, *, deck_path: Path | None = None,
               "cost": {"generation_tokens": None, "generation_wall_s": None},
               "render": {"status": "unknown", "reason": "未启用独立渲染", "pages": []}}
     if producer:
-        report['producer'] = {key: value for key, value in producer.items() if key not in ('inputs', 'checks')}
-        report['checks'].extend(producer['checks'])
-        if producer.get('usage'):
-            report['cost'].update(generation_tokens=producer['usage']['total_tokens'], generation_usage=producer['usage'])
-        report['cost']['generation_wall_s'] = producer.get('duration_s')
+        report["producer"] = {key: value for key, value in producer.items() if key not in ("inputs", "checks")}
+        report["checks"].extend(producer["checks"])
+        if producer.get("usage"):
+            report["cost"].update(generation_tokens=producer["usage"]["total_tokens"], generation_usage=producer["usage"])
+        report["cost"]["generation_wall_s"] = producer.get("duration_s")
     profiler = ToolProfiler(output / "tool-events.jsonl")
     client = ModelClient(config, output / "judges", profiler=profiler)
     write_json(output / "artifact-evidence.json", bundle)
 
-    def review(name, fn, *args):
+    def review(name: str, fn, *args) -> Any:
         calls_before = len(client.calls)
         return profiler.invoke(name, fn, *args, kind="operation",
                                classify=lambda value: operation_status(value, model_attempted=len(client.calls) > calls_before))
+
     try:
         deck = profiler.invoke("pptx.extract", read_deck, path, details={"input": "final"})
         write_json(output / "deck.json", deck)
         report["deck_stats"] = {"page_count": deck["page_count"], **deck["stats"]}
         report["checks"].append(result("delivery.parse", "delivery", "pass", "PPTX 可被 python-pptx 解析（不代表可完整渲染）", critical=True))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         report["checks"].append(result("delivery.parse", "delivery", "fail", f"{type(exc).__name__}: {exc}", critical=True))
         for item in case["criteria"]:
             report["checks"].append(result(item["id"], item["dimension"], "unknown", "PPTX 无法解析，未评测", critical=item.get("critical", False), method=item["method"]))
@@ -166,8 +247,8 @@ def run_audit(case_path: Path, output: Path, *, deck_path: Path | None = None,
                                                   False if producer else bounds.get("require_visual_review", False), deck["page_count"], digest(path))
     if producer:
         trace_results = []
-        trace_summary = {'available': True, 'protocol': 'ppt_agent', 'review': producer.get('review'),
-                         'usage': producer.get('usage'), 'generation_wall_s_observed': producer.get('duration_s')}
+        trace_summary = {"available": True, "protocol": "ppt_agent", "review": producer.get("review"),
+                         "usage": producer.get("usage"), "generation_wall_s_observed": producer.get("duration_s")}
     checks.extend(trace_results)
     report["trace"] = trace_summary
     report["cost"]["generation_wall_s"] = trace_summary.get("generation_wall_s_observed")
@@ -175,26 +256,10 @@ def run_audit(case_path: Path, output: Path, *, deck_path: Path | None = None,
                "geometry": [{"page": s["page"], **g} for s in deck["slides"] for g in s["geometry_suspects"]],
                "extraction_warnings": [{"page": s["page"], "warning": w} for s in deck["slides"] for w in s["extraction_warnings"]]}
     report["signals"] = signals
-    context = {"signals": signals, "trace_summary": trace_summary, "verified_evidence": evidence}
+    context: dict = {"signals": signals, "trace_summary": trace_summary, "verified_evidence": evidence}
     if producer:
-        context['producer_evidence'] = report['producer']
-    if case.get("original"):
-        try:
-            original = profiler.invoke("pptx.extract", read_deck, Path(case["original"]), details={"input": "original"})
-            write_json(output / "original.json", original)
-            context["original_slides"] = [{"page": s["page"], "text": s["text"], "notes": s.get("notes", ""), "charts": s["charts"]} for s in original["slides"]]
-            if not source:
-                source = "\n\n".join(f"[原稿 P{s['page']}]\n{s['text']}\n[原稿 P{s['page']} 备注]\n{s.get('notes', '')}" for s in original["slides"])
-                report["source"] = {"provided": True, "derived_from": "original_native_text"}
-            if "changed_pages" in bounds:
-                checks.append(profiler.invoke("ooxml.keep_pages", keep_pages_check, Path(case["original"]), path, bounds["changed_pages"]))
-            edit_checks, edit_details = profiler.invoke('check.edit_preservation', check_edit, case, original, deck, producer)
-            checks.extend(edit_checks)
-            context['independent_edit_accounting'] = edit_details
-            report['edit_accounting'] = edit_details
-        except Exception as exc:
-            checks.append(result("delivery.original_evidence", "delivery", "error", f"原稿核验失败：{type(exc).__name__}: {exc}", critical=True))
-            context["original_error"] = str(exc)
+        context["producer_evidence"] = report["producer"]
+    source = _audit_original_deck(case, path, deck, producer, source, report, context, checks, profiler, output)
     report["source"]["text_sha256"] = text_digest(source) if source else None
     for sig in signals["charts"]:
         report["findings"].append({"title": f"P{sig['page']} 存在相同数值向量的图表系列", "severity": "P1", "support": "suspect", "reason": sig["reason"], "suggestion": "核对原稿每个指标的系列映射与类型", "evidence": [sig]})
@@ -206,52 +271,17 @@ def run_audit(case_path: Path, output: Path, *, deck_path: Path | None = None,
     if r["status"] == "pass" and r["page_count"] != deck["page_count"]:
         r["status"], r["reason"] = "error", "渲染页数与原生页数不一致"
     checks.append(result("delivery.render", "delivery", r["status"], r["reason"], critical=True))
-    reference_pages = []
+    reference_pages: list[Path] = []
     if render_reference and case.get("reference"):
         ref_render = profiler.invoke("pptx.render", render_deck, Path(case["reference"]), output / "reference-renders", profiler=profiler,
                                      kind="operation", details={"input": "reference"}, classify=operation_status)
         report["reference_render"] = ref_render
         reference_pages = [Path(p) for p in ref_render["pages"]]
-    event("content_audit")
-    content_checks, content_findings = review("audit.content_review", judge_content, client, case, deck, source, context)
-    checks.extend(content_checks)
-    report["findings"].extend(content_findings)
-    event("visual_audit")
-    visual_checks, visual_findings = review("audit.visual_review", judge_visual, client, case, deck, [Path(p) for p in r["pages"]] if r["status"] == "pass" else [], source, context, reference_pages)
-    checks.extend(visual_checks)
-    report["findings"].extend(visual_findings)
-    for check in checks:
-        if check["verdict"] == "fail":
-            report["findings"].append({"title": check["id"], "severity": "P0" if check["critical"] else "P1",
-                                       "support": "model_judgment" if check["method"].startswith("judge_") else "verified_check",
-                                       "reason": check["reason"], "suggestion": "依据该项证据修订后复审", "evidence": check["evidence"]})
-    report["findings"].sort(key=lambda f: (f["severity"], f["support"] == "suspect"))
-    for i, finding in enumerate(report["findings"], 1):
-        finding["id"] = f"F{i:03d}"
-    report["initial_checks"] = copy.deepcopy(checks)
-    report["initial_findings"] = copy.deepcopy(report["findings"])
-    event("evidence_review")
-    reviewed = profiler.invoke("audit.evidence_review", run_review, client, case, deck, source, report, bundle, evidence,
-                               [Path(p) for p in r["pages"]] if r["status"] == "pass" else [], kind="operation", classify=operation_status)
-    reconcile(report, reviewed, evidence)
-    if report.get('edit_accounting', {}).get('semantic_review_items'):
-        meaning = [c for c in checks if c['method'] == 'judge_content' and c['dimension'] == 'source_fidelity']
-        verdict = ('fail' if any(c['verdict'] == 'fail' for c in meaning) else
-                   'pass' if meaning and all(c['verdict'] == 'pass' for c in meaning) else 'unknown')
-        checks.append(result('edit.semantic_review', 'source_fidelity', verdict,
-                             '有改写或省略的映射需独立内容评委核对理由、语义、数字与来源；依据证据复核后的最终判定，生成端自查不能代替', critical=True))
-    write_json(output / "cross-review.json", reviewed)
-    if reviewed["status"] not in {"not_run"}:
-        checks.append(result("delivery.evidence_review", "delivery", "pass" if reviewed["status"] == "completed" else "error",
-                             f"证据复核 {reviewed['status']}；模式 {reviewed.get('mode')}，有效覆盖 {reviewed.get('covered_pages', [])}",
-                             evidence=[{"unreviewed_pages": reviewed.get("unreviewed_pages", [])}]))
-    report["summary"] = aggregate(checks)
-    event("director")
-    report["director"] = profiler.invoke("audit.director", _director, client, report, kind="operation", classify=operation_status)
+    _finalize_reviews_and_findings(case, deck, source, context, report, bundle, evidence, reference_pages, client, profiler, output, event, review)
     return _finish(report, output, client, t0, event)
 
 
-def _finish(report, output, client, t0, event):
+def _finish(report, output, client, t0, event) -> Any:
     from .report import save_reports
     expected = {c["id"]: c["dimension"] for c in report["case"]["criteria"]}
     bounds = report["case"]["constraints"]

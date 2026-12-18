@@ -3,11 +3,12 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 from .config import load_config
 
 
-def main(argv=None):
+def main(argv=None) -> Any:
     p = argparse.ArgumentParser(description="独立离线 PPT Skill 优化器；不修改生产目录")
     sub = p.add_subparsers(dest="command", required=True)
     for name in ("plan", "run"):

@@ -1,22 +1,22 @@
 import json
 import subprocess
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-
 from ppt_eval.audit import run_audit
 from ppt_eval.cli import main
 from ppt_eval.health import ToolProfiler, build_health, inspect_trace, operation_status, save_health
 from ppt_eval.web import create_app
 
 
-def trace(tmp_path, rows):
+def trace(tmp_path, rows) -> Any:
     path = tmp_path / "trace.jsonl"
     path.write_text("\n".join(json.dumps(r) if not isinstance(r, str) else r for r in rows))
     return path
 
 
-def test_nested_spans_do_not_double_count_wall_time_and_roundtrip(tmp_path):
+def test_nested_spans_do_not_double_count_wall_time_and_roundtrip(tmp_path) -> None:
     ticks = iter([0., 1., 2., 5., 8., 10.])
     p = ToolProfiler(tmp_path / "tool-events.jsonl", clock=lambda: next(ticks))
     assert p.invoke("review", lambda: p.invoke("model", lambda: 42, kind="model"), kind="operation") == 42
@@ -33,7 +33,7 @@ def test_nested_spans_do_not_double_count_wall_time_and_roundtrip(tmp_path):
     assert all("at" in json.loads(line) for line in p.output.read_text().splitlines())
 
 
-def test_exception_preserved_without_secret_and_parent_context_restored(tmp_path):
+def test_exception_preserved_without_secret_and_parent_context_restored(tmp_path) -> None:
     p = ToolProfiler(tmp_path / "tools.jsonl")
     err = RuntimeError("secret-should-not-be-in-telemetry")
     with pytest.raises(RuntimeError) as seen:
@@ -47,7 +47,7 @@ def test_exception_preserved_without_secret_and_parent_context_restored(tmp_path
     assert s["calls"][0]["error_type"] == "RuntimeError"
 
 
-def test_quality_fail_is_successful_execution_and_unknown_is_not_always_skipped():
+def test_quality_fail_is_successful_execution_and_unknown_is_not_always_skipped() -> None:
     assert operation_status(([{"verdict": "fail"}], [])) == "completed"
     assert operation_status(([{"verdict": "error"}], [])) == "partial"
     assert operation_status(([{"verdict": "unknown"}], [])) == "skipped"
@@ -55,7 +55,7 @@ def test_quality_fail_is_successful_execution_and_unknown_is_not_always_skipped(
     assert operation_status({"status": "error"}) == "error"
 
 
-def test_legacy_trace_only_counts_calls_and_preserves_unknowns(tmp_path):
+def test_legacy_trace_only_counts_calls_and_preserves_unknowns(tmp_path) -> None:
     path = trace(tmp_path, [
         {"kind": "start", "t": 0},
         {"kind": "llm_call", "t": 10, "latency_s": 3, "attempt": 2, "error": "", "response": "private"},
@@ -74,7 +74,7 @@ def test_legacy_trace_only_counts_calls_and_preserves_unknowns(tmp_path):
     assert path.read_text().count("private") == 1
 
 
-def test_dedup_ids_dont_merge_similar_independent_calls(tmp_path):
+def test_dedup_ids_dont_merge_similar_independent_calls(tmp_path) -> None:
     s = inspect_trace(trace(tmp_path, [
         {"kind": "tool_call", "call_id": "a", "tool": "search", "status": "completed", "duration_s": 2},
         {"kind": "tool_call", "call_id": "a", "tool": "search", "status": "completed", "duration_s": 2},
@@ -85,7 +85,7 @@ def test_dedup_ids_dont_merge_similar_independent_calls(tmp_path):
     assert s["tools"][0]["total_s"] == 6
 
 
-def test_incomplete_and_malformed_lines_are_not_success(tmp_path):
+def test_incomplete_and_malformed_lines_are_not_success(tmp_path) -> None:
     s = inspect_trace(trace(tmp_path, [
         {"event": "tool_start", "call_id": "x", "tool": "extract", "start_s": 2},
         "broken", [], {"kind": ["bad"]},
@@ -97,26 +97,26 @@ def test_incomplete_and_malformed_lines_are_not_success(tmp_path):
 
 
 @pytest.mark.parametrize("duration", [-1, float("nan"), float("inf"), "2", True, 10 ** 400])
-def test_invalid_durations_are_unknown_not_zero(tmp_path, duration):
+def test_invalid_durations_are_unknown_not_zero(tmp_path, duration) -> None:
     s = inspect_trace(trace(tmp_path, [{"kind": "llm_call", "latency_s": duration, "t": duration}]))
     assert s["duration_unknown_calls"] == 1 and s["tools"][0]["total_s"] is None
     assert s["observed_until_s"] is None
     json.dumps(s, allow_nan=False)
 
 
-def test_aggregate_overflow_does_not_break_json_report(tmp_path):
+def test_aggregate_overflow_does_not_break_json_report(tmp_path) -> None:
     s = inspect_trace(trace(tmp_path, [{"kind": "llm_call", "latency_s": 1e308}] * 2))
     assert s["tools"][0]["total_s"] is None
     assert s["tools"][0]["avg_s"] == 1e308
     json.dumps(s, allow_nan=False)
 
 
-def test_invalid_end_before_start_not_valid_duration(tmp_path):
+def test_invalid_end_before_start_not_valid_duration(tmp_path) -> None:
     s = inspect_trace(trace(tmp_path, [{"kind": "tool_call", "start_s": 10, "end_s": 1, "duration_s": 0}]))
     assert s["calls"][0]["duration_s"] is None
 
 
-def test_unavailable_inputs_are_distinct_from_measured_zero(tmp_path):
+def test_unavailable_inputs_are_distinct_from_measured_zero(tmp_path) -> None:
     assert inspect_trace(None)["status"] == "unavailable"
     assert inspect_trace(tmp_path / "missing")["status"] == "error"
     assert inspect_trace(trace(tmp_path, []))["status"] == "unavailable"
@@ -124,7 +124,7 @@ def test_unavailable_inputs_are_distinct_from_measured_zero(tmp_path):
     assert p.snapshot()["status"] == "measured"
 
 
-def test_render_subprocess_failure_is_captured(tmp_path, monkeypatch):
+def test_render_subprocess_failure_is_captured(tmp_path, monkeypatch) -> None:
     from ppt_eval.render import render_deck
     deck = tmp_path / "in.pptx"
     deck.write_bytes(b"placeholder")
@@ -140,7 +140,7 @@ def test_render_subprocess_failure_is_captured(tmp_path, monkeypatch):
     assert s["calls"][1]["tool"] == "process.soffice"
 
 
-def test_audit_exports_health_no_models_and_web_links(fixtures, tmp_path):
+def test_audit_exports_health_no_models_and_web_links(fixtures, tmp_path) -> None:
     output = tmp_path / "runs" / "one"
     r = run_audit(fixtures["baseline"], output)
     s = r["agent_health"]["auditor"]
@@ -155,7 +155,7 @@ def test_audit_exports_health_no_models_and_web_links(fixtures, tmp_path):
     assert client.get("/runs/one/agent-health.html").status_code == 200
 
 
-def test_cli_health_does_not_run_tools_and_preserves_trace(tmp_path, monkeypatch):
+def test_cli_health_does_not_run_tools_and_preserves_trace(tmp_path, monkeypatch) -> None:
     import ppt_eval.cli
     monkeypatch.setattr(ppt_eval.cli, "ROOT", tmp_path)
     path = trace(tmp_path, [{"kind": "llm_call", "latency_s": 1}])
@@ -172,14 +172,14 @@ def test_cli_health_does_not_run_tools_and_preserves_trace(tmp_path, monkeypatch
     assert main(["health", "--trace", str(path), "--out", str(out)]) == 2
 
 
-def test_health_escapes_trace_content(tmp_path):
+def test_health_escapes_trace_content(tmp_path) -> None:
     path = trace(tmp_path, [{"kind": "tool_call", "tool": "<script>alert(1)</script>"}])
     save_health(build_health(producer=inspect_trace(path)), tmp_path)
     page = (tmp_path / "agent-health.html").read_text()
     assert "<script>" not in page and "&lt;script&gt;" in page
 
 
-def test_old_reports_show_uncollected_not_zero(fixtures, tmp_path):
+def test_old_reports_show_uncollected_not_zero(fixtures, tmp_path) -> None:
     output = tmp_path / "one"
     r = run_audit(fixtures["baseline"], output)
     r.pop("agent_health")

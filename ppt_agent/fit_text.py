@@ -2,7 +2,7 @@
 
 Models size frames and fonts before they can see the page, and the checks only refuse text that is too BIG
 (overflow, collision), so merged pages drift to small type in half-empty cards (opt54b cafe12 p2: six cards
-filled to ~50%, 10-11pt; Kimi ~75%, 13pt). The overview thumbnail the model reviews is too small to notice.
+filled to ~50% at 10-11pt vs target ~75% at 13pt). The overview thumbnail the model reviews is too small to notice.
 
 After a render that passes every check, the tool measures on the real PDF how much of each text frame's height
 its lines use and enlarges the fonts of frames under FILL_LOW toward FILL_TARGET. Frames of one family (same page,
@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import math
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -26,7 +27,7 @@ MIN_GAIN = 1.08          # smaller changes are not worth a rewrite
 MIN_HEIGHT = 36.0        # pt; single-line labels are not cards
 
 
-def _runs(content: dict):
+def _runs(content: dict) -> Any:
     if isinstance(content.get("fontSize"), (int, float)):
         yield content
     for paragraph in content.get("paragraphs") or []:
@@ -39,7 +40,7 @@ def _sizes(content: dict) -> list[float]:
     return [float(r["fontSize"]) for r in _runs(content)]
 
 
-def _scale(content: dict, factor: float, step: float = 0.0):
+def _scale(content: dict, factor: float, step: float = 0.0) -> None:
     for run in _runs(content):
         run["fontSize"] = max(1.0, round((run["fontSize"] * factor - step) * 2) / 2)
 
@@ -110,7 +111,7 @@ def plan_growth(pages: list[dict], lines: list[list[dict]], original_pages: list
     return plan
 
 
-def family_of(key, plan_keys, measured_before):
+def family_of(key, plan_keys, measured_before) -> list[Any]:
     """Frames that step back together when one overflows: all lifted frames of the same page (one body size)."""
     return [k for k in plan_keys if k[0] == key[0]]
 

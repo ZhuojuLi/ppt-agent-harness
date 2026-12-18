@@ -1,22 +1,23 @@
 """Edit chain must keep source photos (v1.3 edit replay e15: expand 7→12 dropped all 19 photos)."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
+import yaml
 from PIL import Image
 from pptx import Presentation
 from pptx.util import Inches
-import yaml
 
 from ppt_agent.content_map import compare_mapped, inventory
-from ppt_agent.presentation import inspect_deck
 from ppt_agent.pptd_backend.convert import convert_pptx
 from ppt_agent.pptd_backend.pptd import load_project
 from ppt_agent.pptd_backend.render import render
+from ppt_agent.presentation import inspect_deck
 
 
-def _deck(tmp_path, with_photo=True, name="src.pptx"):
+def _deck(tmp_path, with_photo=True, name="src.pptx") -> Any:
     photo = tmp_path / "photo.png"
     if not photo.exists():
         Image.new("RGB", (400, 200), "#336699").save(photo)
@@ -30,7 +31,7 @@ def _deck(tmp_path, with_photo=True, name="src.pptx"):
     return tmp_path / name
 
 
-def test_crop_survives_import_and_render(tmp_path):
+def test_crop_survives_import_and_render(tmp_path) -> None:
     convert_pptx(_deck(tmp_path), tmp_path / "out")
     page = yaml.safe_load((tmp_path / "out" / "pages" / "01.page").read_text(encoding="utf-8"))
     image = next(e for e in page["elements"] if e["elementType"] == "image")
@@ -40,7 +41,7 @@ def test_crop_survives_import_and_render(tmp_path):
     assert round(pic.crop_left, 3) == 0.2 and round(pic.crop_right, 3) == 0.1
 
 
-def test_mapped_edit_requires_source_photos(tmp_path):
+def test_mapped_edit_requires_source_photos(tmp_path) -> None:
     source = _deck(tmp_path)
     atoms = inventory(inspect_deck(source))["atoms"]
     assert any(a["kind"] == "image" for a in atoms)
@@ -55,15 +56,15 @@ def test_mapped_edit_requires_source_photos(tmp_path):
     assert omitted["ok"]
 
 
-def test_edit_schema_and_skill_path_friction_removed():
-    from ppt_agent.tools import TOOL_SCHEMAS
+def test_edit_schema_and_skill_path_friction_removed() -> None:
     from ppt_agent.skills import SkillRegistry
+    from ppt_agent.tools import TOOL_SCHEMAS
     spec = next(t["function"] for t in TOOL_SCHEMAS if t["function"]["name"] == "configure_edit")
     assert "preserve_content" not in spec["parameters"]["properties"] and "policy" in spec["parameters"]["required"]
     assert SkillRegistry().read("ppt-maker", "editing.md")["path"].endswith("references/editing.md")
 
 
-def test_expansion_photo_check_does_not_depend_on_assembly_metadata(tmp_path):
+def test_expansion_photo_check_does_not_depend_on_assembly_metadata(tmp_path) -> None:
     source = _deck(tmp_path)
     expanded = Presentation(source)
     slide = expanded.slides.add_slide(expanded.slide_layouts[6])
@@ -80,7 +81,7 @@ def test_expansion_photo_check_does_not_depend_on_assembly_metadata(tmp_path):
     assert compare_mapped(source, tmp_path / "unique.pptx", "expand", 2, mapping)["ok"]
 
 
-def test_expansion_retains_preexisting_image_multiplicity(tmp_path):
+def test_expansion_retains_preexisting_image_multiplicity(tmp_path) -> None:
     source = _deck(tmp_path)
     deck = Presentation(source)
     slide = deck.slides.add_slide(deck.slide_layouts[6])

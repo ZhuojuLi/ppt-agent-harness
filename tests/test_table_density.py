@@ -1,6 +1,7 @@
 """Condensing a deck must not hide smaller native-table fonts behind small source footnotes."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 import pytest
 from pptx import Presentation
@@ -9,7 +10,6 @@ from pptx.util import Pt
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
 from ppt_agent.edit_ops import density_issues, text_stats
-
 
 STAFF = [["岗位", "人数", "核心职责", "高峰安排"],
          ["店长", "1", "排班、订货、投诉与复盘", "现场调度"],
@@ -23,7 +23,7 @@ MODEL = [["指标", "M1", "M2", "M3", "计算口径"],
          ["经营结果（万元）", "-1.61", "-0.36", "+0.26", "变动后贡献减固定成本"]]
 
 
-def _deck(path, tables, *, footnote_size=9, small_source_cells=False):
+def _deck(path, tables, *, footnote_size=9, small_source_cells=False) -> Any:
     deck = Presentation()
     deck.slide_width, deck.slide_height = Pt(960), Pt(540)
     slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -52,7 +52,7 @@ def _deck(path, tables, *, footnote_size=9, small_source_cells=False):
     return path
 
 
-def test_text_stats_keeps_table_cell_font_runs_and_positions(tmp_path):
+def test_text_stats_keeps_table_cell_font_runs_and_positions(tmp_path) -> None:
     source = _deck(tmp_path / "source.pptx", [("staff", STAFF, 14)])
     table = text_stats(source)[0]["tables"][0]
     assert table["elementId"] == "staff"
@@ -62,7 +62,7 @@ def test_text_stats_keeps_table_cell_font_runs_and_positions(tmp_path):
 
 @pytest.mark.parametrize(("rows", "font_size", "element"), [(STAFF, 8, "teamtbl"), (MODEL, 9, "modeltbl"),
                                                            (STAFF, 8, "new-table")])
-def test_unreadable_table_body_is_blocked_despite_small_source_footnote(tmp_path, rows, font_size, element):
+def test_unreadable_table_body_is_blocked_despite_small_source_footnote(tmp_path, rows, font_size, element) -> None:
     source = _deck(tmp_path / "source.pptx", [("original", rows, 14)])
     output = _deck(tmp_path / "output.pptx", [(element, rows, font_size)])
     issues, _ = density_issues(source, output, "shrink")
@@ -74,7 +74,7 @@ def test_unreadable_table_body_is_blocked_despite_small_source_footnote(tmp_path
 
 
 @pytest.mark.parametrize("font_size", [11, 10])
-def test_somewhat_smaller_readable_table_is_accepted(tmp_path, font_size):
+def test_somewhat_smaller_readable_table_is_accepted(tmp_path, font_size) -> None:
     """11-04: readability, not fidelity. 14pt -> 10/11pt in a merged table no longer blocks (1.7 cafe_shrink
     bumped table fonts back with sed after per-cell comparisons with the original)."""
     source = _deck(tmp_path / "source.pptx", [("original", STAFF, 14)])
@@ -82,13 +82,13 @@ def test_somewhat_smaller_readable_table_is_accepted(tmp_path, font_size):
     assert not density_issues(source, output, "shrink")[0]
 
 
-def test_existing_14pt_table_with_smaller_cells_and_footnotes_does_not_fail_itself(tmp_path):
+def test_existing_14pt_table_with_smaller_cells_and_footnotes_does_not_fail_itself(tmp_path) -> None:
     source = _deck(tmp_path / "source.pptx", [("staff", STAFF, 14)], small_source_cells=True)
     issues, _ = density_issues(source, source, "shrink")
     assert not [i for i in issues if i["code"] == "font_shrunk"]
 
 
-def test_matching_table_local_baseline_preserves_original_small_table(tmp_path):
+def test_matching_table_local_baseline_preserves_original_small_table(tmp_path) -> None:
     tiny = [["资料项", "值"], ["原本很小的附表", "保留原来字号"], ["说明", "无需强制扩大"]]
     source = _deck(tmp_path / "source.pptx", [("staff", STAFF, 14), ("small", tiny, 8)])
     output = _deck(tmp_path / "output.pptx", [("renamed-small", tiny, 8), ("new-staff", STAFF, 8)])
@@ -97,7 +97,7 @@ def test_matching_table_local_baseline_preserves_original_small_table(tmp_path):
     assert [i["elementId"] for i in findings] == ["new-staff"]
 
 
-def test_table_issue_gets_page_file_from_existing_edit_feedback(tmp_path):
+def test_table_issue_gets_page_file_from_existing_edit_feedback(tmp_path) -> None:
     from test_edit_routes import _runtime
     runtime, _ = _runtime(tmp_path, _deck(tmp_path / "source.pptx", [("original", STAFF, 14)]))
     configured = runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "rewrite",

@@ -1,16 +1,15 @@
 """Scenario style packs: hidden unless enabled, default creation unchanged, business-stage pack builds and checks clean."""
 import json
-import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
-from ppt_agent import agent as agent_module
 from ppt_agent.agent import CREATION_SYSTEM, active_tools, system_prompt
 from ppt_agent.pptd import check
 from ppt_agent.skills import SkillRegistry
@@ -20,21 +19,21 @@ from ppt_agent.tools import ToolRuntime
 PACK = "business-stage"
 
 
-def _init_schema(state=None):
+def _init_schema(state=None) -> Any:
     return next(t for t in active_tools(state or {}) if t["function"]["name"] == "init_deck")["function"]["parameters"]
 
 
-def _runtime(tmp_path, state=None):
+def _runtime(tmp_path, state=None) -> Any:
     state = {"loaded_skills": [], **(state or {})}
     return ToolRuntime(tmp_path, SimpleNamespace(api_key=None), state, SkillRegistry(), None), state
 
 
-def _plan(layouts):
+def _plan(layouts) -> list[Any]:
     kinds = {k: v["pageType"] for k, v in load_pack(PACK)["layouts"].items()}
     return [{"type": kinds[l], "layout": l, "title": t} for l, t in layouts]
 
 
-def test_disabled_by_default_schema_and_prompt_unchanged(monkeypatch, tmp_path):
+def test_disabled_by_default_schema_and_prompt_unchanged(monkeypatch, tmp_path) -> None:
     monkeypatch.delenv("PPT_STYLE_PACKS", raising=False)
     schema = _init_schema()
     assert "style" not in schema["properties"] and "layout" not in schema["properties"]["pages"]["items"]["properties"]
@@ -45,7 +44,7 @@ def test_disabled_by_default_schema_and_prompt_unchanged(monkeypatch, tmp_path):
     assert not result["ok"] and "not enabled" in result["error"]
 
 
-def test_enabled_exposes_fields_and_routing(monkeypatch):
+def test_enabled_exposes_fields_and_routing(monkeypatch) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     schema = _init_schema()
     assert {"style", "theme"} <= set(schema["properties"])
@@ -58,7 +57,7 @@ def test_enabled_exposes_fields_and_routing(monkeypatch):
     assert "style" in _init_schema(edit)["properties"] and "Theme Differentiation" not in system_prompt(edit)
 
 
-def test_pack_files_are_consistent():
+def test_pack_files_are_consistent() -> None:
     pack = yaml.safe_load((STYLES / PACK / "pack.yaml").read_text())
     for name, spec in pack["layouts"].items():
         page = yaml.safe_load((STYLES / PACK / "pages" / spec["file"]).read_text())
@@ -72,7 +71,7 @@ def test_pack_files_are_consistent():
     assert (STYLES / PACK / "style.md").is_file()
 
 
-def test_build_validates_layouts(monkeypatch, tmp_path):
+def test_build_validates_layouts(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     runtime, state = _runtime(tmp_path)
     # In default free mode, omitting layout creates a clean blank canvas; invalid layout names are still rejected
@@ -100,7 +99,7 @@ def test_build_validates_layouts(monkeypatch, tmp_path):
     assert "B04D1E" in (tmp_path / "deck/deck.pptd").read_text().upper()
 
 
-def test_unfilled_image_slot_blocks_and_headerless_pages_do_not_warn(monkeypatch, tmp_path):
+def test_unfilled_image_slot_blocks_and_headerless_pages_do_not_warn(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     runtime, _ = _runtime(tmp_path)
     runtime.execute("init_deck", {"path": "deck", "title": "t", "style": PACK,
@@ -112,7 +111,7 @@ def test_unfilled_image_slot_blocks_and_headerless_pages_do_not_warn(monkeypatch
     assert not [i for i in issues if i["code"] in ("header_missing", "header_drift")]
 
 
-def test_style_fields_rejected_in_edits(monkeypatch, tmp_path):
+def test_style_fields_rejected_in_edits(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     runtime, _ = _runtime(tmp_path, {"editing": {"policy": "restyle", "approach": "keep_layout"}})
     result = runtime.execute("init_deck", {"path": "deck", "title": "t", "style": PACK,
@@ -120,12 +119,12 @@ def test_style_fields_rejected_in_edits(monkeypatch, tmp_path):
     assert not result["ok"]
 
 
-def test_style_doc_readable_through_skill():
+def test_style_doc_readable_through_skill() -> None:
     content = SkillRegistry().read("ppt-maker", "styles/business-stage/style.md")["content"]
     assert "business-stage" in content and "Keynote" in content
 
 
-def test_stage_checks_flag_dense_cards_small_and_repeats(monkeypatch, tmp_path):
+def test_stage_checks_flag_dense_cards_small_and_repeats(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     runtime, _ = _runtime(tmp_path)
     runtime.execute("init_deck", {"path": "deck", "title": "t", "style": PACK,
@@ -144,7 +143,7 @@ def test_stage_checks_flag_dense_cards_small_and_repeats(monkeypatch, tmp_path):
     assert not [c for c in codes if c[1] in (2, 4)]           # untouched template pages are clean
 
 
-def test_stage_checks_never_apply_to_default_decks(tmp_path, monkeypatch):
+def test_stage_checks_never_apply_to_default_decks(tmp_path, monkeypatch) -> None:
     monkeypatch.delenv("PPT_STYLE_PACKS", raising=False)
     runtime, _ = _runtime(tmp_path)
     runtime.execute("init_deck", {"path": "deck", "title": "t", "pages": [{"type": "cover", "title": "封面"},
@@ -153,7 +152,7 @@ def test_stage_checks_never_apply_to_default_decks(tmp_path, monkeypatch):
     assert not [i for i in check(tmp_path / "deck")["issues"] if i["code"].startswith("stage_")]
 
 
-def test_template_residue_is_flagged(monkeypatch, tmp_path):
+def test_template_residue_is_flagged(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     runtime, _ = _runtime(tmp_path)
     built = runtime.execute("init_deck", {"path": "deck", "title": "t", "style": PACK,
@@ -165,7 +164,7 @@ def test_template_residue_is_flagged(monkeypatch, tmp_path):
     assert {"num-1", "label-1"} <= flagged and "num-2" not in flagged
 
 
-def test_pack_reminders_only_when_enabled(monkeypatch, tmp_path):
+def test_pack_reminders_only_when_enabled(monkeypatch, tmp_path) -> None:
     monkeypatch.delenv("PPT_STYLE_PACKS", raising=False)
     runtime, state = _runtime(tmp_path, {"web_search_calls": 1})
     plain = runtime.execute("read_skill", {"name": "ppt-maker", "resource": "references/create.md"})
@@ -178,7 +177,7 @@ def test_pack_reminders_only_when_enabled(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("style", [None, PACK])
-def test_init_deck_keeps_research_media(monkeypatch, tmp_path, style):
+def test_init_deck_keeps_research_media(monkeypatch, tmp_path, style) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     (tmp_path / "deck/media").mkdir(parents=True)
     (tmp_path / "deck/media/shot.jpg").write_bytes(b"jpg")
@@ -192,7 +191,7 @@ def test_init_deck_keeps_research_media(monkeypatch, tmp_path, style):
     assert not runtime.execute("init_deck", {"path": "other", "title": "t", "pages": pages, **({"style": style} if style else {})})["ok"]
 
 
-def test_free_layout_takes_the_planned_page_type(monkeypatch, tmp_path):
+def test_free_layout_takes_the_planned_page_type(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     runtime, _ = _runtime(tmp_path)
     built = runtime.execute("init_deck", {"path": "deck", "title": "t", "style": PACK, "pages": [
@@ -205,7 +204,7 @@ def test_free_layout_takes_the_planned_page_type(monkeypatch, tmp_path):
     assert "alt_bg" in built["palette_tokens"] and "alt_accent" in built["palette_tokens"]
 
 
-def test_free_page_without_headerless_flag_is_not_header_checked(monkeypatch, tmp_path):
+def test_free_page_without_headerless_flag_is_not_header_checked(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     runtime, _ = _runtime(tmp_path)
     built = runtime.execute("init_deck", {"path": "deck", "title": "t", "style": PACK,
@@ -216,7 +215,7 @@ def test_free_page_without_headerless_flag_is_not_header_checked(monkeypatch, tm
     assert not [i for i in check(tmp_path / "deck")["issues"] if i["code"] in ("header_drift", "header_missing") and i["page"] == 4]
 
 
-def test_pack_reasoning_effort_switch(monkeypatch):
+def test_pack_reasoning_effort_switch(monkeypatch) -> None:
     from ppt_agent.style_packs import pack_reasoning_effort
     monkeypatch.delenv("PPT_PACK_REASONING_EFFORT", raising=False)
     assert pack_reasoning_effort({"style_pack": {"style": PACK}}) is None
@@ -230,17 +229,18 @@ def test_pack_reasoning_effort_switch(monkeypatch):
     assert pack_reasoning_effort({"style_pack": {"style": PACK}}) is None
 
 
-def test_provider_receives_effort_override(monkeypatch):
+def test_provider_receives_effort_override(monkeypatch) -> None:
     import io
+
     from ppt_agent.config import Config
     from ppt_agent.provider import ChatProvider
     sent = []
 
     class Response(io.BytesIO):
-        def __enter__(self): return self
-        def __exit__(self, *a): return False
+        def __enter__(self) -> Any: return self
+        def __exit__(self, *a) -> bool: return False
 
-    def fake(request, timeout):
+    def fake(request, timeout) -> Any:
         sent.append(json.loads(request.data))
         return Response(json.dumps({"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}], "usage": {}}).encode())
     monkeypatch.setattr("urllib.request.urlopen", fake)
@@ -251,7 +251,7 @@ def test_provider_receives_effort_override(monkeypatch):
 
 
 @pytest.mark.parametrize("pack_id", __import__("ppt_agent.style_packs", fromlist=["all_packs"]).all_packs())
-def test_every_pack_is_structurally_sound_and_builds(pack_id, monkeypatch, tmp_path):
+def test_every_pack_is_structurally_sound_and_builds(pack_id, monkeypatch, tmp_path) -> None:
     """Generic gate for every pack under styles/: static validation + an init_deck build using all layouts."""
     from ppt_agent.style_packs import pack_problems
     assert pack_problems(pack_id) == []
@@ -276,7 +276,7 @@ def test_every_pack_is_structurally_sound_and_builds(pack_id, monkeypatch, tmp_p
     assert any(c.get("expect") == pack_id for c in data.values()) and any(c.get("expect") is None for c in data.values())
 
 
-def test_table_and_chart_placeholders_are_slots_and_block_until_filled(monkeypatch, tmp_path):
+def test_table_and_chart_placeholders_are_slots_and_block_until_filled(monkeypatch, tmp_path) -> None:
     from ppt_agent.style_packs import all_packs
     monkeypatch.setenv("PPT_STYLE_PACKS", ",".join(all_packs()))
     pack = "academic-defense"
@@ -301,8 +301,9 @@ def test_table_and_chart_placeholders_are_slots_and_block_until_filled(monkeypat
     assert any(i["elementId"] in ("table", "chart") for i in issues)
 
 
-def test_pack_problems_flag_bare_brackets_and_missing_limits(monkeypatch, tmp_path):
+def test_pack_problems_flag_bare_brackets_and_missing_limits(monkeypatch, tmp_path) -> None:
     import shutil
+
     from ppt_agent import style_packs
     root = tmp_path / "styles"
     shutil.copytree(STYLES / PACK, root / PACK)
@@ -315,7 +316,7 @@ def test_pack_problems_flag_bare_brackets_and_missing_limits(monkeypatch, tmp_pa
     assert any("must start with 【待填" in p for p in problems)
 
 
-def test_evidence_rules_and_today_only_with_packs(monkeypatch):
+def test_evidence_rules_and_today_only_with_packs(monkeypatch) -> None:
     """gs-v2 smoke: wrong access years, uncomputed paybacks, 显著 on one run, README-unimplemented features as current."""
     monkeypatch.delenv("PPT_STYLE_PACKS", raising=False)
     assert "Evidence rules" not in system_prompt({"today": "2026-11-03"})
@@ -326,7 +327,7 @@ def test_evidence_rules_and_today_only_with_packs(monkeypatch):
     assert "Evidence rules" not in system_prompt({"today": "2026-11-03", "editing": {"policy": "restyle"}})
 
 
-def test_authored_blanks_block_pack_decks_but_open_items_pass(monkeypatch, tmp_path):
+def test_authored_blanks_block_pack_decks_but_open_items_pass(monkeypatch, tmp_path) -> None:
     """gs-v2 ac02 cover: '答辩人：［姓名］ · 指导教师：［导师］' and '（待补充）' were delivered."""
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     runtime, _ = _runtime(tmp_path)
@@ -340,7 +341,7 @@ def test_authored_blanks_block_pack_decks_but_open_items_pass(monkeypatch, tmp_p
     assert [i["elementId"] for i in blanks] == ["presenter"] and blanks[0]["level"] == "error"
 
 
-def test_connect_lines_route_in_pack_decks_only(monkeypatch, tmp_path):
+def test_connect_lines_route_in_pack_decks_only(monkeypatch, tmp_path) -> None:
     """v2: connect lines route cleanly in all decks (both pack decks and plain free-canvas decks)."""
     page = {"pageType": "content", "elements": [
         {"elementId": "n-a", "elementType": "shape", "shapeName": "rect", "bounds": [80, 200, 160, 80]},
@@ -357,7 +358,7 @@ def test_connect_lines_route_in_pack_decks_only(monkeypatch, tmp_path):
         assert lines["l-ab"]["bounds"] != lines["l-ba"]["bounds"] or lines["l-ab"].get("points") != lines["l-ba"].get("points")
 
 
-def test_cover_photo_must_blend(monkeypatch, tmp_path):
+def test_cover_photo_must_blend(monkeypatch, tmp_path) -> None:
     """User review 11-03: br02 covers pasted a hard-edged photo block next to the title; bs01 faded covers read well."""
     from PIL import Image
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
@@ -367,7 +368,8 @@ def test_cover_photo_must_blend(monkeypatch, tmp_path):
     (tmp_path / "deck" / "media").mkdir(exist_ok=True)
     Image.new("RGB", (400, 300), (200, 120, 40)).save(tmp_path / "deck" / "media" / "busy.jpg")
     runtime.execute("patch_pptd", {"path": built["pages"][0]["file"], "updates": [{"elementId": "cover-image", "src": "media/busy.jpg"}]})
-    codes = lambda: [i["elementId"] for i in check(tmp_path / "deck")["issues"] if i["code"] == "cover_image_hard_edge"]
+    def codes() -> list[Any]:
+        return [i["elementId"] for i in check(tmp_path / "deck")["issues"] if i["code"] == "cover_image_hard_edge"]
     assert codes() == []                                    # the template's cover-fade blends it
     runtime.execute("patch_pptd", {"path": built["pages"][0]["file"], "updates": [{"elementId": "cover-fade", "delete": True}, {"elementId": "cover-fade-foot", "delete": True}]})
     assert codes() == ["cover-image"]                       # hard block without a fade
@@ -376,15 +378,15 @@ def test_cover_photo_must_blend(monkeypatch, tmp_path):
     assert codes() == []                                    # photo edge already in the background tone
 
 
-def test_significance_claim_without_test_warns_in_evidence_packs(monkeypatch, tmp_path):
+def test_significance_claim_without_test_warns_in_evidence_packs(monkeypatch, tmp_path) -> None:
     """gs-v2 ac02: '检索质量显著高于基线' on one 240-question run with no test, even after the prompt rule (1/2)."""
-    from ppt_agent.pptd_backend.pptd import load_project
     from ppt_agent.style_packs import significance_issues
     project = SimpleNamespace(manifest={"style": "academic-defense"}, pages=[(0, None, {"elements": [
         {"elementId": "a", "elementType": "text", "content": {"text": "检索质量显著高于基线"}},
         {"elementId": "b", "elementType": "text", "content": {"text": "单次运行，未做显著性检验"}},
         {"elementId": "c", "elementType": "text", "content": {"text": "能否显著降低延迟？"}}]})])
-    found = lambda: [i[4] for i in significance_issues(project, lambda *a: a)]
+    def found() -> list[Any]:
+        return [i[4] for i in significance_issues(project, lambda *a: a)]
     assert found() == ["a"]
     project.pages[0][2]["elements"].append({"elementId": "d", "elementType": "text", "content": {"text": "McNemar 检验 p<0.01"}})
     assert found() == []
@@ -395,7 +397,7 @@ def test_significance_claim_without_test_warns_in_evidence_packs(monkeypatch, tm
 
 @pytest.mark.parametrize("pack", sorted(p.name for p in STYLES.iterdir() if (p / "pack.yaml").exists()))
 @pytest.mark.parametrize("theme", ["light", "dark"])
-def test_subject_palette_recolours_every_pack_and_keeps_text_readable(monkeypatch, tmp_path, pack, theme):
+def test_subject_palette_recolours_every_pack_and_keeps_text_readable(monkeypatch, tmp_path, pack, theme) -> None:
     """Subject palette recolours surfaces gently, preserves the model's EXACT chosen main/accent/vivid hex colours
     unchanged (ZERO forced darkening), and keeps neutral body text tokens contrast-safe."""
     from ppt_agent.style_packs import contrast
@@ -421,14 +423,15 @@ def test_subject_palette_recolours_every_pack_and_keeps_text_readable(monkeypatc
             assert contrast(colors[key], colors[surface]) >= ratio - 0.01, (key, surface, colors[key], colors[surface])
     pack_info = load_pack(pack)
     base = yaml.safe_load((pack_info["root"] / pack_info["themes"][theme]).read_text())["theme"]["colors"]
-    g = lambda v: int(v[3:5], 16) - int(v[1:3], 16)          # surfaces move toward the subject's green
+    def g(v: str) -> int:
+        return int(v[3:5], 16) - int(v[1:3], 16)
     assert g(colors["bg"]) > g(base["bg"]) and g(colors["panel"]) > g(base["panel"])
     bad = runtime.execute("init_deck", {"path": "deck2", "title": "x", "style": pack, "palette": {"main": "green"},
                                         "pages": [{"type": "cover", "layout": cover, "title": "x"}]})
     assert not bad["ok"] and "#RRGGBB" in bad["error"]
 
 
-def test_brand_creative_has_no_meaningless_rings():
+def test_brand_creative_has_no_meaningless_rings() -> None:
     """1.7 feedback: a big empty ring with '＊'/'色' or an arrow sat in the top-right of the manifesto and closing pages."""
     root = STYLES / "brand-creative" / "pages"
     for name in ("03-manifesto.page", "11-closing.page"):
@@ -439,17 +442,17 @@ def test_brand_creative_has_no_meaningless_rings():
 
 
 # --- Typography (opt50): one font pairing per pack, minimum sizes raised by the tool -------------------------
-def _add(page_file, *elements):
+def _add(page_file, *elements) -> None:
     data = yaml.safe_load(page_file.read_text())
     data["elements"] += list(elements)
     page_file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
 
 
-def _elements(page_file):
+def _elements(page_file) -> dict[str, Any]:
     return {e["elementId"]: e for e in yaml.safe_load(page_file.read_text())["elements"]}
 
 
-def test_pack_deck_fonts_follow_the_pack_and_small_text_is_raised(monkeypatch, tmp_path):
+def test_pack_deck_fonts_follow_the_pack_and_small_text_is_raised(monkeypatch, tmp_path) -> None:
     """1.8 feedback: one brief page mixed Noto Serif body boxes into a Noto Sans page, plus 9-10pt notes."""
     monkeypatch.setenv("PPT_STYLE_PACKS", "analysis-decision")
     runtime, _ = _runtime(tmp_path)
@@ -484,7 +487,7 @@ def test_pack_deck_fonts_follow_the_pack_and_small_text_is_raised(monkeypatch, t
     assert not [i for i in check(tmp_path / "deck")["issues"] if i["code"] == "stage_small_text"]
 
 
-def test_serif_heading_pack_keeps_one_pairing(monkeypatch, tmp_path):
+def test_serif_heading_pack_keeps_one_pairing(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", "brand-creative")
     runtime, _ = _runtime(tmp_path)
     kinds = {k: v["pageType"] for k, v in load_pack("brand-creative")["layouts"].items()}
@@ -515,7 +518,7 @@ def test_serif_heading_pack_keeps_one_pairing(monkeypatch, tmp_path):
     assert theme["title"]["fontFamily"] == "Noto Serif CJK SC" and theme["body"]["fontFamily"] == "Noto Sans CJK SC"
 
 
-def test_default_decks_are_never_normalized(monkeypatch, tmp_path):
+def test_default_decks_are_never_normalized(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", PACK)
     runtime, _ = _runtime(tmp_path)
     assert runtime.execute("init_deck", {"path": "deck", "title": "t", "pages": [
@@ -530,10 +533,11 @@ def test_default_decks_are_never_normalized(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("pack_id", sorted(p.parent.name for p in STYLES.glob("*/pack.yaml")))
-def test_pack_templates_already_follow_their_typography(pack_id):
+def test_pack_templates_already_follow_their_typography(pack_id) -> None:
     """Templates must be clean, otherwise every deck starts with tool rewrites (and the model copies the style)."""
-    from ppt_agent.style_packs import normalize_page_typography, normalize_theme_typography, pack_typography
     import copy
+
+    from ppt_agent.style_packs import normalize_page_typography, normalize_theme_typography, pack_typography
     pack, typo = yaml.safe_load((STYLES / pack_id / "pack.yaml").read_text()), pack_typography(pack_id)
     assert pack.get("typography"), "declare the pack's font pairing in pack.yaml typography"
     for theme_file in pack["themes"].values():

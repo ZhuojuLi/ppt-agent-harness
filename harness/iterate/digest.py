@@ -14,14 +14,15 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 
-def short(text, width):
+def short(text, width) -> Any:
     text = " ".join(str(text).split())
     return text if len(text) <= width else text[:width] + f" …(+{len(text) - width})"
 
 
-def main(argv=None):
+def main(argv=None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("workspace", type=Path)
     parser.add_argument("--width", type=int, default=300)

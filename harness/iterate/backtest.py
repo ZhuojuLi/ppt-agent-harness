@@ -33,9 +33,10 @@ import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from typing import Any
 
 
-def load_check(spec: str):
+def load_check(spec: str) -> Any:
     file, _, name = spec.rpartition(":")
     if not file or not name:
         raise SystemExit("--check must be path/to/module.py:function")
@@ -49,12 +50,12 @@ def load_check(spec: str):
 _CHECK = None
 
 
-def _init(spec):
+def _init(spec) -> None:
     global _CHECK
     _CHECK = load_check(spec)
 
 
-def _run(path):
+def _run(path) -> Any:
     try:
         issues = _CHECK(Path(path)) or []
         return path, [i if isinstance(i, dict) else {"code": str(i), "text": str(i)} for i in issues], None
@@ -73,7 +74,7 @@ def keep(issue: dict, where: list) -> bool:
     return all(str(issue.get(k)) == v for k, v in where)
 
 
-def main(argv=None):
+def main(argv=None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--check", required=True)
     for name in ("bad", "good", "input", "stage"):
@@ -98,7 +99,7 @@ def main(argv=None):
     with ProcessPoolExecutor(a.jobs, initializer=_init, initargs=(a.check,)) as pool:
         results = {path: (issues, err) for path, issues, err in pool.map(_run, todo)}
 
-    def baseline(path):
+    def baseline(path) -> Any:
         for pattern, inp in pairs.items():
             if fnmatch.fnmatch(path, str(Path(pattern).resolve())) or fnmatch.fnmatch(path, pattern):
                 return results.get(str(Path(inp).resolve()), ([], None))[0]

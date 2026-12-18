@@ -1,16 +1,17 @@
 """Deterministic PPT primitives. No model calls, routing, or repair policy."""
 from __future__ import annotations
 
-import hashlib
 import collections
-import re
+import hashlib
 import math
 import posixpath
+import re
 import tempfile
 import time
-import zipfile
 import unicodedata
+import zipfile
 from pathlib import Path
+from typing import Any
 from xml.etree import ElementTree as ET
 
 from .process import run_process
@@ -21,14 +22,14 @@ DOCREL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 
 
-def inspect_deck(path: Path):
+def inspect_deck(path: Path) -> dict[str, Any]:
     from pptx import Presentation
 
     deck = Presentation(path)
     issues, slides = [], []
     for index, slide in enumerate(deck.slides, 1):
         objects = []
-        def walk(shapes):
+        def walk(shapes) -> Any:
             for shape in shapes:
                 if str(shape.shape_type).startswith("GROUP"):
                     yield from walk(shape.shapes)
@@ -81,7 +82,7 @@ _ACCESS_SUFFIX = re.compile(_ACCESS_DATE + r"\s*(?:访问|查阅|检索|获取)(
 _ACCESS_IMPRECISE = re.compile(r"(?:访问|查阅|检索|获取)(?:日期|时间)\s*(?:为|是|于|在|:|：)?\s*本会话")
 
 
-def _object_texts(obj):
+def _object_texts(obj) -> Any:
     if obj.get("text"):
         yield obj["text"]
     for row in obj.get("table", []):
@@ -93,7 +94,7 @@ def _object_texts(obj):
             yield series["name"]
 
 
-def access_date_issues(report, accesses):
+def access_date_issues(report, accesses) -> Any:
     """Flag only explicit access-date claims that conflict with actual research dates."""
     allowed = sorted({str(a.get("accessed", "")) for a in accesses if a.get("accessed")})
     if not allowed:
@@ -127,16 +128,16 @@ def access_date_issues(report, accesses):
     return issues
 
 
-def compare_content(original: Path, edited: Path, *, allow_additions=False):
+def compare_content(original: Path, edited: Path, *, allow_additions=False) -> dict[str, Any]:
     """Conservative per-page preservation check, independent of layout and run splitting.
 
     Character counts tolerate line wrapping/splitting but do NOT prove semantic equivalence
     or visibility. Tables and charts are also compared structurally; notes stay on their page.
     """
     before, after = inspect_deck(Path(original)), inspect_deck(Path(edited))
-    def normalized(value):
+    def normalized(value) -> Any:
         return "".join(unicodedata.normalize("NFC", str(value)).split())
-    def visible(slide):
+    def visible(slide) -> Any:
         texts = []
         for obj in slide["objects"]:
             texts.append(obj.get("text", ""))
@@ -178,12 +179,12 @@ def compare_content(original: Path, edited: Path, *, allow_additions=False):
             "limits": "Per-page character counts, exact original table/chart data and normalized notes; rebuild may add representations without losing originals. Does not prove reading order, semantics or rendered visibility."}
 
 
-def json_key(value):
+def json_key(value) -> Any:
     import json
     return json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
-def render_deck(path: Path, output: Path, timeout=120, *, check_text_frames=False, keep_pdf=False):
+def render_deck(path: Path, output: Path, timeout=120, *, check_text_frames=False, keep_pdf=False) -> Any:
     from PIL import Image, ImageDraw
 
     start = time.monotonic()
@@ -258,7 +259,7 @@ def render_deck(path: Path, output: Path, timeout=120, *, check_text_frames=Fals
     return manifest
 
 
-def _ordered_slides(archive):
+def _ordered_slides(archive) -> list[Any]:
     document = ET.fromstring(archive.read("ppt/presentation.xml"))
     rels = ET.fromstring(archive.read("ppt/_rels/presentation.xml.rels"))
     mapping = {r.attrib["Id"]: (r.attrib["Target"].lstrip("/") if r.attrib["Target"].startswith("/")
@@ -266,7 +267,7 @@ def _ordered_slides(archive):
     return [mapping[s.attrib[DOCREL + "id"]] for s in document.find(P + "sldIdLst")]
 
 
-def _closure(archive, root):
+def _closure(archive, root) -> Any:
     seen, queue = {}, [root]
     names = set(archive.namelist())
     while queue:
@@ -287,7 +288,7 @@ def _closure(archive, root):
     return seen
 
 
-def compare_untouched(original: Path, edited: Path, edit_pages: list[int]):
+def compare_untouched(original: Path, edited: Path, edit_pages: list[int]) -> Any:
     with zipfile.ZipFile(original) as before, zipfile.ZipFile(edited) as after:
         old, new = _ordered_slides(before), _ordered_slides(after)
         if len(old) != len(new):
@@ -301,12 +302,13 @@ def compare_untouched(original: Path, edited: Path, edit_pages: list[int]):
             "method": "Exact per-slide OOXML dependency closure (including shared media/theme/layout)"}
 
 
-def layout_audit(path: Path):
+def layout_audit(path: Path) -> dict[str, Any]:
     """Layout consistency signals for restyle edits: tilted text/tables, title position/size spread, colors.
 
     Numbers for the model to act on, not a pass/fail judgment; intentional decoration may stay tilted."""
-    from pptx import Presentation
     import re as _re
+
+    from pptx import Presentation
     deck = Presentation(path)
     tilted, titles, sizes, colors = 0, set(), set(), set()
     for slide in deck.slides:

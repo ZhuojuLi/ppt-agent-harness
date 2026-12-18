@@ -7,6 +7,8 @@ line and node elementIds, and say how far off an end is.
 """
 from __future__ import annotations
 
+from typing import Any
+
 ATTACH_PT = 17.0         # an arrow end this close to a node edge counts as attached (templates leave 8-16 pt gaps)
 INSET_PT = 3.0           # a segment must enter a node this deep to count as crossing it
 CONTAINER_SHARE = 0.30   # shapes larger than this share of the page are panels/lanes, not nodes
@@ -14,21 +16,21 @@ AMBIGUOUS_ENDS_HINT = ("This may be a shared line junction, not a complete box-t
                        "Set connect.from/to to the real node IDs for the whole relation.")
 
 
-def _box(element):
+def _box(element) -> Any:
     b = element.get("bounds")
     if isinstance(b, list) and len(b) == 4 and all(isinstance(v, (int, float)) for v in b):
         return float(b[0]), float(b[1]), float(b[0] + b[2]), float(b[1] + b[3])
     return None
 
 
-def _painted(element):
+def _painted(element) -> bool:
     fill = element.get("fill")
     border = element.get("border")
     return (isinstance(fill, dict) and fill.get("type", "solid") != "none") or (
         isinstance(border, dict) and border.get("style") != "none" and border.get("width", 1) != 0)
 
 
-def nodes(elements, page_size=(960, 540)):
+def nodes(elements, page_size=(960, 540)) -> Any:
     """Boxes a connector can attach to: painted shapes/text boxes that are not page panels or thin rules."""
     area = page_size[0] * page_size[1]
     out = []
@@ -45,7 +47,7 @@ def nodes(elements, page_size=(960, 540)):
     return out
 
 
-def polyline(element):
+def polyline(element) -> Any:
     """Absolute points of a PPTD line element."""
     box = _box(element)
     if not box:
@@ -64,14 +66,14 @@ def polyline(element):
     return points
 
 
-def _distance(point, box):
+def _distance(point, box) -> Any:
     px, py = point
     dx = max(box[0] - px, 0, px - box[2])
     dy = max(box[1] - py, 0, py - box[3])
     return (dx * dx + dy * dy) ** 0.5
 
 
-def _crosses(a, b, box):
+def _crosses(a, b, box) -> Any:
     """Does segment a-b (orthogonal or not) pass through the inset interior of box?"""
     x0, y0, x1, y1 = box[0] + INSET_PT, box[1] + INSET_PT, box[2] - INSET_PT, box[3] - INSET_PT
     if x0 >= x1 or y0 >= y1:
@@ -94,15 +96,15 @@ def _crosses(a, b, box):
     return t1 - t0 > 1e-6
 
 
-def _inside(point, box):
+def _inside(point, box) -> bool:
     return box[0] + INSET_PT < point[0] < box[2] - INSET_PT and box[1] + INSET_PT < point[1] < box[3] - INSET_PT
 
 
-def _contains(outer, inner):
+def _contains(outer, inner) -> bool:
     return outer[0] <= inner[0] and outer[1] <= inner[1] and outer[2] >= inner[2] and outer[3] >= inner[3]
 
 
-def connector_issues(page, page_no, page_size=(960, 540), file=None):
+def connector_issues(page, page_no, page_size=(960, 540), file=None) -> Any:
     elements = [e for e in (page.get("elements") or []) if isinstance(e, dict)]
     boxes = nodes(elements, page_size)
     if not boxes:
@@ -178,7 +180,7 @@ def connector_issues(page, page_no, page_size=(960, 540), file=None):
                 for issue in issues[before:]:
                     issue["hint"] += " " + AMBIGUOUS_ENDS_HINT
     return issues
-def _inference_points(line, points):
+def _inference_points(line, points) -> Any:
     """Use a broken 1pt arrow's declared span, otherwise keep its actual endpoints."""
     length = sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(points, points[1:]))
     box = _box(line)
@@ -189,9 +191,9 @@ def _inference_points(line, points):
     return points
 
 
-def _guess_ends(points, boxes, max_gap=120):
+def _guess_ends(points, boxes, max_gap=120) -> Any:
     """Independently identify two distinct, unambiguous boxes; never force a second-nearest endpoint."""
-    def nearest(p):
+    def nearest(p) -> Any:
         ranked = sorted((_distance(p, b), nid) for nid, b in boxes)
         if not ranked or ranked[0][0] > max_gap:
             return None
@@ -207,7 +209,7 @@ def _guess_ends(points, boxes, max_gap=120):
     return (start, end) if start and end and start != end else None
 
 
-def node_overlap_issues(page, page_no, page_size=(960, 540), file=None):
+def node_overlap_issues(page, page_no, page_size=(960, 540), file=None) -> Any:
     """Flow pages only (pages with arrows): two step boxes that partly overlap hide each other's text and make
     arrow ends ambiguous. Nested boxes (card inside a lane) are fine."""
     elements = [e for e in (page.get("elements") or []) if isinstance(e, dict)]

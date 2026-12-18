@@ -1,16 +1,13 @@
 import json
 from pathlib import Path
-import subprocess
-import sys
 
 import pytest
-
 from ppt_optimizer.common import ROOT, files, snapshot_runtime
 from ppt_optimizer.demo import demo
 from ppt_optimizer.runner import checked_run, invoke, run_holdout
 
 
-def test_real_production_runtime_imports_from_readonly_snapshot(tmp_path):
+def test_real_production_runtime_imports_from_readonly_snapshot(tmp_path) -> None:
     source = ROOT.parent/"ppt-skill-agent"
     if not source.exists():
         pytest.skip("Sibling production repository is not installed")
@@ -24,7 +21,7 @@ def test_real_production_runtime_imports_from_readonly_snapshot(tmp_path):
     assert before == {d: files(source/d) for d in before}
 
 
-def test_full_offline_loop_selects_tests_and_exports_without_model_calls():
+def test_full_offline_loop_selects_tests_and_exports_without_model_calls() -> None:
     result = demo()
     root = Path(result["run"])
     state = json.loads((root/"state.json").read_text())
@@ -48,17 +45,18 @@ def test_full_offline_loop_selects_tests_and_exports_without_model_calls():
         candidate.write_text(original)
 
 
-def test_proposer_bridge_retains_actual_request_response_usage_without_key(tmp_path, monkeypatch):
-    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+def test_proposer_bridge_retains_actual_request_response_usage_without_key(tmp_path, monkeypatch) -> None:
     import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
     from ppt_optimizer.proposer import propose
     captured = {}
 
     class Handler(BaseHTTPRequestHandler):
-        def log_message(self, *args):
+        def log_message(self, *args) -> None:
             pass
 
-        def do_POST(self):
+        def do_POST(self) -> None:
             captured["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             captured["auth"] = self.headers.get("Authorization")
             body = {"model": "local-test-model", "usage": {"prompt_tokens": 10, "completion_tokens": 20}, "choices": [

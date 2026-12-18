@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STYLES = ROOT / "ppt_agent" / "skills" / "ppt-maker" / "styles"
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("id", help="new pack id: lower-case letters, digits and '-'")
     parser.add_argument("--from", dest="source", default="business-stage")

@@ -58,7 +58,7 @@
    - **系统 100% 尊重你的选色（零强行压暗）**：无论省略 `palette` 选用 6 套高定 Best-Match 双色预设，还是自传 `palette={main, accent, vivid}`，系统**绝不暗中压暗或篡改你选的色值**！请把高饱和亮色（`$vivid`/`$accent`/`$alt_accent`）大胆用在**深底超大数字、实心徽章胶囊、进度/对比条、重点数据柱、序号条、结论锚点**上；浅底正文和长说明保持深字 `$ink` 清晰好读。
    - **让每页内容页都看得见主题色（打破“首尾华丽、中间全素白”！）**：浅色页画布 `$bg`（`L ≥ 0.90`）+ 纯白浮卡 `$panel: #FFFFFF` + `0.75pt $line` 只是干净的舞台，**绝不代表内容页只剩白纸黑字**！每张浅色内容页都要让 `$primary`/`$secondary` 扛起结构色块、图表主体、表头/主节点与编号标签，让 `$accent`/`$vivid` 点亮核心数字、高亮条、状态徽章与结论提示——**退后两米看 `overview.png` 缩略图，必须一眼看得出这套 PPT 贯穿全稿的 2 种主题色！**
    - **三种有秩序的明暗架构（在 `init_deck` 用每页 `tone: 'dark'|'light'` 直接落盘！）**：
-     - **（A）Keynote 明暗聚光灯交替**（强烈推荐 `business-stage` / `tech-engineering` / `brand-creative`）：**35%–60% 深底聚光页（`$alt_bg` + `$alt_panel` + 发光 `$vivid`/`$alt_accent`）与清透浅底拆解页交替穿插**（如 Kimi B01 6深6浅、Kimi Motus 8深4暖白），`init_deck` 已自动为你落盘交替 `$alt_bg` 骨架，也可按页传 `tone: 'dark'|'light'` 精准编排，**严禁把产品/科技发布会做成中段连排 10 页全白底**！
+     - **（A）Keynote 明暗聚光灯交替**（强烈推荐 `business-stage` / `tech-engineering` / `brand-creative`）：**35%–60% 深底聚光页（`$alt_bg` + `$alt_panel` + 发光 `$vivid`/`$alt_accent`）与清透浅底拆解页交替穿插**（如典型发布会 6深6浅或 8深4暖白节奏），`init_deck` 已自动为你落盘交替 `$alt_bg` 骨架，也可按页传 `tone: 'dark'|'light'` 精准编排，**严禁把产品/科技发布会做成中段连排 10 页全白底**！
      - **（B）结构化深浅**（推荐 `management-report` / `education-training` / `academic-defense` / `analysis-decision`）：全部常规内容页统一清透浅底 + 纯白卡 + 鲜明双色图表/锚点；深色 `$alt_bg` 专用于封面、对称章节过渡页与封底（轻松破冰培训可给封面设 `tone: 'light'`）。
      - **（C）通篇统一底色**：整稿 100% 统一深色系（`theme: 'dark'`）或 100% 统一浅色系。
 4. **字体与页眉气质**：明确 `Noto Sans CJK SC` / `Noto Serif CJK SC` / `DejaVu Sans Mono` 的分工，以及是否去公文页眉、采用何种页码/模块标识。

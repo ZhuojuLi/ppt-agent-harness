@@ -1,6 +1,6 @@
 """Expand by topic (product decision 11-05, replaces the 10-27 "spread" split).
 
-A full deck is expanded the way Kimi does it: the cover and other structural pages stay as they are; every
+A full deck is expanded structurally: the cover and other structural pages stay as they are; every
 content-heavy page is split into its topics (cards / columns / stacked groups), and each topic gets its own
 page that keeps the original visual language (background, title style, card colours, icons) but is
 re-composed for its content (key figures, point cards, steps, comparisons) instead of one stretched card
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Any
 
 PAGE_W, PAGE_H = 960.0, 540.0
 HEADER_BOTTOM = 112.0            # titles of 16:9 business decks sit in the top ~110pt
@@ -22,11 +23,11 @@ SMALL = 64.0                     # icons, accent bars, number badges: attached t
 COLUMN_GAP = 30.0                # vertical gap that still reads as one stacked group
 STRUCTURAL_CHARS = 80            # cover / divider / thanks pages carry no topics of their own
 WALL_CHARS = 60                  # one paragraph this long on a re-composed page reads as a wall of text
-                                 # (Kimi 智家 topic pages: longest 40; 1.7 pasted 63-127)
+                                 # (re-composed topic pages keep blocks <= 40 chars instead of 63-127)
 MIN_BLOCKS = 5                   # text elements in the content area of a re-composed page
-CARD_MIN_FILL = 0.45             # text in a card should reach this share of its height (Kimi 智家: >=0.54 except one
+CARD_MIN_FILL = 0.45             # text in a card should reach this share of its height (well-filled topic cards typically reach >=0.54 except one
                                  # icon card; opt49 first run: 0.27-0.47 on 8 pages)
-MIN_FILL = 0.75                  # content must reach this share of the way down (Kimi >= 0.92, 1.7 >= 0.8; books p12 0.56)
+MIN_FILL = 0.75                  # content must reach this share of the way down (well-balanced slides reach >= 0.80-0.92; sparse slides ~0.56)
 
 
 def _text(element) -> str:
@@ -42,7 +43,7 @@ def _font(element) -> float:
     return max(sizes) if sizes else 0.0
 
 
-def _bounds(element):
+def _bounds(element) -> Any:
     b = element.get("bounds")
     if isinstance(b, (list, tuple)) and len(b) == 4 and all(isinstance(v, (int, float)) for v in b):
         return [float(v) for v in b]
@@ -67,15 +68,9 @@ def _tile(element, width, height) -> bool:
 PAGE_NO = re.compile(r"^\s*\d{1,3}\s*(/\s*\d{1,3})?\s*$")
 
 
-def page_blocks(page: dict, size=(PAGE_W, PAGE_H)) -> dict:
-    """Split one page into chrome and content blocks.
-
-    chrome: background-size shapes, decoration bleeding off the slide, the header title (top band, largest
-    type), page numbers and edge logos. Content elements are grouped: an element inside a card goes with the
-    card; elements stacked in the same column (overlapping x, similar width, small gap) form one group.
-    Small elements (icons, accent bars) join the block that contains or is nearest to them."""
-    width, height = size
-    elements = [e for e in page.get("elements") or [] if isinstance(e, dict) and _bounds(e)]
+def _partition_chrome_and_content(
+    elements: list[dict], width: float, height: float
+) -> tuple[list[dict], list[dict], list[dict]]:
     chrome, content = [], []
     header_texts = [e for e in elements if _text(e).strip() and _bounds(e)[1] < 64
                     and _bounds(e)[1] + _bounds(e)[3] <= HEADER_BOTTOM + 10]
@@ -90,40 +85,87 @@ def page_blocks(page: dict, size=(PAGE_W, PAGE_H)) -> dict:
         elif text and PAGE_NO.match(text) and h <= 40:
             chrome.append(e)
         elif e in header_texts:
-            chrome.append(e)                    # title, kicker and lead line
+            chrome.append(e)
         elif text and y >= height - 40 and h <= 26:
-            chrome.append(e)                    # footer note / source line
+            chrome.append(e)
         elif not text and e.get("elementType") in ("image", "icon") and w <= 0.15 * width and (
                 x + w >= width - 2 or x <= 2) and (y + h >= height - 2 or y <= 2):
-            chrome.append(e)                    # corner logo
+            chrome.append(e)
         elif not text and e.get("elementType") == "line" and y + h <= HEADER_BOTTOM:
-            chrome.append(e)                    # rule under the title
+            chrome.append(e)
         else:
             content.append(e)
+    return chrome, content, header_texts
+
+
+def _summarize_content_blocks(blocks: list[list[dict]], content: list[dict], small: list[dict]) -> list[dict]:
+    for e in small:
+        x, y, w, h = _bounds(e)
+        cx, cy = x + w / 2, y + h / 2
+
+        def distance(block: list[dict], _cx: float = cx, _cy: float = cy) -> float:
+            bx = min(_bounds(m)[0] for m in block)
+            by = min(_bounds(m)[1] for m in block)
+            br = max(_bounds(m)[0] + _bounds(m)[2] for m in block)
+            bb = max(_bounds(m)[1] + _bounds(m)[3] for m in block)
+            dx = max(bx - _cx, 0, _cx - br)
+            dy = max(by - _cy, 0, _cy - bb)
+            return (dx * dx + dy * dy) ** 0.5
+
+        if blocks:
+            min(blocks, key=distance).append(e)
+        else:
+            blocks.append([e])
+    out = []
+    for block in blocks:
+        bx = min(_bounds(m)[0] for m in block)
+        by = min(_bounds(m)[1] for m in block)
+        br = max(_bounds(m)[0] + _bounds(m)[2] for m in block)
+        bb = max(_bounds(m)[1] + _bounds(m)[3] for m in block)
+        chars = sum(_chars(m) for m in block)
+        texts = sorted((m for m in block if _text(m).strip()), key=lambda m: (_bounds(m)[1], _bounds(m)[0]))
+        heading = next((_text(m).strip().splitlines()[0] for m in texts), "")
+        lines = sum(1 for m in block if m.get("elementType") == "line" or isinstance(m.get("connect"), dict))
+        out.append({"ids": [m["elementId"] for m in block], "chars": chars, "heading": heading[:40],
+                    "bounds": [round(bx), round(by), round(br - bx), round(bb - by)],
+                    **({"diagram": True} if lines >= 2 else {})})
+    kinds = {e["elementId"]: e.get("elementType") for e in content}
+    out = [b for b in out if b["chars"] > 0 or any(kinds.get(i) in ("image", "table", "chart") for i in b["ids"])]
+    out.sort(key=lambda b: (round(b["bounds"][1] / 60), b["bounds"][0]))
+    _merge_takeaways(out)
+    return out
+
+
+def page_blocks(page: dict, size=(PAGE_W, PAGE_H)) -> dict:
+    """Split one page into chrome and content blocks."""
+    width, height = size
+    elements = [e for e in page.get("elements") or [] if isinstance(e, dict) and _bounds(e)]
+    chrome, content, header_texts = _partition_chrome_and_content(elements, width, height)
     big = [e for e in content if not (_bounds(e)[2] <= SMALL and _bounds(e)[3] <= SMALL)
            and not (_bounds(e)[3] <= 6 and _bounds(e)[2] <= 80)]
     small = [e for e in content if e not in big]
     parent = {id(e): id(e) for e in big}
 
-    def find(k):
+    def find(k: int) -> int:
         while parent[k] != k:
             parent[k] = parent[parent[k]]
             k = parent[k]
         return k
 
-    def union(a, b):
+    def union(a: dict, b: dict) -> None:
         parent[find(id(a))] = find(id(b))
 
-    def inside(inner, outer):
+    def inside(inner: dict, outer: dict) -> bool:
         x, y, w, h = _bounds(inner)
-        X, Y, W, H = _bounds(outer)
+        ox, oy, ow, oh = _bounds(outer)
         cx, cy = x + w / 2, y + h / 2
-        return X - 1 <= cx <= X + W + 1 and Y - 1 <= cy <= Y + H + 1 and w * h < W * H
+        return ox - 1 <= cx <= ox + ow + 1 and oy - 1 <= cy <= oy + oh + 1 and w * h < ow * oh
 
     for i, a in enumerate(big):
         for b in big[i + 1:]:
-            if (inside(a, b) and b.get("elementType") in ("shape", "image")) or \
-               (inside(b, a) and a.get("elementType") in ("shape", "image")):
+            if (inside(a, b) and b.get("elementType") in ("shape", "image")) or (
+                inside(b, a) and a.get("elementType") in ("shape", "image")
+            ):
                 union(a, b)
                 continue
             ax, ay, aw, ah = _bounds(a)
@@ -134,10 +176,8 @@ def page_blocks(page: dict, size=(PAGE_W, PAGE_H)) -> dict:
             if overlap >= 0.5 * narrow and narrow >= 0.55 * wide and gap <= COLUMN_GAP:
                 union(a, b)
             elif abs(ax - bx) <= 4 and narrow >= 0.4 * wide and gap <= 40:
-                union(a, b)                    # left-aligned stack (KPI tiles over their note)
-    # Second pass: a row/grid of small figure tiles ("600 本 / 560 本 / 75%") is one group, not separate topics.
-    # Only groups without a paragraph qualify, so columns of cards with matching subtitles stay apart.
-    longest = {}
+                union(a, b)
+    longest: dict[int, int] = {}
     for e in big:
         longest[find(id(e))] = max(longest.get(find(id(e)), 0), _chars(e))
     for i, a in enumerate(big):
@@ -158,63 +198,32 @@ def page_blocks(page: dict, size=(PAGE_W, PAGE_H)) -> dict:
                 ra, rb = find(id(a)), find(id(b))
                 union(a, b)
                 longest[find(id(a))] = max(longest.get(ra, 0), longest.get(rb, 0))
-    # Connector lines tie the boxes at their two ends together (a flowchart is one topic, never split).
     for line in [e for e in content if e.get("elementType") == "line" or (
             e.get("elementType") == "shape" and min(_bounds(e)[2], _bounds(e)[3]) <= 3)]:
         x, y, w, h = _bounds(line)
-        ends = [(x, y), (x + w, y + h)] if w >= h else [(x, y), (x + w, y + h)]
         touched = []
-        for px, py in ends:
+        for px, py in [(x, y), (x + w, y + h)]:
             for other in big:
                 if other is line:
                     continue
-                X, Y, W, H = _bounds(other)
-                if X - 6 <= px <= X + W + 6 and Y - 6 <= py <= Y + H + 6 and other.get("elementType") != "line":
+                ox, oy, ow, oh = _bounds(other)
+                if ox - 6 <= px <= ox + ow + 6 and oy - 6 <= py <= oy + oh + 6 and other.get("elementType") != "line":
                     touched.append(other)
                     break
         if len(touched) == 2 and touched[0] is not touched[1]:
             union(touched[0], touched[1])
             if line in big:
                 union(line, touched[0])
-    groups = {}
+    groups: dict[int, list[dict]] = {}
     for e in big:
         groups.setdefault(find(id(e)), []).append(e)
-    blocks = list(groups.values())
-    for e in small:
-        x, y, w, h = _bounds(e)
-        cx, cy = x + w / 2, y + h / 2
-
-        def distance(block):
-            X = min(_bounds(m)[0] for m in block); Y = min(_bounds(m)[1] for m in block)
-            R = max(_bounds(m)[0] + _bounds(m)[2] for m in block); B = max(_bounds(m)[1] + _bounds(m)[3] for m in block)
-            dx = max(X - cx, 0, cx - R); dy = max(Y - cy, 0, cy - B)
-            return (dx * dx + dy * dy) ** 0.5
-        if blocks:
-            min(blocks, key=distance).append(e)
-        else:
-            blocks.append([e])
-    out = []
-    for block in blocks:
-        X = min(_bounds(m)[0] for m in block); Y = min(_bounds(m)[1] for m in block)
-        R = max(_bounds(m)[0] + _bounds(m)[2] for m in block); B = max(_bounds(m)[1] + _bounds(m)[3] for m in block)
-        chars = sum(_chars(m) for m in block)
-        texts = sorted((m for m in block if _text(m).strip()), key=lambda m: (_bounds(m)[1], _bounds(m)[0]))
-        heading = next((_text(m).strip().splitlines()[0] for m in texts), "")
-        lines = sum(1 for m in block if m.get("elementType") == "line" or isinstance(m.get("connect"), dict))
-        out.append({"ids": [m["elementId"] for m in block], "chars": chars, "heading": heading[:40],
-                    "bounds": [round(X), round(Y), round(R - X), round(B - Y)],
-                    **({"diagram": True} if lines >= 2 else {})})
-    kinds = {e["elementId"]: e.get("elementType") for e in content}
-    out = [b for b in out if b["chars"] > 0 or any(kinds.get(i) in ("image", "table", "chart") for i in b["ids"])]
-    # Reading order: rows (by top edge, 60pt bands) then left to right.
-    out.sort(key=lambda b: (round(b["bounds"][1] / 60), b["bounds"][0]))
-    _merge_takeaways(out)
+    out = _summarize_content_blocks(list(groups.values()), content, small)
     return {"chrome": [e["elementId"] for e in chrome],
             "title": _text(max(header_texts, key=lambda e: (_font(e), len(_text(e))))).strip() if header_texts else "",
             "blocks": out}
 
 
-def _merge_takeaways(blocks):
+def _merge_takeaways(blocks) -> None:
     """A thin full-width band under the topics ("核心洞察：…") belongs with the topic before it rather than
     becoming a page of its own; so does any block with very little text next to bigger ones."""
     total = sum(b["chars"] for b in blocks) or 1
@@ -284,7 +293,7 @@ def restructure_plan(pages: list[dict], target: int) -> dict:
         a[2] += b[2]
         if len(a[1]) == len(roles[a[0] - 1]["sections"]):
             a[1] = None                       # every section back together: keep the original page whole
-    def diagram(unit):
+    def diagram(unit) -> bool:
         sections = roles[unit[0] - 1]["sections"]
         parts = unit[1] or [s["part"] for s in sections]
         return any(s.get("diagram") for s in sections if s["part"] in parts)
@@ -331,7 +340,7 @@ def section_elements(page: dict, parts: list[int]) -> tuple[set, set, list[dict]
 
 # ---------------------------------------------------------------- checks on re-composed output pages
 
-def _pptx_pages(path: Path):
+def _pptx_pages(path: Path) -> Any:
     from pptx import Presentation
     deck = Presentation(path)
     W, H = deck.slide_width / 12700, deck.slide_height / 12700
@@ -339,24 +348,30 @@ def _pptx_pages(path: Path):
     for slide in deck.slides:
         items, boxes, cards, structured = [], [], [], [0]
 
-        def walk(shapes):
+        def walk(
+            shapes: Any,
+            _boxes: list[Any] = boxes,
+            _structured: list[int] = structured,
+            _cards: list[Any] = cards,
+            _items: list[Any] = items,
+        ) -> None:
             for shape in shapes:
                 if str(shape.shape_type).startswith("GROUP"):
-                    walk(shape.shapes)
+                    walk(shape.shapes, _boxes, _structured, _cards, _items)
                     continue
-                boxes.append((shape.left / 12700, shape.top / 12700, shape.width / 12700, shape.height / 12700,
-                              shape.has_text_frame and shape.text_frame.text.strip() or ""))
+                _boxes.append((shape.left / 12700, shape.top / 12700, shape.width / 12700, shape.height / 12700,
+                               shape.has_text_frame and shape.text_frame.text.strip() or ""))
                 text = shape.has_text_frame and shape.text_frame.text.strip()
                 if getattr(shape, "has_table", False) and shape.has_table or getattr(shape, "has_chart", False) and shape.has_chart:
-                    structured[0] += 1
-                if not text and shape.shape_type == 1:          # AUTO_SHAPE without text: a card / panel
-                    cards.append((shape.left / 12700, shape.top / 12700, shape.width / 12700, shape.height / 12700))
+                    _structured[0] += 1
+                if not text and shape.shape_type == 1:
+                    _cards.append((shape.left / 12700, shape.top / 12700, shape.width / 12700, shape.height / 12700))
                 if shape.has_text_frame and shape.text_frame.text.strip():
                     paragraphs = [p.text for p in shape.text_frame.paragraphs]
-                    items.append({"name": shape.name, "x": shape.left / 12700, "y": shape.top / 12700,
-                                  "w": shape.width / 12700, "h": shape.height / 12700,
-                                  "text": shape.text_frame.text.strip(), "paragraphs": paragraphs,
-                                  "text_h": _text_height(shape)})
+                    _items.append({"name": shape.name, "x": shape.left / 12700, "y": shape.top / 12700,
+                                   "w": shape.width / 12700, "h": shape.height / 12700,
+                                   "text": shape.text_frame.text.strip(), "paragraphs": paragraphs,
+                                   "text_h": _text_height(shape)})
         walk(slide.shapes)
         pages.append(items)
         extents.append(boxes)
@@ -390,10 +405,10 @@ def restructure_issues(original: Path, edited: Path, restructured: list[int], co
                        contents: list[int] | None = None) -> list[dict]:
     """Blocking findings on re-composed pages (output page numbers).
 
-    - paragraph_wall: a paragraph of 60+ characters. Kimi's re-composed pages never exceed ~40; 1.7 pasted the
+    - paragraph_wall: a paragraph of 60+ characters. Well-composed topic pages rarely exceed ~40; naive expansion pasted the
       original 63-127 character paragraphs into one widened card.
     - single_card_page: fewer than 5 text elements under the title, i.e. one stretched card instead of
-      key figures + points (1.7: 3-4, Kimi: 8-21).
+      key figures + points (naive: 3-4, structured: 8-21).
     - cover_changed: the cover lost most of its original text."""
     pages, (W, H) = _pptx_pages(edited)
     issues = []
@@ -457,7 +472,7 @@ def restructure_issues(original: Path, edited: Path, restructured: list[int], co
             kept = sum(len(line) for line in lines if line in shown)
             total = sum(len(line) for line in lines) or 1
             # Structure, not wording: a cover whose cards were split off to other pages (1.7) fails; a cover whose
-            # card copy was tightened in place (Kimi) keeps its blocks and passes.
+            # card copy was tightened in place (in-place tightening) keeps its blocks and passes.
             blocks_kept = len(pages[0]) >= 0.8 * len(before[0])
             if kept / total < 0.7 and not blocks_kept:
                 issues.append({"code": "cover_changed", "output_page": 1, "kept_share": round(kept / total, 2),

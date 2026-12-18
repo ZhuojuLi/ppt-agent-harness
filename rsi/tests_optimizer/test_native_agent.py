@@ -1,44 +1,118 @@
 """Real frozen Agent + local scripted provider. These do not measure model quality."""
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-from pathlib import Path
 import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
 
 import pytest
-from pptx import Presentation
-from pptx.util import Inches
-
 from ppt_optimizer.common import ROOT, files, identifier, snapshot_runtime, write
 from ppt_optimizer.config import AGENT_RUNTIME, document_path, load_config
 from ppt_optimizer.runner import Search, export, finalize, invoke, run_holdout
+from pptx import Presentation
+from pptx.util import Inches
 
 
-def call(name, arguments, number):
+def call(name, arguments, number) -> dict[str, Any]:
     return {'type': 'function', 'id': 'fixture-' + str(number),
             'function': {'name': name, 'arguments': json.dumps(arguments)}}
 
 
+def _scripted_tool_calls(value: dict, messages: list[dict], task: str, turn: int, images: int) -> list[dict]:
+    if task.startswith("Restyle"):
+        if turn == 1:
+            return [call("configure_edit", {"original": "inputs/original.pptx", "policy": "restyle",
+                                            "reason": "Synthetic edit integration fixture"}, turn)]
+        if turn == 2:
+            return [call("import_pptx", {"path": "inputs/original.pptx", "output": "deck"}, turn)]
+        if turn == 3:
+            return [call("shell", {"command": "python3 - <<'PY'\nfrom pathlib import Path\nimport yaml\nfor p in Path('deck/pages').glob('*.page'):\n d=yaml.safe_load(p.read_text());d['background']={'type':'solid','color':'#EAF2FB'}\n p.write_text(yaml.safe_dump(d,allow_unicode=True,sort_keys=False))\nPY"}, turn)]
+        if turn == 4:
+            return [call("render_pptd", {"path": "deck"}, turn)]
+        if turn == 5:
+            result = json.loads(next(m["content"] for m in reversed(messages) if m["role"] == "tool"))
+            assert result["ok"] and result["content_check"]["ok"], result
+            return [call("view_image", {"path": result["render"]["overview"]}, turn)]
+        if turn == 6:
+            assert images
+            return [call("record_review", {"pptx": "renders/pptd/deck.pptx", "pages": [1, 2], "mode": "overview",
+                                           "verdict": "pass", "findings": "Synthetic overview integration fixture"}, "review"),
+                    call("deliver", {"pptx": "renders/pptd/deck.pptx", "sources": ["deck"],
+                                     "summary": "Synthetic edit fixture", "limitations": []}, "delivery")]
+        raise AssertionError("Unexpected edit turn")
+    if task.startswith("Local edit"):
+        if turn == 1:
+            source = ("from pptx import Presentation\np=Presentation('inputs/original.pptx')\n"
+                      "p.slides[1].shapes[0].text='Updated local page 42'\np.save('result.pptx')\n")
+            return [call("write_file", {"path": "make.py", "content": source}, turn)]
+        if turn == 2:
+            return [call("shell", {"command": "python3 make.py"}, turn)]
+        if turn == 3:
+            return [call("render_pptx", {"path": "result.pptx"}, turn)]
+        if turn == 4:
+            result = json.loads(next(m["content"] for m in reversed(messages) if m["role"] == "tool"))
+            assert result["ok"], result
+            return [call("view_image", {"path": result["pages"][1]["path"]}, turn)]
+        if turn == 5:
+            assert images
+            return [call("record_review", {"pptx": "result.pptx", "pages": [2], "verdict": "pass",
+                                           "findings": "Synthetic local edit fixture"}, "review"),
+                    call("deliver", {"pptx": "result.pptx", "sources": ["make.py"],
+                                     "summary": "Only page 2 edited", "limitations": []}, "delivery")]
+        raise AssertionError("Unexpected local edit turn")
+    if turn == 1:
+        return [call("read_skill", {"name": "ppt-maker"}, turn)]
+    if turn == 2:
+        fixed = any(m["role"] == "tool" and "NATIVE_FIXTURE_INCLUDE_QUERY" in str(m.get("content")) for m in messages)
+        title = task.split()[1] if fixed else "Synthetic baseline"
+        source = ("from pptx import Presentation\nfrom pptx.util import Inches\np=Presentation()\n"
+                  f"for title in [{title!r}, 'Evidence 42']:\n"
+                  " s=p.slides.add_slide(p.slide_layouts[6])\n"
+                  " s.shapes.add_textbox(Inches(1),Inches(1),Inches(6),Inches(1)).text=title\n"
+                  " s.notes_slide.notes_text_frame.text='Fixture speaker notes 42'\n"
+                  "p.save('result.pptx')\n")
+        return [call("write_file", {"path": "make.py", "content": source}, turn)]
+    if turn == 3:
+        return [call("shell", {"command": "python3 -c \"import ppt_agent;print(ppt_agent.__file__)\" && python3 make.py"}, turn)]
+    if turn == 4:
+        return [call("render_pptx", {"path": "result.pptx"}, turn)]
+    if turn == 5:
+        if value["model"] == "fixture-no-vision":
+            return [call("deliver", {"pptx": "result.pptx", "sources": ["make.py"],
+                                     "summary": "Explicitly degraded fixture", "limitations": ["No self visual review"]}, "delivery")]
+        result = json.loads(next(m["content"] for m in reversed(messages) if m["role"] == "tool"))
+        assert result["ok"], result
+        return [call("view_image", {"path": item["path"]}, f'image-{item["page"]}') for item in result["pages"]]
+    if turn == 6:
+        assert images
+        return [call("record_review", {"pptx": "result.pptx", "pages": [1, 2], "verdict": "pass",
+                                       "findings": "Synthetic full-page integration fixture"}, "review"),
+                call("deliver", {"pptx": "result.pptx", "sources": ["make.py"],
+                                 "summary": "Synthetic native fixture", "limitations": []}, "delivery")]
+    raise AssertionError("Unexpected create turn")
+
+
 @pytest.fixture
-def provider():
-    captured = {'model_calls': 0, 'image_calls': 0, 'proposal_requests': [], 'first_user_messages': []}
+def provider() -> Any:
+    captured = {"model_calls": 0, "image_calls": 0, "proposal_requests": [], "first_user_messages": []}
 
     class Handler(BaseHTTPRequestHandler):
-        def log_message(self, *_):
+        def log_message(self, *_) -> None:
             pass
 
-        def do_POST(self):
-            value = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
-            if value['model'] == 'fixture-proposer':
-                captured['proposal_requests'].append(value)
-                proposal = {'hypothesis': 'Synthetic native adapter fixture only', 'edits': [{
-                    'path': 'ppt_agent/skills/ppt-maker/SKILL.md', 'old': 'NATIVE_FIXTURE_BASELINE_RULE',
-                    'new': 'NATIVE_FIXTURE_INCLUDE_QUERY'}]}
-                message, reason = {'role': 'assistant', 'content': json.dumps(proposal)}, 'stop'
+        def do_POST(self) -> None:
+            value = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if value["model"] == "fixture-proposer":
+                captured["proposal_requests"].append(value)
+                proposal = {"hypothesis": "Synthetic native adapter fixture only", "edits": [{
+                    "path": "ppt_agent/skills/ppt-maker/SKILL.md", "old": "NATIVE_FIXTURE_BASELINE_RULE",
+                    "new": "NATIVE_FIXTURE_INCLUDE_QUERY"}]}
+                message, reason = {"role": "assistant", "content": json.dumps(proposal)}, "stop"
             else:
-                captured['model_calls'] += 1
-                if value['model'] in ('fixture-failure', 'fixture-timeout'):
-                    if value['model'] == 'fixture-timeout':
+                captured["model_calls"] += 1
+                if value["model"] in ("fixture-failure", "fixture-timeout"):
+                    if value["model"] == "fixture-timeout":
                         time.sleep(4)
                     try:
                         self.send_response(503)
@@ -47,104 +121,33 @@ def provider():
                     except BrokenPipeError:
                         pass
                     return
-                messages = value['messages']
-                turn = 1 + sum(m['role'] == 'assistant' for m in messages)
-                task = next(m['content'] for m in messages if m['role'] == 'user')
+                messages = value["messages"]
+                turn = 1 + sum(m["role"] == "assistant" for m in messages)
+                task = next(m["content"] for m in messages if m["role"] == "user")
                 if turn == 1:
-                    captured['first_user_messages'].append(task)
-                images = sum(p.get('type') == 'image_url' for m in messages if isinstance(m.get('content'), list) for p in m['content'])
-                captured['image_calls'] += bool(images)
-                if task.startswith('Restyle'):
-                    if turn == 1:
-                        calls = [call('configure_edit', {'original': 'inputs/original.pptx', 'policy': 'restyle',
-                                      'reason': 'Synthetic edit integration fixture'}, turn)]
-                    elif turn == 2:
-                        calls = [call('import_pptx', {'path': 'inputs/original.pptx', 'output': 'deck'}, turn)]
-                    elif turn == 3:
-                        calls = [call('shell', {'command': "python3 - <<'PY'\nfrom pathlib import Path\nimport yaml\nfor p in Path('deck/pages').glob('*.page'):\n d=yaml.safe_load(p.read_text());d['background']={'type':'solid','color':'#EAF2FB'}\n p.write_text(yaml.safe_dump(d,allow_unicode=True,sort_keys=False))\nPY"}, turn)]
-                    elif turn == 4:
-                        calls = [call('render_pptd', {'path': 'deck'}, turn)]
-                    elif turn == 5:
-                        result = json.loads(next(m['content'] for m in reversed(messages) if m['role'] == 'tool'))
-                        assert result['ok'] and result['content_check']['ok'], result
-                        calls = [call('view_image', {'path': result['render']['overview']}, turn)]
-                    elif turn == 6:
-                        assert images
-                        calls = [call('record_review', {'pptx': 'renders/pptd/deck.pptx', 'pages': [1, 2], 'mode': 'overview',
-                                 'verdict': 'pass', 'findings': 'Synthetic overview integration fixture'}, 'review'),
-                                 call('deliver', {'pptx': 'renders/pptd/deck.pptx', 'sources': ['deck'],
-                                 'summary': 'Synthetic edit fixture', 'limitations': []}, 'delivery')]
-                    else:
-                        raise AssertionError('Unexpected edit turn')
-                elif task.startswith('Local edit') and turn == 1:
-                    source = ("from pptx import Presentation\np=Presentation('inputs/original.pptx')\n"
-                              "p.slides[1].shapes[0].text='Updated local page 42'\np.save('result.pptx')\n")
-                    calls = [call('write_file', {'path': 'make.py', 'content': source}, turn)]
-                elif task.startswith('Local edit') and turn == 2:
-                    calls = [call('shell', {'command': 'python3 make.py'}, turn)]
-                elif task.startswith('Local edit') and turn == 3:
-                    calls = [call('render_pptx', {'path': 'result.pptx'}, turn)]
-                elif task.startswith('Local edit') and turn == 4:
-                    result = json.loads(next(m['content'] for m in reversed(messages) if m['role'] == 'tool'))
-                    assert result['ok'], result
-                    calls = [call('view_image', {'path': result['pages'][1]['path']}, turn)]
-                elif task.startswith('Local edit') and turn == 5:
-                    assert images
-                    calls = [call('record_review', {'pptx': 'result.pptx', 'pages': [2], 'verdict': 'pass',
-                             'findings': 'Synthetic local edit fixture'}, 'review'),
-                             call('deliver', {'pptx': 'result.pptx', 'sources': ['make.py'],
-                             'summary': 'Only page 2 edited', 'limitations': []}, 'delivery')]
-                elif turn == 1:
-                    calls = [call('read_skill', {'name': 'ppt-maker'}, turn)]
-                elif turn == 2:
-                    fixed = any(m['role'] == 'tool' and 'NATIVE_FIXTURE_INCLUDE_QUERY' in str(m.get('content')) for m in messages)
-                    title = task.split()[1] if fixed else 'Synthetic baseline'
-                    source = ("from pptx import Presentation\nfrom pptx.util import Inches\np=Presentation()\n"
-                              f"for title in [{title!r}, 'Evidence 42']:\n"
-                              " s=p.slides.add_slide(p.slide_layouts[6])\n"
-                              " s.shapes.add_textbox(Inches(1),Inches(1),Inches(6),Inches(1)).text=title\n"
-                              " s.notes_slide.notes_text_frame.text='Fixture speaker notes 42'\n"
-                              "p.save('result.pptx')\n")
-                    calls = [call('write_file', {'path': 'make.py', 'content': source}, turn)]
-                elif turn == 3:
-                    calls = [call('shell', {'command': "python3 -c \"import ppt_agent;print(ppt_agent.__file__)\" && python3 make.py"}, turn)]
-                elif turn == 4:
-                    calls = [call('render_pptx', {'path': 'result.pptx'}, turn)]
-                elif turn == 5:
-                    if value['model'] == 'fixture-no-vision':
-                        calls = [call('deliver', {'pptx': 'result.pptx', 'sources': ['make.py'],
-                                 'summary': 'Explicitly degraded fixture', 'limitations': ['No self visual review']}, 'delivery')]
-                    else:
-                        result = json.loads(next(m['content'] for m in reversed(messages) if m['role'] == 'tool'))
-                        assert result['ok'], result
-                        calls = [call('view_image', {'path': item['path']}, f'image-{item["page"]}') for item in result['pages']]
-                elif turn == 6:
-                    assert images
-                    calls = [call('record_review', {'pptx': 'result.pptx', 'pages': [1, 2], 'verdict': 'pass',
-                             'findings': 'Synthetic full-page integration fixture'}, 'review'),
-                             call('deliver', {'pptx': 'result.pptx', 'sources': ['make.py'],
-                             'summary': 'Synthetic native fixture', 'limitations': []}, 'delivery')]
-                else:
-                    raise AssertionError('Unexpected create turn')
-                message, reason = {'role': 'assistant', 'content': '', 'tool_calls': calls}, 'tool_calls'
-            data = json.dumps({'choices': [{'message': message, 'finish_reason': reason}],
-                               'usage': {'prompt_tokens': 100, 'completion_tokens': 50, 'total_tokens': 150}}).encode()
+                    captured["first_user_messages"].append(task)
+                images = sum(p.get("type") == "image_url" for m in messages if isinstance(m.get("content"), list) for p in m["content"])
+                captured["image_calls"] += bool(images)
+                calls = _scripted_tool_calls(value, messages, task, turn, images)
+                message, reason = {"role": "assistant", "content": "", "tool_calls": calls}, "tool_calls"
+            data = json.dumps({"choices": [{"message": message, "finish_reason": reason}],
+                               "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150}}).encode()
             self.send_response(200)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Content-Length', str(len(data)))
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
 
-    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        yield f'http://127.0.0.1:{server.server_port}/v1', captured
+        yield f"http://127.0.0.1:{server.server_port}/v1", captured
     finally:
         server.shutdown()
         server.server_close()
 
 
-def frozen_source(destination):
+def frozen_source(destination) -> Any:
     source = ROOT.parent
     before = files(source / 'ppt_agent')
     snapshot_runtime(source, destination, 'ppt_agent')
@@ -155,7 +158,7 @@ def frozen_source(destination):
     return before
 
 
-def config_fixture(root, endpoint):
+def config_fixture(root, endpoint) -> Any:
     generator = root / 'generator'
     frozen_source(generator)
     tasks = {}
@@ -180,7 +183,7 @@ def config_fixture(root, endpoint):
     return config, tasks
 
 
-def test_native_config_snapshot_and_document_boundaries(tmp_path, provider):
+def test_native_config_snapshot_and_document_boundaries(tmp_path, provider) -> None:
     path, _ = config_fixture(tmp_path, provider[0])
     cfg = load_config(path)
     assert cfg['producer'] == 'ppt_agent' and cfg['generation']['runtime']['max_tokens'] == 32768
@@ -191,12 +194,12 @@ def test_native_config_snapshot_and_document_boundaries(tmp_path, provider):
     assert not (tmp_path / 'generator/runs').exists()
 
 
-def test_native_search_evaluation_feedback_holdout_and_export(provider, monkeypatch):
+def test_native_search_evaluation_feedback_holdout_and_export(provider, monkeypatch) -> None:
     endpoint, captured = provider
     monkeypatch.setenv('NATIVE_FIXTURE_KEY', 'local-native-fixture-secret')
     monkeypatch.setenv('NO_PROXY', '127.0.0.1,localhost')
     assets = ROOT / 'artifacts' / identifier('native-fixture-inputs')
-    assets.mkdir()
+    assets.mkdir(parents=True, exist_ok=True)
     path, tasks = config_fixture(assets, endpoint)
     search = Search(load_config(path), ROOT / 'artifacts' / identifier('native-fixture-search'))
     state = search.run()
@@ -236,10 +239,10 @@ def test_native_search_evaluation_feedback_holdout_and_export(provider, monkeypa
     assert captured['image_calls'] > 0
 
 
-def test_native_validation_can_remain_at_ceiling_without_blocking_development_improvement(provider, monkeypatch):
+def test_native_validation_can_remain_at_ceiling_without_blocking_development_improvement(provider, monkeypatch) -> None:
     monkeypatch.setenv('NATIVE_FIXTURE_KEY', 'local-ceiling-fixture')
     assets = ROOT / 'artifacts' / identifier('native-validation-ceiling')
-    assets.mkdir()
+    assets.mkdir(parents=True, exist_ok=True)
     path, tasks = config_fixture(assets, provider[0])
     validation_case = Path(tasks['validation']['case'])
     case = json.loads(validation_case.read_text())
@@ -251,7 +254,7 @@ def test_native_validation_can_remain_at_ceiling_without_blocking_development_im
     assert state['iterations'][0]['validation']['decision'] == 'no_observed_change'
 
 
-def test_native_edit_is_independently_audited_with_overview_and_notes(tmp_path, provider):
+def test_native_edit_is_independently_audited_with_overview_and_notes(tmp_path, provider) -> None:
     endpoint, _ = provider
     runtime = tmp_path / 'runtime'
     frozen_source(runtime)
@@ -289,7 +292,7 @@ def test_native_edit_is_independently_audited_with_overview_and_notes(tmp_path, 
     assert next(c for c in report['checks'] if c['id'] == 'edit.notes')['verdict'] == 'pass'
 
 
-def test_native_model_failure_and_hard_timeout_keep_honest_terminal_records(tmp_path, provider):
+def test_native_model_failure_and_hard_timeout_keep_honest_terminal_records(tmp_path, provider) -> None:
     endpoint, _ = provider
     runtime = tmp_path / 'runtime'
     frozen_source(runtime)
@@ -310,7 +313,7 @@ def test_native_model_failure_and_hard_timeout_keep_honest_terminal_records(tmp_
             assert manifest['termination_reason'] == 'worker_deadline' and manifest['observer']['timed_out']
 
 
-def test_explicit_skip_visual_qa_is_degraded_instead_of_normal(tmp_path, provider):
+def test_explicit_skip_visual_qa_is_degraded_instead_of_normal(tmp_path, provider) -> None:
     runtime = tmp_path / 'runtime'
     frozen_source(runtime)
     generated, _ = invoke('generate', {'runtime': str(runtime), 'output': str(tmp_path / 'artifacts'), 'query': 'Create degraded',
@@ -323,7 +326,7 @@ def test_explicit_skip_visual_qa_is_degraded_instead_of_normal(tmp_path, provide
     assert manifest['final_artifact'] and manifest['quality_status'] == 'not_evaluated'
 
 
-def test_native_multiple_inputs_and_local_edit_scope_reach_real_agent(tmp_path, provider):
+def test_native_multiple_inputs_and_local_edit_scope_reach_real_agent(tmp_path, provider) -> None:
     endpoint, captured = provider
     runtime = tmp_path/'runtime'
     frozen_source(runtime)

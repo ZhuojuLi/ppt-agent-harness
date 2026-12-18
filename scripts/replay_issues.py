@@ -1,8 +1,9 @@
 """Shared issue extraction for saved tool results, including truncated container logs."""
 import json
+from typing import Any
 
 
-def issue_signature(issue):
+def issue_signature(issue) -> Any:
     """Identify the affected object, not just its error code or changing explanation.
 
     Source and output page numbers belong to different namespaces. File paths locate
@@ -23,7 +24,7 @@ def issue_signature(issue):
     return json.dumps([issue["code"], location, obj, related, fallback], ensure_ascii=False, sort_keys=True)
 
 
-def extract_issues(result):
+def extract_issues(result) -> Any:
     """Collect known issue lists, once per code and affected object.
 
     Do not recurse into arbitrary payloads such as inspected slide objects, advice,
@@ -32,12 +33,12 @@ def extract_issues(result):
     """
     found = {}
 
-    def add(items):
+    def add(items) -> None:
         for issue in items if isinstance(items, list) else []:
             if isinstance(issue, dict) and issue.get("code"):
                 found.setdefault(issue_signature(issue), issue)
 
-    def visit(value):
+    def visit(value) -> None:
         if not isinstance(value, dict):
             return
         add(value.get("issues"))

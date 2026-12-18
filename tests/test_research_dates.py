@@ -2,6 +2,7 @@ import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 from pptx import Presentation
 from pptx.util import Inches
@@ -16,15 +17,15 @@ from ppt_agent.tools import ToolRuntime
 
 class FixedDate:
     @classmethod
-    def today(cls):
+    def today(cls) -> Any:
         return SimpleNamespace(isoformat=lambda: "2026-11-03")
 
 
-def runtime(tmp_path, state=None):
+def runtime(tmp_path, state=None) -> Any:
     return ToolRuntime(tmp_path, SimpleNamespace(api_key=None), state if state is not None else {}, None, None)
 
 
-def test_search_records_real_access_date_without_changing_publication_dates(tmp_path, monkeypatch):
+def test_search_records_real_access_date_without_changing_publication_dates(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", "business-stage")
     monkeypatch.setattr(tools_module, "date", FixedDate)
     monkeypatch.setattr(websearch, "raw_search", lambda *args: [{
@@ -40,7 +41,7 @@ def test_search_records_real_access_date_without_changing_publication_dates(tmp_
     assert saved["accessed"] == "2026-11-03"
 
 
-def test_fetch_page_and_image_record_actual_call_dates(tmp_path, monkeypatch):
+def test_fetch_page_and_image_record_actual_call_dates(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", "business-stage")
     monkeypatch.setattr(tools_module, "date", FixedDate)
     monkeypatch.setattr(websearch, "fetch_page", lambda url: {
@@ -54,7 +55,7 @@ def test_fetch_page_and_image_record_actual_call_dates(tmp_path, monkeypatch):
     assert "accessed 2026-11-03" in (tmp_path / result["saved_text"]).read_text()
 
     monkeypatch.setattr(websearch, "fetch_page", lambda url: {"kind": "image", "url": url, "data": b"image"})
-    def save_image(data, target, stem):
+    def save_image(data, target, stem) -> dict[str, Any]:
         target.mkdir(parents=True, exist_ok=True)
         path = target / "photo.jpg"
         path.write_bytes(data)
@@ -66,7 +67,7 @@ def test_fetch_page_and_image_record_actual_call_dates(tmp_path, monkeypatch):
                                                "url": "https://example.com/photo.jpg"}
 
 
-def make_deck(path, texts, state=None):
+def make_deck(path, texts, state=None) -> Any:
     deck = Presentation()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     for index, text in enumerate(texts):
@@ -76,7 +77,7 @@ def make_deck(path, texts, state=None):
     return runtime(path.parent, state)._inspect(path)
 
 
-def test_pptx_flags_explicit_access_date_conflicts_with_page_and_shape(tmp_path):
+def test_pptx_flags_explicit_access_date_conflicts_with_page_and_shape(tmp_path) -> None:
     report = make_deck(tmp_path / "bad.pptx", ["来源：官网，2026-12 访问", "访问日期：2025-11"],
                        {"research_accesses": [{"accessed": "2026-11-02"}]})
     assert not report["ok"]
@@ -86,7 +87,7 @@ def test_pptx_flags_explicit_access_date_conflicts_with_page_and_shape(tmp_path)
     assert "2026-11-02" in issues[0]["detail"]
 
 
-def test_pptx_access_date_check_respects_roles_precision_and_ledger(tmp_path):
+def test_pptx_access_date_check_respects_roles_precision_and_ledger(tmp_path) -> None:
     report = make_deck(tmp_path / "good.pptx", [
         "报道发布于 2025-11；官网 2026-11 访问",
         "HA 2026.10 版本；访问日期：2026-11-02",
@@ -98,12 +99,12 @@ def test_pptx_access_date_check_respects_roles_precision_and_ledger(tmp_path):
     assert issues[0]["level"] == "warning"
 
 
-def test_pptx_access_date_check_skips_decks_without_research_ledger(tmp_path):
+def test_pptx_access_date_check_skips_decks_without_research_ledger(tmp_path) -> None:
     report = make_deck(tmp_path / "plain.pptx", ["来源：官网，2025-11 访问"])
     assert access_date_issues(report, []) == []
 
 
-def test_default_research_results_stay_frozen_without_style_packs(tmp_path, monkeypatch):
+def test_default_research_results_stay_frozen_without_style_packs(tmp_path, monkeypatch) -> None:
     monkeypatch.delenv("PPT_STYLE_PACKS", raising=False)
     monkeypatch.setattr(tools_module, "date", FixedDate)
     monkeypatch.setattr(websearch, "raw_search", lambda *args: [{

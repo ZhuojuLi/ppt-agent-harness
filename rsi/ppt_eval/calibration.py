@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
@@ -22,8 +23,8 @@ def build_fixtures(root: Path) -> dict[str, Path]:
         prs = Presentation()
         prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
 
-        def text_slide(title, body):
-            slide = prs.slides.add_slide(prs.slide_layouts[6])
+        def text_slide(title: str, body: str, _prs: Any = prs) -> Any:
+            slide = _prs.slides.add_slide(_prs.slide_layouts[6])
             t = slide.shapes.add_textbox(Inches(.7), Inches(.5), Inches(12), Inches(.7))
             t.text = title
             t.text_frame.paragraphs[0].font.size = Pt(28)

@@ -5,6 +5,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "ppt_agent"
@@ -27,11 +28,11 @@ SHARED_FILES = [
 ]
 
 
-def sha(data):
+def sha(data) -> Any:
     return hashlib.sha256(data if isinstance(data, bytes) else data.encode()).hexdigest()
 
 
-def snapshot():
+def snapshot() -> dict[str, Any]:
     sys.path.insert(0, str(ROOT))
     from ppt_agent.agent import CREATION_SYSTEM, active_tools
     tools = active_tools({})
@@ -45,11 +46,11 @@ def snapshot():
     }
 
 
-def diff(old, new):
+def diff(old, new) -> Any:
     return sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
 
 
-def main():
+def main() -> Any:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--label", default="public-v1")

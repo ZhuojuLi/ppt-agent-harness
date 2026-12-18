@@ -9,18 +9,19 @@ from collections import Counter
 from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from .common import digest, write_json
 
 
-def number(value):
+def number(value) -> Any:
     try:
         return value if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0 else None
     except OverflowError:
         return None
 
 
-def _union(intervals):
+def _union(intervals) -> Any:
     end = total = 0.0
     for start, stop in sorted(intervals):
         total += max(0., stop - max(start, end))
@@ -34,7 +35,7 @@ class ToolProfiler:
     No prompts, arguments, results, credentials or exception messages are logged.
     Wall time covers this profiler's lifetime up to snapshot, excluding report writing.
     """
-    def __init__(self, output: Path, *, clock=None):
+    def __init__(self, output: Path, *, clock=None) -> None:
         self.output = output
         self.clock = clock or time.monotonic
         self.t0 = self.clock()
@@ -42,12 +43,12 @@ class ToolProfiler:
         self.calls = []
         self._parent = ContextVar(f"tool_parent_{id(self)}", default=None)
 
-    def _event(self, row):
+    def _event(self, row) -> None:
         self.output.parent.mkdir(parents=True, exist_ok=True)
         with self.output.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(), **row}, ensure_ascii=False, allow_nan=False) + "\n")
 
-    def invoke(self, name, fn, *args, kind="tool", details=None, classify=None, **kwargs):
+    def invoke(self, name, fn, *args, kind="tool", details=None, classify=None, **kwargs) -> Any:
         start = self.clock() - self.t0
         row = {"call_id": f"call-{len(self.calls) + 1:05d}", "parent_id": self._parent.get(),
                "tool": name, "kind": kind, "start_s": start, "end_s": None,
@@ -70,7 +71,7 @@ class ToolProfiler:
             row["duration_s"] = max(0., row["end_s"] - start)
             self._event({"event": "tool_end", **row})
 
-    def snapshot(self):
+    def snapshot(self) -> Any:
         calls = [dict(c) for c in self.calls]
         for call in calls:
             children = [(max(call["start_s"], c["start_s"]), min(call["end_s"], c["end_s"]))
@@ -82,7 +83,7 @@ class ToolProfiler:
                          note="本次审计已埋点边界的实测值；含父子操作，inclusive 耗时不可相加当总耗时。self_s 扣除直接子调用时间并集。初始化、报告写出及未埋点 Python 操作不在工具清单内。")
 
 
-def operation_status(value, *, model_attempted=False):
+def operation_status(value, *, model_attempted=False) -> Any:
     """Bad slide verdicts are successful executions, not broken tools."""
     if isinstance(value, dict):
         status = value.get("status")
@@ -96,7 +97,7 @@ def operation_status(value, *, model_attempted=False):
     return "completed"
 
 
-def summarize(calls, *, scope, status, wall_s=None, note="", **extra):
+def summarize(calls, *, scope, status, wall_s=None, note="", **extra) -> dict[str, Any]:
     groups = {}
     for c in calls:
         key = c["tool"]
@@ -124,12 +125,71 @@ def summarize(calls, *, scope, status, wall_s=None, note="", **extra):
             "calls": calls, "note": note, **extra}
 
 
-def inspect_trace(path: Path | None):
-    """Read old producer traces and our paired-span format, without replaying tools.
+def _record_legacy_trace_row(row: dict, kind: str, line_num: int, t: float | None, records: dict) -> bool:
+    """Insert or pair one legacy trace event; return True if counted as duplicate."""
+    explicit_id = row.get("call_id")
+    key = f"id:{explicit_id}" if isinstance(explicit_id, str) and explicit_id else f"line:{line_num}"
+    name = row.get("tool", row.get("name", kind))
+    name = name[:200] if isinstance(name, str) else kind
+    existing = records.get(key)
+    if existing and not (kind == "tool_end" and existing.pop("_pending", False)):
+        return True
+    state = row.get("status")
+    state = state if isinstance(state, str) else None
+    if kind == "tool_start":
+        state = "incomplete"
+    elif row.get("error") or state in {"error", "failed", "timeout"} or row.get("ok") is False:
+        state = "error"
+    elif state in {"completed", "success", "pass", "ok"} or row.get("ok") is True:
+        state = "completed"
+    elif state not in {"skipped", "incomplete", "partial"}:
+        state = "unknown"
+    duration = number(row.get("duration_s", row.get("latency_s", row.get("wall_s"))))
+    start = number(row.get("start_s"))
+    end = number(row.get("end_s"))
+    method = "recorded" if duration is not None else "unknown"
+    if existing:
+        start = start if start is not None else existing.get("start_s")
+    if start is not None and end is not None:
+        if end >= start:
+            duration, method = end - start, "paired_timestamps"
+        else:
+            duration, method = None, "invalid_timestamps"
+    if kind == "tool_start":
+        duration, method = None, "pending"
+    if end is None and t is not None and kind in {"llm_call", "vlm_call"}:
+        end = t
+        if duration is not None and t >= duration:
+            start = t - duration
+    details = row.get("details") if isinstance(row.get("details"), dict) else {}
+    safe_details = {
+        field: value[:200]
+        for field in ("role", "label", "purpose", "mode", "input")
+        if isinstance((value := row.get(field, details.get(field))), str)
+    }
+    model = row.get("model", details.get("model"))
+    attempt = row.get("attempt")
+    records[key] = {
+        "call_id": explicit_id if isinstance(explicit_id, str) else key,
+        "parent_id": row.get("parent_id") if isinstance(row.get("parent_id"), str) else None,
+        "tool": existing["tool"] if existing else name,
+        "kind": "model" if kind in {"llm_call", "vlm_call"} or row.get("kind") == "model" else "operation" if row.get("kind") == "operation" else "tool",
+        "status": state,
+        "start_s": start,
+        "end_s": end,
+        "duration_s": duration,
+        "duration_method": method,
+        "model": model[:200] if isinstance(model, str) else None,
+        "details": safe_details,
+        "start_method": "derived_from_completion_minus_latency" if kind in {"llm_call", "vlm_call"} and start is not None and row.get("start_s") is None else "recorded" if start is not None else "unknown",
+        "attempt": attempt if isinstance(attempt, int) and not isinstance(attempt, bool) and attempt >= 1 else None,
+        "_pending": kind == "tool_start",
+    }
+    return False
 
-    Legacy model events are observations, not proof of all network attempts.
-    Explicit IDs allow start/end pairing and deduplication. No fuzzy deduplication.
-    """
+
+def inspect_trace(path: Path | None) -> dict:
+    """Read old producer traces and our paired-span format, without replaying tools."""
     note = ("仅统计 trace 可见调用；gate/start/pattern 等事件不计作工具。缺失耗时、状态、模型及 token 均未知。"
             "旧日志不能还原未记录的工具或完整重试次数；attempt>1 仅为重试线索。最大 t 是观测终点，不是完整生成耗时。")
     if path is None:
@@ -144,7 +204,7 @@ def inspect_trace(path: Path | None):
             return summarize(calls, scope="producer", status="partial" if unchanged else "error",
                 note="读取ppt_agent宿主事件；模型请求与工具起止配对。工具返回质量检查失败不等于执行器失败。未知用量和未结束调用保留。",
                 path=str(path), trace_sha256=before, input_unchanged=unchanged, event_counts=dict(events),
-                observed_until_s=max((c['end_s'] for c in calls if c.get('end_s') is not None), default=None),
+                observed_until_s=max((c["end_s"] for c in calls if c.get("end_s") is not None), default=None),
                 malformed_lines=0, duplicate_events=duplicates, warnings=[],
                 retry_evidence={"calls_with_attempt_gt1": 0, "total_retries": None})
         except (OSError, ValueError, TypeError, KeyError) as exc:
@@ -164,7 +224,7 @@ def inspect_trace(path: Path | None):
         try:
             row = json.loads(line)
             if not isinstance(row, dict):
-                raise ValueError()
+                raise ValueError
         except (ValueError, TypeError):
             malformed += 1
             continue
@@ -175,66 +235,11 @@ def inspect_trace(path: Path | None):
         observed[kind] += 1
         t = number(row.get("t", row.get("end_s")))
         if t is not None:
-            observed_until = max(observed_until or 0., t)
+            observed_until = max(observed_until or 0.0, t)
         if kind not in {"llm_call", "vlm_call", "tool_call", "tool_start", "tool_end"}:
             continue
-        explicit_id = row.get("call_id")
-        key = f"id:{explicit_id}" if isinstance(explicit_id, str) and explicit_id else f"line:{line_num}"
-        name = row.get("tool", row.get("name", kind))
-        name = name[:200] if isinstance(name, str) else kind
-        existing = records.get(key)
-        if existing:
-            # End replaces start; a repeated final event is counted once and flagged.
-            if kind == "tool_end" and existing.pop("_pending", False):
-                pass
-            else:
-                duplicates += 1
-                continue
-        state = row.get("status")
-        state = state if isinstance(state, str) else None
-        if kind == "tool_start":
-            state = "incomplete"
-        elif row.get("error") or state in {"error", "failed", "timeout"} or row.get("ok") is False:
-            state = "error"
-        elif state in {"completed", "success", "pass", "ok"} or row.get("ok") is True:
-            state = "completed"
-        elif state not in {"skipped", "incomplete", "partial"}:
-            state = "unknown"
-        duration = number(row.get("duration_s", row.get("latency_s", row.get("wall_s"))))
-        start = number(row.get("start_s"))
-        end = number(row.get("end_s"))
-        method = "recorded" if duration is not None else "unknown"
-        if existing:
-            start = start if start is not None else existing.get("start_s")
-        if start is not None and end is not None:
-            if end >= start:
-                duration, method = end - start, "paired_timestamps"
-            else:
-                duration, method = None, "invalid_timestamps"
-        if kind == "tool_start":
-            duration, method = None, "pending"
-        if end is None and t is not None and kind in {"llm_call", "vlm_call"}:
-            end = t
-            if duration is not None and t >= duration:
-                start = t - duration
-        details = row.get("details") if isinstance(row.get("details"), dict) else {}
-        safe_details = {}
-        for field in ("role", "label", "purpose", "mode", "input"):
-            value = row.get(field, details.get(field))
-            if isinstance(value, str):
-                safe_details[field] = value[:200]
-        model = row.get("model", details.get("model"))
-        attempt = row.get("attempt")
-        records[key] = {"call_id": explicit_id if isinstance(explicit_id, str) else key,
-                        "parent_id": row.get("parent_id") if isinstance(row.get("parent_id"), str) else None,
-                        "tool": existing["tool"] if existing else name,
-                        "kind": "model" if kind in {"llm_call", "vlm_call"} or row.get("kind") == "model" else "operation" if row.get("kind") == "operation" else "tool",
-                        "status": state, "start_s": start, "end_s": end, "duration_s": duration,
-                        "duration_method": method, "model": model[:200] if isinstance(model, str) else None,
-                        "details": safe_details,
-                        "start_method": "derived_from_completion_minus_latency" if kind in {"llm_call", "vlm_call"} and start is not None and row.get("start_s") is None else "recorded" if start is not None else "unknown",
-                        "attempt": attempt if isinstance(attempt, int) and not isinstance(attempt, bool) and attempt >= 1 else None,
-                        "_pending": kind == "tool_start"}
+        if _record_legacy_trace_row(row, kind, line_num, t, records):
+            duplicates += 1
     calls = list(records.values())
     for c in calls:
         c.pop("_pending", None)
@@ -256,7 +261,7 @@ def inspect_trace(path: Path | None):
                      retry_evidence={"calls_with_attempt_gt1": hints, "total_retries": None})
 
 
-def build_health(auditor=None, producer=None):
+def build_health(auditor=None, producer=None) -> dict[str, Any]:
     scopes = [s for s in (auditor, producer) if s is not None]
     observations = []
     for s in scopes:
@@ -276,8 +281,8 @@ def build_health(auditor=None, producer=None):
             "note": "工具运行统计与 PPT 质量结论独立；不根据调用多或少直接打健康分。success_rate 只使用明确 completed/error 的调用，不把未知算成功。"}
 
 
-def health_markdown(health):
-    def fmt(value):
+def health_markdown(health) -> Any:
+    def fmt(value) -> Any:
         return "未知" if value is None else f"{value:.3f}"
 
     lines = ["# Agent 体检", "", health["note"], ""]
@@ -301,8 +306,9 @@ def health_markdown(health):
             lines.append(f"| {name} | {g['count']} | {states} | {g['timed_count']} | {fmt(g['total_s'])} | {fmt(g['avg_s'])} | {fmt(g['max_s'])} |")
         lines += ["", "逐次调用（起止秒数相对于各自运行；缺失为未知）：", "",
                   "| ID | 工具 / 操作 | 角色 / 用途 | 状态 | 开始秒 | 结束秒 | 耗时秒 | 父调用 |", "|---|---|---|---|---:|---:|---:|---|"]
+        def clean(v: Any) -> str:
+            return str(v or "—").replace("|", "\\|").replace("\n", " ")
         for c in s["calls"]:
-            clean = lambda v: str(v or "—").replace("|", "\\|").replace("\n", " ")
             detail = " / ".join(v for v in c.get("details", {}).values() if isinstance(v, str))
             lines.append(f"| {clean(c['call_id'])} | {clean(c['tool'])} | {clean(detail)} | {c['status']} | {fmt(c.get('start_s'))} | {fmt(c.get('end_s'))} | {fmt(c.get('duration_s'))} | {clean(c.get('parent_id'))} |")
         lines += [""]
@@ -313,7 +319,7 @@ def health_markdown(health):
     return "\n".join(lines)
 
 
-def save_health(health, output):
+def save_health(health, output) -> None:
     write_json(output / "agent-health.json", health)
     md = health_markdown(health)
     (output / "agent-health.md").write_text(md, encoding="utf-8")

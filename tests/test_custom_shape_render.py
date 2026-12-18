@@ -1,6 +1,6 @@
 """Imported freeform icons retain their editable paths instead of becoming rectangles."""
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -10,7 +10,6 @@ from pptx.oxml.ns import qn
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 from ppt_agent.pptd_backend.render import _shape
 
-
 GEOMETRY = '''<a:custGeom xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
 <a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/>
 <a:pathLst><a:path w="100" h="100"><a:moveTo><a:pt x="0" y="50"/></a:moveTo>
@@ -18,7 +17,7 @@ GEOMETRY = '''<a:custGeom xmlns:a="http://schemas.openxmlformats.org/drawingml/2
 <a:lnTo><a:pt x="100" y="0"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>'''
 
 
-def test_custom_geometry_renders_as_editable_freeform_with_style_and_transform(tmp_path):
+def test_custom_geometry_renders_as_editable_freeform_with_style_and_transform(tmp_path) -> None:
     deck = Presentation()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     element = {"bounds": [10, 20, 30, 40], "shapeName": "rect", "customGeometry": GEOMETRY,
@@ -36,7 +35,7 @@ def test_custom_geometry_renders_as_editable_freeform_with_style_and_transform(t
     assert sppr.ln.find(qn("a:tailEnd")).get("type") == "stealth"
 
 
-def test_invalid_custom_geometry_is_rejected():
+def test_invalid_custom_geometry_is_rejected() -> None:
     deck = Presentation()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     with pytest.raises(ValueError, match="a:custGeom"):

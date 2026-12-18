@@ -3,6 +3,7 @@ import copy
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 import yaml
@@ -13,13 +14,13 @@ from ppt_agent.style_packs import all_packs, normalize_page_typography, pack_typ
 from ppt_agent.tools import ToolRuntime
 
 
-def runtime(workspace, state=None):
+def runtime(workspace, state=None) -> Any:
     workspace.mkdir(parents=True, exist_ok=True)
     return ToolRuntime(workspace, SimpleNamespace(api_key=None), {"loaded_skills": [], **(state or {})}, SkillRegistry(), None)
 
 
 @pytest.mark.parametrize("style", [None, "management-report", "business-stage", "brand-creative", "analysis-decision", "academic-defense"])
-def test_free_cover_removes_template_and_leaves_all_other_files_identical(monkeypatch, tmp_path, style):
+def test_free_cover_removes_template_and_leaves_all_other_files_identical(monkeypatch, tmp_path, style) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", ",".join(all_packs()))
     layouts = {"management-report": "executive", "business-stage": "statement", "brand-creative": "manifesto",
                "analysis-decision": "brief", "academic-defense": "question"}
@@ -48,7 +49,7 @@ def test_free_cover_removes_template_and_leaves_all_other_files_identical(monkey
     assert cover["elements"] == [] and cover["title"] == pages[0]["title"]
 
 
-def test_pack_cover_keeps_selected_font_but_content_keeps_pack_font():
+def test_pack_cover_keeps_selected_font_but_content_keeps_pack_font() -> None:
     typo = pack_typography("management-report")
     cover = {"pageType": "cover", "coverDesign": "free", "elements": [{"elementId": "title", "elementType": "text",
              "bounds": [64, 80, 800, 120], "content": {"text": "AI应用", "fontFamily": "Noto Serif CJK SC", "fontSize": 48}}]}
@@ -63,7 +64,7 @@ def test_pack_cover_keeps_selected_font_but_content_keeps_pack_font():
     assert cover["elements"][0]["content"]["fontSize"] >= 10.5
 
 
-def test_free_cover_guidance_is_absent_from_edits_and_reference_pptx(monkeypatch, tmp_path):
+def test_free_cover_guidance_is_absent_from_edits_and_reference_pptx(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_COVER_DESIGN", "free")
     monkeypatch.setenv("PPT_DESIGN_MODE", "template")
     editing = runtime(tmp_path / "edit", {"editing": {"policy": "restyle"}})
@@ -77,7 +78,7 @@ def test_free_cover_guidance_is_absent_from_edits_and_reference_pptx(monkeypatch
     assert any(e["elementId"] == "deco-ring" for e in cover["elements"])
 
 
-def test_existing_default_behavior_is_available_without_switch(monkeypatch, tmp_path):
+def test_existing_default_behavior_is_available_without_switch(monkeypatch, tmp_path) -> None:
     monkeypatch.delenv("PPT_COVER_DESIGN", raising=False)
     monkeypatch.setenv("PPT_DESIGN_MODE", "template")
     result = runtime(tmp_path).execute("init_deck", {"path": "deck", "title": "t", "pages": [{"type": "cover", "title": "题名"}]})
@@ -85,7 +86,7 @@ def test_existing_default_behavior_is_available_without_switch(monkeypatch, tmp_
     assert "deco-ring" in (tmp_path / "deck/pages/01-cover.page").read_text()
 
 
-def test_system_cover_override_is_scoped_and_leaves_legacy_prompt_unchanged(monkeypatch):
+def test_system_cover_override_is_scoped_and_leaves_legacy_prompt_unchanged(monkeypatch) -> None:
     from ppt_agent.agent import system_prompt
     monkeypatch.setenv("PPT_COVER_DESIGN", "template")
     original = system_prompt({})
@@ -97,7 +98,7 @@ def test_system_cover_override_is_scoped_and_leaves_legacy_prompt_unchanged(monk
     assert system_prompt({"inputs": ["inputs/template.pptx"]}) == original
 
 
-def test_empty_free_cover_is_unfinished_and_real_overflow_still_blocks(monkeypatch, tmp_path):
+def test_empty_free_cover_is_unfinished_and_real_overflow_still_blocks(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_COVER_DESIGN", "free")
     r = runtime(tmp_path)
     built = r.execute("init_deck", {"path": "deck", "title": "AI应用", "pages": [{"type": "cover", "title": "AI应用"}]})
@@ -117,18 +118,19 @@ def test_empty_free_cover_is_unfinished_and_real_overflow_still_blocks(monkeypat
     assert not report["ok"] and any(i["code"] == "out_of_bounds" for i in report["issues"])
 
 
-def test_photo_fade_is_optional_only_on_the_free_cover(tmp_path):
+def test_photo_fade_is_optional_only_on_the_free_cover(tmp_path) -> None:
     from ppt_agent.style_packs import cover_blend_issues
     cover = {"pageType": "cover", "coverDesign": "free", "elements": [
         {"elementType": "image", "elementId": "photo", "bounds": [500, 0, 460, 540], "src": "photo.jpg"}]}
     project = SimpleNamespace(root=tmp_path, manifest={"size": [960, 540], "theme": {"colors": {"bg": "#FFFFFF"}}})
-    issue = lambda level, code, *args: {"level": level, "code": code}
+    def issue(level: str, code: str, *args: Any) -> dict[str, str]:
+        return {"level": level, "code": code}
     assert cover_blend_issues(project, 1, cover, issue) == []
     cover.pop("coverDesign")
     assert any(i["code"] == "cover_image_hard_edge" for i in cover_blend_issues(project, 1, cover, issue))
 
 
-def test_cover_direction_is_selected_after_proposals_and_reused_on_resume(monkeypatch, tmp_path):
+def test_cover_direction_is_selected_after_proposals_and_reused_on_resume(monkeypatch, tmp_path) -> None:
     from ppt_agent.agent import active_tools
     monkeypatch.setenv("PPT_COVER_DESIGN", "free")
     r = runtime(tmp_path)

@@ -1,6 +1,7 @@
 """An exported table can grow beyond its PPTD bounds: feedback must identify the source."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -9,14 +10,15 @@ from pptx.util import Pt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
+from test_edit_routes import _runtime
+
 from ppt_agent.pptd_backend.convert import convert_pptx
 from ppt_agent.pptd_backend.pptd import load_project
 from ppt_agent.presentation import inspect_deck
 from ppt_agent.storage import digest
-from test_edit_routes import _runtime
 
 
-def _grown_table(tmp_path, *, name="PPTD:t3:0"):
+def _grown_table(tmp_path, *, name="PPTD:t3:0") -> Any:
     """opt56 w2-cafe8: t3 declares 150pt, but six rows export at 184.8pt tall."""
     prs = Presentation()
     prs.slide_width, prs.slide_height = Pt(960), Pt(540)
@@ -48,7 +50,7 @@ def _grown_table(tmp_path, *, name="PPTD:t3:0"):
     return runtime, state, exported, page
 
 
-def test_grown_table_feedback_names_file_actual_bounds_and_applicable_fix(tmp_path):
+def test_grown_table_feedback_names_file_actual_bounds_and_applicable_fix(tmp_path) -> None:
     runtime, _, exported, _ = _grown_table(tmp_path)
     report = runtime._inspect(exported)
     assert not report["ok"]
@@ -68,7 +70,7 @@ def test_grown_table_feedback_names_file_actual_bounds_and_applicable_fix(tmp_pa
     assert runtime.execute("patch_pptd", fix)["ok"]
 
 
-def test_render_and_deliver_both_expose_the_blocking_element(tmp_path, monkeypatch):
+def test_render_and_deliver_both_expose_the_blocking_element(tmp_path, monkeypatch) -> None:
     import ppt_agent.tools as module
     runtime, _, exported, _ = _grown_table(tmp_path)
     monkeypatch.setattr(module, "render_pptd_project", lambda *args, **kwargs: {"ok": True, "pptx": str(exported)})
@@ -83,7 +85,7 @@ def test_render_and_deliver_both_expose_the_blocking_element(tmp_path, monkeypat
 
 
 @pytest.mark.parametrize("case", ["stale_project", "unregistered_export", "untagged_shape"])
-def test_unreliable_source_never_gets_an_executable_patch(tmp_path, case):
+def test_unreliable_source_never_gets_an_executable_patch(tmp_path, case) -> None:
     runtime, state, exported, page = _grown_table(tmp_path, name="Table 2" if case == "untagged_shape" else "PPTD:t3:0")
     if case == "stale_project":
         page.write_text(page.read_text() + "\n# edited after export\n")
@@ -94,7 +96,7 @@ def test_unreliable_source_never_gets_an_executable_patch(tmp_path, case):
     assert issue["actual_bounds"] == pytest.approx([18, 356, 460, 184.8], abs=.001)
 
 
-def test_creation_inspect_feedback_is_unchanged(tmp_path):
+def test_creation_inspect_feedback_is_unchanged(tmp_path) -> None:
     runtime, state, exported, _ = _grown_table(tmp_path)
     state.pop("editing")
     assert runtime._inspect(exported) == inspect_deck(exported)

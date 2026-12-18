@@ -1,6 +1,7 @@
 """Section labels can change; data at the start of a sentence must remain accounted for."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 import pytest
 from pptx import Presentation
@@ -33,11 +34,11 @@ from ppt_agent.presentation import inspect_deck
     ("3、渠道下沉，增长15%", ["15%"]),
     ("3 渠道下沉，增长15%", ["15%"]),
 ])
-def test_data_numbers_distinguish_values_from_section_labels(text, numbers):
+def test_data_numbers_distinguish_values_from_section_labels(text, numbers) -> None:
     assert data_numbers(text) == numbers
 
 
-def _deck(path, text):
+def _deck(path, text) -> Any:
     deck = Presentation()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     slide.shapes.add_textbox(Inches(1), Inches(1), Inches(8), Inches(1)).text_frame.text = text
@@ -51,7 +52,7 @@ def _deck(path, text):
     ("80 万元投入", "万元投入", ["80"]),
     ("26 年度营收", "年度营收", ["26"]),
 ])
-def test_rewrite_reports_missing_leading_data(tmp_path, source, replacement, missing):
+def test_rewrite_reports_missing_leading_data(tmp_path, source, replacement, missing) -> None:
     original = _deck(tmp_path / "original.pptx", source)
     edited = _deck(tmp_path / "edited.pptx", replacement)
     atom = inventory(inspect_deck(original))["atoms"][0]
@@ -63,7 +64,7 @@ def test_rewrite_reports_missing_leading_data(tmp_path, source, replacement, mis
     assert len(issues) == 1 and issues[0]["numbers"] == missing
 
 
-def test_number_normalisation_preserves_existing_equivalences():
+def test_number_normalisation_preserves_existing_equivalences() -> None:
     assert _number_text("4,800万") == _number_text("4800万")
     assert _number_text("４，８００万") == _number_text("4800万")
     assert _number_text("１５％") == "15%"

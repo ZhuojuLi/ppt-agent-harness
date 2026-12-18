@@ -1,7 +1,10 @@
 """Custom open paths stay lines; filled native geometry retains its editable paths."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
+import pytest
+import yaml
 from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -9,8 +12,6 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
-import pytest
-import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
@@ -19,7 +20,7 @@ from ppt_agent.pptd_backend.pptd import load_project
 from ppt_agent.pptd_backend.render import render
 
 
-def _point(command, points):
+def _point(command, points) -> Any:
     node = OxmlElement(f"a:{command}")
     for x, y in points:
         point = OxmlElement("a:pt")
@@ -28,7 +29,7 @@ def _point(command, points):
     return node
 
 
-def _custom_shape(slide, commands, *, filled=False, rotation=0, flip_h=False, flip_v=False):
+def _custom_shape(slide, commands, *, filled=False, rotation=0, flip_h=False, flip_v=False) -> Any:
     shape = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(100), Pt(100), Pt(200), Pt(100))
     shape.fill.solid() if filled else shape.fill.background()
     if filled:
@@ -58,7 +59,7 @@ def _custom_shape(slide, commands, *, filled=False, rotation=0, flip_h=False, fl
     return shape
 
 
-def _deck():
+def _deck() -> Any:
     deck = Presentation()
     deck.slide_width, deck.slide_height = Pt(960), Pt(540)
     slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -66,7 +67,7 @@ def _deck():
     return deck, slide
 
 
-def _import(deck, tmp_path):
+def _import(deck, tmp_path) -> Any:
     source = tmp_path / "source.pptx"
     deck.save(source)
     result = convert_pptx(source, tmp_path / "deck")
@@ -74,19 +75,19 @@ def _import(deck, tmp_path):
     return result, page
 
 
-def _arrow(shape, tag, kind):
+def _arrow(shape, tag, kind) -> None:
     node = OxmlElement(f"a:{tag}"); node.set("type", kind)
     shape._element.spPr.get_or_add_ln().append(node)
 
 
-def _absolute_points(element):
+def _absolute_points(element) -> list[Any]:
     x, y, w, h = element["bounds"]
     vw, vh = element["viewBox"]
     return [(x + float(p.split(",")[0]) / vw * w, y + float(p.split(",")[1]) / vh * h)
             for p in element["points"].split()]
 
 
-def test_unfilled_custom_polyline_keeps_turns_arrows_dash_and_endpoints(tmp_path):
+def test_unfilled_custom_polyline_keeps_turns_arrows_dash_and_endpoints(tmp_path) -> None:
     deck, slide = _deck()
     shape = _custom_shape(slide, [("moveTo", [(0, 0)]), ("lnTo", [(100, 0)]), ("lnTo", [(100, 50)])])
     _arrow(shape, "headEnd", "diamond"); _arrow(shape, "tailEnd", "arrow")
@@ -113,7 +114,7 @@ def test_unfilled_custom_polyline_keeps_turns_arrows_dash_and_endpoints(tmp_path
     (0, False, True, [(100, 200), (300, 200), (300, 100)]),
     (90, True, False, [(250, 250), (250, 50), (150, 50)]),
 ])
-def test_custom_line_bakes_whole_path_transform_without_breaking_elbows(tmp_path, rotation, flip_h, flip_v, expected):
+def test_custom_line_bakes_whole_path_transform_without_breaking_elbows(tmp_path, rotation, flip_h, flip_v, expected) -> None:
     deck, slide = _deck()
     shape = _custom_shape(slide, [("moveTo", [(0, 0)]), ("lnTo", [(100, 0)]), ("lnTo", [(100, 50)])],
                           rotation=rotation, flip_h=flip_h, flip_v=flip_v)
@@ -133,7 +134,7 @@ def test_custom_line_bakes_whole_path_transform_without_breaking_elbows(tmp_path
         assert (connector.end_x / 12700, connector.end_y / 12700) == pytest.approx(end, abs=.001)
 
 
-def test_filled_cubic_geometry_preserves_native_xml_and_transforms(tmp_path):
+def test_filled_cubic_geometry_preserves_native_xml_and_transforms(tmp_path) -> None:
     deck, slide = _deck()
     shape = _custom_shape(slide, [("moveTo", [(0, 25)]),
         ("cubicBezTo", [(20, 0), (80, 0), (100, 25)]), ("lnTo", [(60, 50)]), ("close", [])],
@@ -161,7 +162,7 @@ def test_filled_cubic_geometry_preserves_native_xml_and_transforms(tmp_path):
     assert restored._element.spPr.xfrm.get("flipV") == "1"
 
 
-def test_external_custom_geometry_is_reported_without_fake_rectangle(tmp_path):
+def test_external_custom_geometry_is_reported_without_fake_rectangle(tmp_path) -> None:
     deck, slide = _deck()
     shape = _custom_shape(slide, [("moveTo", [(0, 0)]), ("lnTo", [(100, 50)])], filled=True)
     geometry = shape._element.find(".//" + qn("a:custGeom"))

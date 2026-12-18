@@ -21,6 +21,7 @@ import sys
 from collections import Counter, defaultdict
 from math import comb
 from pathlib import Path
+from typing import Any
 
 
 def normalise_error(text: str) -> str:
@@ -108,14 +109,14 @@ def base_case(case: str) -> str:
     return match.group(1) if match else str(case)
 
 
-def pass_at_k(n: int, c: int, k: int):
+def pass_at_k(n: int, c: int, k: int) -> Any:
     """Unbiased P(at least one of k fresh trials passes), from n observed trials with c passes."""
     if not 0 < k <= n:
         return None
     return 1.0 - comb(n - c, k) / comb(n, k)
 
 
-def pass_pow_k(n: int, c: int, k: int):
+def pass_pow_k(n: int, c: int, k: int) -> Any:
     """Unbiased P(all k fresh trials pass) (pass^k), from n observed trials with c passes."""
     if not 0 < k <= n:
         return None
@@ -174,7 +175,7 @@ def reliability_summary(rows: list, k: int | None = None) -> dict:
     return {"k": k, "cases": cases, "labels": totals}
 
 
-def _r(value):
+def _r(value) -> Any:
     return None if value is None else round(value, 3)
 
 
@@ -185,7 +186,8 @@ def reliability_table(rel: dict) -> list:
              "每次成功的成本 = 全部调用（含失败 trial）÷ 通过次数。trial 少时小幅差异多半是噪声。", "",
              f"| 版本 | case | trials | 通过 | pass@1 | pass@{k} | pass^{k} | 平均调用 | 调用/成功 | tokens/成功 |",
              "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    dash = lambda v: "-" if v is None else v
+    def dash(v: Any) -> Any:
+        return "-" if v is None else v
     for r in rel["cases"]:
         lines.append(f"| {r['label']} | {r['case']} | {r['trials']} | {dash(r['passes'])} | {dash(r['pass_at_1'])} | "
                      f"{dash(r['pass_at_k'])} | {dash(r['pass_pow_k'])} | {dash(r['mean_model_calls'])} | "

@@ -1,27 +1,28 @@
 """Regression tests for v2 free-design creation, chart readability, TOC advisory, and relaxed edit harness."""
+import sys
 from pathlib import Path
 from types import SimpleNamespace
-import sys
+from typing import Any
+
 import yaml
-import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
 from pptx import Presentation
+
 from ppt_agent.pptd import check, render_project
-from ppt_agent.pptd_backend.render import _chart, _contrast_ratio, render
-from ppt_agent.pptd_backend.pptd import load_project
+from ppt_agent.pptd_backend.render import _chart, _contrast_ratio
 from ppt_agent.skills import SkillRegistry
 from ppt_agent.style_packs import all_packs, pack_problems
 from ppt_agent.tools import ToolRuntime
 
 
-def _runtime(tmp_path, state=None):
+def _runtime(tmp_path, state=None) -> Any:
     state = {"loaded_skills": [], "renders": {}, "reviews": {}, "seen_images": {}, "queued_images": [], **(state or {})}
     return ToolRuntime(tmp_path, SimpleNamespace(api_key=None, vision=False, shell=False), state, SkillRegistry(), None), state
 
 
-def test_chart_dark_background_and_dark_card_get_high_contrast_text_and_legend():
+def test_chart_dark_background_and_dark_card_get_high_contrast_text_and_legend() -> None:
     page_dark = {
         "pageType": "content",
         "background": {"type": "solid", "color": "#0B1120"},
@@ -69,7 +70,7 @@ def test_chart_dark_background_and_dark_card_get_high_contrast_text_and_legend()
     assert _contrast_ratio("#" + str(ch2.category_axis.tick_labels.font.color.rgb), "#14213D") >= 4.5
 
 
-def test_toc_position_and_verbatim_chapter_advisory(tmp_path):
+def test_toc_position_and_verbatim_chapter_advisory(tmp_path) -> None:
     (tmp_path / "pages").mkdir()
     (tmp_path / "deck.pptd").write_text(yaml.safe_dump({
         "version": "v2", "title": "演示", "size": [960, 540],
@@ -92,7 +93,7 @@ def test_toc_position_and_verbatim_chapter_advisory(tmp_path):
     assert {"toc_position", "toc_body_mismatch"} <= codes
 
 
-def test_all_seven_theme_skills_and_aesthetics_guide_available(monkeypatch, tmp_path):
+def test_all_seven_theme_skills_and_aesthetics_guide_available(monkeypatch, tmp_path) -> None:
     packs = all_packs()
     expected = {"academic-defense", "analysis-decision", "brand-creative", "business-stage",
                 "education-training", "management-report", "tech-engineering"}
@@ -117,7 +118,7 @@ def test_all_seven_theme_skills_and_aesthetics_guide_available(monkeypatch, tmp_
     assert p1["elements"] == [] and p1["designMode"] == "free"
 
 
-def test_free_page_keeps_custom_font_and_connect_works_without_pack(tmp_path):
+def test_free_page_keeps_custom_font_and_connect_works_without_pack(tmp_path) -> None:
     runtime, _ = _runtime(tmp_path)
     (tmp_path / "deck/pages").mkdir(parents=True)
     (tmp_path / "deck/deck.pptd").write_text(yaml.safe_dump({
@@ -146,7 +147,7 @@ def test_free_page_keeps_custom_font_and_connect_works_without_pack(tmp_path):
     assert not any(i["code"] == "page_total_mismatch" for i in rendered["check"]["issues"])  # 3/5 fraction not misread
 
 
-def test_chart_uses_calm_primary_navy_before_accent_and_honors_fillColor():
+def test_chart_uses_calm_primary_navy_before_accent_and_honors_fillColor() -> None:
     page = {
         "pageType": "content",
         "background": {"type": "solid", "color": "#F9FAFB"},
@@ -178,7 +179,7 @@ def test_chart_uses_calm_primary_navy_before_accent_and_honors_fillColor():
     assert str(slide.shapes[1].chart.series[1].format.fill.fore_color.rgb) == "0F2744"
 
 
-def test_compaction_preserves_creation_deck_plan_and_live_page_backgrounds(monkeypatch, tmp_path):
+def test_compaction_preserves_creation_deck_plan_and_live_page_backgrounds(monkeypatch, tmp_path) -> None:
     from ppt_agent.agent import Agent
     from ppt_agent.config import Config
     monkeypatch.setenv("PPT_STYLE_PACKS", ",".join(all_packs()))
@@ -213,7 +214,7 @@ def test_compaction_preserves_creation_deck_plan_and_live_page_backgrounds(monke
     assert '"#FAF9F5"' in checkpoint_msg
 
 
-def test_advisory_checks_flag_orphan_divider_duplicate_toc_watermark_and_fraction(tmp_path):
+def test_advisory_checks_flag_orphan_divider_duplicate_toc_watermark_and_fraction(tmp_path) -> None:
     (tmp_path / "pages").mkdir()
     (tmp_path / "deck.pptd").write_text(yaml.safe_dump({
         "version": "v2", "title": "演示", "size": [960, 540],
@@ -247,8 +248,8 @@ def test_advisory_checks_flag_orphan_divider_duplicate_toc_watermark_and_fractio
     assert {"orphan_divider", "toc_duplicate_numbering", "toc_watermark_number", "divider_redundant_label"} <= codes
 
 
-def test_inconsistent_content_bg_catches_random_flips_and_allows_structural_polarity(tmp_path):
-    def _build(sub, bg_color, page_specs):
+def test_inconsistent_content_bg_catches_random_flips_and_allows_structural_polarity(tmp_path) -> None:
+    def _build(sub, bg_color, page_specs) -> Any:
         root = tmp_path / sub
         (root / "pages").mkdir(parents=True)
         (root / "deck.pptd").write_text(yaml.safe_dump({
@@ -305,8 +306,8 @@ def test_inconsistent_content_bg_catches_random_flips_and_allows_structural_pola
     assert "inconsistent_content_bg" not in {i["code"] for i in check(root_spot)["issues"]}
 
 
-def test_free_cover_restraint_flags_overcrowded_and_logistics_and_allows_minimal_cover(tmp_path):
-    def _check_cover(sub, cover_texts):
+def test_free_cover_restraint_flags_overcrowded_and_logistics_and_allows_minimal_cover(tmp_path) -> None:
+    def _check_cover(sub, cover_texts) -> Any:
         root = tmp_path / sub
         (root / "pages").mkdir(parents=True)
         (root / "deck.pptd").write_text(yaml.safe_dump({
@@ -368,7 +369,7 @@ def test_free_cover_restraint_flags_overcrowded_and_logistics_and_allows_minimal
                for i in r_motus["issues"])
 
 
-def test_fake_textbox_table_flags_scattered_grid_and_allows_native_table(tmp_path):
+def test_fake_textbox_table_flags_scattered_grid_and_allows_native_table(tmp_path) -> None:
     root = tmp_path / "fake_tbl"
     (root / "pages").mkdir(parents=True)
     (root / "deck.pptd").write_text(yaml.safe_dump({
@@ -390,10 +391,12 @@ def test_fake_textbox_table_flags_scattered_grid_and_allows_native_table(tmp_pat
     assert "fake_textbox_table" in {i["code"] for i in rep["issues"]}
 
 
-def test_border_type_none_never_renders_black_outline():
+def test_border_type_none_never_renders_black_outline() -> None:
     from types import SimpleNamespace
+
     from pptx import Presentation
     from pptx.enum.dml import MSO_FILL
+
     from ppt_agent.pptd_backend.render import _shape
 
     deck = Presentation()
@@ -409,10 +412,12 @@ def test_border_type_none_never_renders_black_outline():
         assert shapes[0].line.fill.type == MSO_FILL.BACKGROUND
 
 
-def test_line_element_reads_line_alias_and_lifts_invisible_dark_arrows():
+def test_line_element_reads_line_alias_and_lifts_invisible_dark_arrows() -> None:
     from types import SimpleNamespace
+
     from pptx import Presentation
-    from ppt_agent.pptd_backend.render import _line_element, _contrast_ratio
+
+    from ppt_agent.pptd_backend.render import _contrast_ratio, _line_element
 
     deck = Presentation()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -441,8 +446,15 @@ def test_line_element_reads_line_alias_and_lifts_invisible_dark_arrows():
     assert _contrast_ratio(rgb2, "#0E1117") >= 3.5
 
 
-def test_curated_palettes_all_pass_wcag_and_randomize_in_free_mode(monkeypatch, tmp_path):
-    from ppt_agent.style_packs import CURATED_PALETTES, apply_curated_preset, apply_palette, load_pack, contrast, _luminance
+def test_curated_palettes_all_pass_wcag_and_randomize_in_free_mode(monkeypatch, tmp_path) -> None:
+    from ppt_agent.style_packs import (
+        CURATED_PALETTES,
+        _luminance,
+        apply_curated_preset,
+        apply_palette,
+        contrast,
+        load_pack,
+    )
 
     monkeypatch.setenv("PPT_STYLE_PACKS", ",".join(all_packs()))
     # Every curated palette across all 7 packs must deliver crisp light surfaces (L>=0.90), pure-white elevated
@@ -484,7 +496,7 @@ def test_curated_palettes_all_pass_wcag_and_randomize_in_free_mode(monkeypatch, 
     assert "vivid" in out["palette_tokens"]
 
 
-def test_palette_preserves_exact_hex_and_init_deck_seeds_spotlight_rhythm(monkeypatch, tmp_path):
+def test_palette_preserves_exact_hex_and_init_deck_seeds_spotlight_rhythm(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_STYLE_PACKS", ",".join(all_packs()))
     runtime, _ = _runtime(tmp_path)
 
@@ -516,7 +528,7 @@ def test_palette_preserves_exact_hex_and_init_deck_seeds_spotlight_rhythm(monkey
         expected_bg = "$alt_bg" if p["tone"] == "dark" else "$bg"
         assert pg["background"]["color"] == expected_bg
 
-    # 2) tech-engineering dark-primary deck with explicit tone='light' UI pages (Kimi Motus obsidian + warm ivory)
+    # 2) tech-engineering dark-primary deck with explicit tone='light' UI pages (obsidian + warm ivory contrast)
     #    and analogous-blue advisory note (still preserving exact chosen hexes!)
     motus = runtime.execute("init_deck", {
         "path": "motus_deck", "title": "RoboCore", "style": "tech-engineering", "theme": "dark",
@@ -543,7 +555,7 @@ def test_palette_preserves_exact_hex_and_init_deck_seeds_spotlight_rhythm(monkey
     assert yaml.safe_load((tmp_path / motus["pages"][2]["file"]).read_text())["background"]["color"] == "$bg"
 
 
-def test_duplicate_large_photo_across_cover_and_closing_is_flagged(tmp_path):
+def test_duplicate_large_photo_across_cover_and_closing_is_flagged(tmp_path) -> None:
     root = tmp_path / "dup_img"
     (root / "pages").mkdir(parents=True)
     (root / "media").mkdir(parents=True)
@@ -574,8 +586,9 @@ def test_duplicate_large_photo_across_cover_and_closing_is_flagged(tmp_path):
     assert dup_issues[0]["page"] == 2 and "hero.png" in dup_issues[0]["detail"]
 
 
-def test_crimson_never_turns_pink_on_dark_and_cover_orphan_vertical_bar_is_flagged(tmp_path):
+def test_crimson_never_turns_pink_on_dark_and_cover_orphan_vertical_bar_is_flagged(tmp_path) -> None:
     import colorsys
+
     from ppt_agent.style_packs import _readable, _rgb, contrast
 
     # 1) Deep crimson #BE123C lifted on dark navy #142A45 shifts warm (coral/orange), NEVER Barbie pink (hue 0.85..0.99)
@@ -605,8 +618,9 @@ def test_crimson_never_turns_pink_on_dark_and_cover_orphan_vertical_bar_is_flagg
     assert "cover_orphan_vertical_line" in {i["code"] for i in rep["issues"]}
 
 
-def test_cover_craft_cutout_glow_and_white_photo_on_dark_bg_detection(tmp_path):
+def test_cover_craft_cutout_glow_and_white_photo_on_dark_bg_detection(tmp_path) -> None:
     from PIL import Image, ImageDraw
+
     from ppt_agent.cover_craft import cutout_white_bg, is_white_backdrop, make_ambient_backdrop
 
     # Build a synthetic studio product photo: dark product box centered on pure white background
@@ -694,7 +708,7 @@ def test_cover_craft_cutout_glow_and_white_photo_on_dark_bg_detection(tmp_path):
     assert has_hard_edge_bar(clean_cover) is None
 
 
-def test_round_rect_normalizes_percentage_adjustments_and_uses_crisp_default_corners():
+def test_round_rect_normalizes_percentage_adjustments_and_uses_crisp_default_corners() -> None:
     from ppt_agent.pptd_backend.render import _shape
 
     deck = Presentation()

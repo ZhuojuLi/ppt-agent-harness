@@ -7,18 +7,19 @@ import time
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import yaml
 
+from .cover_design import GUIDANCE as COVER_GUIDANCE
+from .cover_design import enabled as free_cover_enabled
+from .edit_policy import edit_tool_description, editing_prompt
+from .generation import sync_generation
 from .provider import ChatProvider, ProviderError
 from .skills import SkillRegistry
 from .storage import Session, atomic_json
-from .tools import STYLE_DECK_FIELDS, STYLE_PAGE_FIELDS, TOOL_SCHEMAS, ToolRuntime
 from .style_packs import enabled_packs, pack_reasoning_effort, routing_text
-from .edit_policy import editing_prompt, edit_tool_description
-from .generation import sync_generation
-from .cover_design import enabled as free_cover_enabled, GUIDANCE as COVER_GUIDANCE
-
+from .tools import STYLE_DECK_FIELDS, STYLE_PAGE_FIELDS, TOOL_SCHEMAS, ToolRuntime
 
 SYSTEM = """You are a presentation coding agent. Complete the user's PPT task by choosing your own
 sequence of tools. You may inspect inputs, load skills, write and run code, view actual slide images,
@@ -154,7 +155,7 @@ EDIT_ONLY_TOOLS = {"assemble_pages", "set_content_map", "check_edit_content", "m
                    "review_content", "compare_pptx_content", "record_changes", "read_pptd", "recolor_image"}
 
 
-def system_prompt(state):
+def system_prompt(state) -> Any:
     routing = routing_text(state.get("today"))
     if state.get("editing"):
         return _prefix + editing_prompt(state) + _EDIT_SUFFIX
@@ -162,7 +163,7 @@ def system_prompt(state):
     return CREATION_SYSTEM + ("\n" + routing + "\n" if routing else "") + cover
 
 
-def _without_style_fields(spec):
+def _without_style_fields(spec) -> Any:
     """init_deck without style-pack fields: the default tool list is unchanged when no pack is enabled."""
     spec = copy.deepcopy(spec)
     params = spec["function"]["parameters"]
@@ -174,7 +175,7 @@ def _without_style_fields(spec):
     return spec
 
 
-def active_tools(state):
+def active_tools(state) -> Any:
     packs = bool(enabled_packs())
     tools = TOOL_SCHEMAS if state.get("editing") else [
         spec for spec in TOOL_SCHEMAS if spec["function"]["name"] not in EDIT_ONLY_TOOLS]
@@ -193,7 +194,7 @@ def active_tools(state):
     return result
 
 
-def initial_state(task, config, skills, inputs=(), edit_scope=None):
+def initial_state(task, config, skills, inputs=(), edit_scope=None) -> dict[str, Any]:
     return {"version": 1, "task": task, "inputs": list(inputs), "edit_scope": edit_scope,
             "config": {k: v for k, v in asdict(config).items() if k != "api_key"},
             "status": "running", "turns": 0, "elapsed_seconds": 0,
@@ -207,7 +208,7 @@ def initial_state(task, config, skills, inputs=(), edit_scope=None):
 
 
 class Agent:
-    def __init__(self, workspace: Path, config, *, provider=None, skill_dirs=(), output=None):
+    def __init__(self, workspace: Path, config, *, provider=None, skill_dirs=(), output=None) -> None:
         self.workspace = workspace.resolve()
         self.workspace.mkdir(parents=True, exist_ok=True)
         self.config = config
@@ -217,7 +218,7 @@ class Agent:
         self.provider = provider or ChatProvider(config)
         self.output = output or (lambda value: print(value, flush=True))
 
-    def _tool_content(self, result, call_id, tool=None):
+    def _tool_content(self, result, call_id, tool=None) -> Any:
         limit = 18000 if tool == "read_pptd" else 9000
         content = json.dumps(result, ensure_ascii=False)
         if len(content) <= limit:
@@ -230,13 +231,13 @@ class Agent:
         # Preserve valid JSON, guidance and the actual path to the complete result.
         # A raw character slice used to hide final instructions and cut source lines in half.
         for count, width in ((8, 1200), (4, 600), (2, 300), (1, 160)):
-            def brief(value):
+            def brief(value: Any, _c: int = count, _w: int = width) -> Any:
                 if isinstance(value, str):
-                    return value if len(value) <= width else value[:width] + " [excerpt; see full_result_path]"
+                    return value if len(value) <= _w else value[:_w] + " [excerpt; see full_result_path]"
                 if isinstance(value, list):
-                    return [brief(v) for v in value[:count]] + ([{"omitted_items": len(value) - count}] if len(value) > count else [])
+                    return [brief(v, _c, _w) for v in value[:_c]] + ([{"omitted_items": len(value) - _c}] if len(value) > _c else [])
                 if isinstance(value, dict):
-                    return {k: brief(v) for k, v in value.items()}
+                    return {k: brief(v, _c, _w) for k, v in value.items()}
                 return value
             preview = {**brief(result), **metadata}
             content = json.dumps(preview, ensure_ascii=False)
@@ -245,7 +246,7 @@ class Agent:
         return json.dumps({**{k: brief(result[k]) for k in ("ok", "error", "next", "rule") if k in result},
                            **metadata}, ensure_ascii=False)
 
-    def run(self, task=None, *, inputs=(), edit_scope=None):
+    def run(self, task=None, *, inputs=(), edit_scope=None) -> Any:
         with (self.session.directory / "run.lock").open("w") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -253,7 +254,76 @@ class Agent:
                 raise ValueError("This workspace already has an active agent") from None
             return self._run(task, inputs, edit_scope)
 
-    def _run(self, task, inputs, edit_scope):
+    def _execute_pending_calls(self, pending: list[dict], state: dict, runtime: ToolRuntime, save) -> bool:
+        """Execute unanswered tool calls; return True if the task completed during execution."""
+        for call in pending:
+            if time.monotonic() >= runtime.deadline:
+                break
+            state["pending_call"] = call
+            save()
+            self.output(f"[tool] {call['function']['name']}")
+            self.session.event("tool_started", id=call["id"], name=call["function"]["name"],
+                               arguments=runtime.redact(call["function"]["arguments"]))
+            tool_start = time.monotonic()
+            try:
+                args = json.loads(call["function"]["arguments"])
+                if isinstance(args, dict) and "__discarded_oversized_arguments__" in args:
+                    raise ValueError(
+                        f"Your {call['function']['name']} arguments were {args['__discarded_oversized_arguments__']} "
+                        "characters (runaway repetition) and were discarded; nothing was changed. Retry with "
+                        "compact arguments: one page per call; for a table send the complete 'rows' list once, "
+                        "or rewrite that page with write_file.")
+                result = runtime.execute(call["function"]["name"], args)
+            except (json.JSONDecodeError, TypeError) as exc:
+                result = {"ok": False, "error": f"Invalid JSON arguments: {exc}"}
+            except ValueError as exc:
+                result = {"ok": False, "error": str(exc)}
+            result = runtime.redact(result)
+            content = self._tool_content(result, call["id"], tool=call["function"]["name"])
+            state["messages"].append({"role": "tool", "tool_call_id": call["id"], "content": content})
+            state["pending_call"] = None
+            state["recent_tools"] = (state["recent_tools"] + [{"name": call["function"]["name"], "result": json.dumps(result, ensure_ascii=False)[:1200]}])[-12:]
+            self.session.event("tool_finished", id=call["id"], name=call["function"]["name"],
+                               duration_seconds=time.monotonic() - tool_start, result=result)
+            if state["status"].startswith("completed"):
+                for rest in pending[pending.index(call) + 1:]:
+                    state["messages"].append({"role": "tool", "tool_call_id": rest["id"], "content": '{"ok":false,"error":"Task already delivered; call skipped"}'})
+                save()
+                return True
+            save()
+        return False
+
+    def _record_model_turn(self, state: dict, message: dict, usage: dict, reason: str | None, model_duration: float, image_count: int) -> None:
+        for item in state["messages"]:
+            if isinstance(item.get("content"), list):
+                for part in item["content"]:
+                    if part.get("type") == "local_image":
+                        path = part["path"]
+                        state["seen_images"][path] = part["sha256"]
+                        part.clear()
+                        part.update(type="text", text=f"Image inspected in previous model call: {path}. Use view_image to reopen if needed.")
+        for call in message.get("tool_calls", []):
+            size = len(call["function"]["arguments"])
+            if size > MAX_TOOL_ARGUMENT_CHARS:
+                call["function"]["arguments"] = json.dumps({"__discarded_oversized_arguments__": size})
+                self.session.event("oversized_tool_call_discarded", turn=state["turns"],
+                                   name=call["function"]["name"], characters=size)
+        state["messages"].append(message)
+        state["usage"].append(usage)
+        tokens = usage.get("total_tokens")
+        if tokens is None and all(isinstance(usage.get(k), int) for k in ("prompt_tokens", "completion_tokens")):
+            tokens = usage["prompt_tokens"] + usage["completion_tokens"]
+        if isinstance(tokens, int) and tokens >= 0:
+            state["known_tokens"] += tokens
+            state["unknown_usage_calls"] -= 1
+        self.session.event("model_response", turn=state["turns"], usage=usage, finish_reason=reason,
+                           duration_seconds=model_duration, image_count=image_count)
+        if message.get("content"):
+            self.output(message["content"])
+        if not message.get("tool_calls"):
+            state["messages"].append({"role": "user", "content": "The task is still open. Continue using tools, or call deliver when the artifact and required evidence are ready. If blocked, persist the exact blocker in update_notes."})
+
+    def _run(self, task, inputs, edit_scope) -> dict:
         if task is None:
             state = self.session.load()
             if state["status"].startswith("completed"):
@@ -278,14 +348,13 @@ class Agent:
         previously_elapsed = state["elapsed_seconds"]
         runtime.deadline = start + max(0, self.config.max_seconds - previously_elapsed)
 
-        def save():
+        def save() -> None:
             state["elapsed_seconds"] = previously_elapsed + time.monotonic() - start
             self.session.save(state)
 
-        # If a process died after a tool started, its side effect is unknown. Never replay it.
         if state.get("pending_call"):
-            pending = state["pending_call"]
-            state["messages"].append({"role": "tool", "tool_call_id": pending["id"],
+            pending_call = state["pending_call"]
+            state["messages"].append({"role": "tool", "tool_call_id": pending_call["id"],
                                       "content": json.dumps({"ok": False, "error": "Interrupted during tool execution. Side effects unknown; inspect files before retrying."})})
             state["pending_call"] = None
         save()
@@ -295,46 +364,10 @@ class Agent:
                     state["status"] = "budget_exhausted"
                     state["stop_reason"] = "wall_time"
                     break
-                # Resume unexecuted calls from a saved assistant message before another request.
                 pending = self._unanswered_calls(state["messages"])
                 if pending:
-                    for call in pending:
-                        if time.monotonic() >= runtime.deadline:
-                            break
-                        state["pending_call"] = call
-                        save()
-                        self.output(f"[tool] {call['function']['name']}")
-                        self.session.event("tool_started", id=call["id"], name=call["function"]["name"],
-                                           arguments=runtime.redact(call["function"]["arguments"]))
-                        tool_start = time.monotonic()
-                        try:
-                            args = json.loads(call["function"]["arguments"])
-                            if isinstance(args, dict) and "__discarded_oversized_arguments__" in args:
-                                raise ValueError(
-                                    f"Your {call['function']['name']} arguments were {args['__discarded_oversized_arguments__']} "
-                                    "characters (runaway repetition) and were discarded; nothing was changed. Retry with "
-                                    "compact arguments: one page per call; for a table send the complete 'rows' list once, "
-                                    "or rewrite that page with write_file.")
-                            result = runtime.execute(call["function"]["name"], args)
-                        except (json.JSONDecodeError, TypeError) as exc:
-                            result = {"ok": False, "error": f"Invalid JSON arguments: {exc}"}
-                        except ValueError as exc:
-                            result = {"ok": False, "error": str(exc)}
-                        result = runtime.redact(result)
-                        content = self._tool_content(result, call["id"], tool=call["function"]["name"])
-                        state["messages"].append({"role": "tool", "tool_call_id": call["id"],
-                                                  "content": content})
-                        state["pending_call"] = None
-                        state["recent_tools"] = (state["recent_tools"] + [{"name": call["function"]["name"], "result": json.dumps(result, ensure_ascii=False)[:1200]}])[-12:]
-                        self.session.event("tool_finished", id=call["id"], name=call["function"]["name"],
-                                           duration_seconds=time.monotonic() - tool_start, result=result)
-                        if state["status"].startswith("completed"):
-                            # Remaining calls are never executed after delivery.
-                            for rest in pending[pending.index(call) + 1:]:
-                                state["messages"].append({"role": "tool", "tool_call_id": rest["id"], "content": '{"ok":false,"error":"Task already delivered; call skipped"}'})
-                            save()
-                            return state
-                        save()
+                    if self._execute_pending_calls(pending, state, runtime, save):
+                        return state
                     continue
                 sync_generation(self.workspace, state)
                 state["messages"][0] = {"role": "system", "content": system_prompt(state) + "\nSkill catalog:\n" + json.dumps(self.skills.catalog(), ensure_ascii=False)}
@@ -374,7 +407,6 @@ class Agent:
                     failures = state.get("consecutive_model_failures", 0) + 1
                     state["consecutive_model_failures"] = failures
                     if retryable and failures <= MAX_CONSECUTIVE_MODEL_FAILURES and runtime.deadline - time.monotonic() > 60:
-                        # v1.2 replay c5: one 600 s gateway stall failed the whole task after 25 good turns.
                         save()
                         continue
                     raise
@@ -383,44 +415,7 @@ class Agent:
                                        duration_seconds=time.monotonic() - model_start, image_count=len(request_images))
                     raise
                 state["consecutive_model_failures"] = 0
-                model_duration = time.monotonic() - model_start
-                # A successful response establishes that these image bytes were submitted.
-                for item in state["messages"]:
-                    if isinstance(item.get("content"), list):
-                        for part in item["content"]:
-                            if part.get("type") == "local_image":
-                                state["seen_images"][part["path"]] = part["sha256"]
-                # Images have served this observation. Archive attachment bytes from the active
-                # context so subsequent text-only repair turns don't repeatedly pay image tokens.
-                for item in state["messages"]:
-                    if isinstance(item.get("content"), list):
-                        for part in item["content"]:
-                            if part.get("type") == "local_image":
-                                path = part["path"]
-                                part.clear()
-                                part.update(type="text", text=f"Image inspected in previous model call: {path}. Use view_image to reopen if needed.")
-                for call in message.get("tool_calls", []):
-                    size = len(call["function"]["arguments"])
-                    if size > MAX_TOOL_ARGUMENT_CHARS:
-                        # Degenerate repetition (v1.2 replay: 180 KB of '____' in one patch). Keeping it would
-                        # exceed context_chars on its own and end the task; discard it and let the model retry.
-                        call["function"]["arguments"] = json.dumps({"__discarded_oversized_arguments__": size})
-                        self.session.event("oversized_tool_call_discarded", turn=state["turns"],
-                                           name=call["function"]["name"], characters=size)
-                state["messages"].append(message)
-                state["usage"].append(usage)
-                tokens = usage.get("total_tokens")
-                if tokens is None and all(isinstance(usage.get(k), int) for k in ("prompt_tokens", "completion_tokens")):
-                    tokens = usage["prompt_tokens"] + usage["completion_tokens"]
-                if isinstance(tokens, int) and tokens >= 0:
-                    state["known_tokens"] += tokens
-                    state["unknown_usage_calls"] -= 1
-                self.session.event("model_response", turn=state["turns"], usage=usage, finish_reason=reason,
-                                   duration_seconds=model_duration, image_count=len(request_images))
-                if message.get("content"):
-                    self.output(message["content"])
-                if not message.get("tool_calls"):
-                    state["messages"].append({"role": "user", "content": "The task is still open. Continue using tools, or call deliver when the artifact and required evidence are ready. If blocked, persist the exact blocker in update_notes."})
+                self._record_model_turn(state, message, usage, reason, time.monotonic() - model_start, len(request_images))
                 save()
         except KeyboardInterrupt:
             state["status"] = "interrupted"
@@ -435,7 +430,7 @@ class Agent:
         return state
 
     @staticmethod
-    def _archive_written_content(state):
+    def _archive_written_content(state) -> None:
         """Files are the durable source of truth; don't repeatedly send entire prior writes.
 
         The two most recent assistant turns keep their write contents verbatim. Archiving the write
@@ -487,7 +482,7 @@ class Agent:
             state["messages"] = [m for i, m in enumerate(messages) if i not in dropped]
 
     @staticmethod
-    def _unanswered_calls(messages):
+    def _unanswered_calls(messages) -> Any:
         for index in range(len(messages) - 1, -1, -1):
             message = messages[index]
             if message["role"] == "assistant":
@@ -496,7 +491,7 @@ class Agent:
         return []
 
     @staticmethod
-    def _attach_images(state):
+    def _attach_images(state) -> None:
         if state["queued_images"]:
             state["messages"].append({"role": "user", "content": [
                 {"type": "text", "text": "Requested images follow. Review the actual image content before recording a verdict."},
@@ -549,7 +544,7 @@ class Agent:
             snap.append(entry)
         return snap
 
-    def _compact(self, state):
+    def _compact(self, state) -> None:
         messages = state["messages"]
         if len(json.dumps(messages, ensure_ascii=False)) < self.config.context_chars:
             return

@@ -1,6 +1,7 @@
-"""Shrink merged pages must keep the absorbed page's structure (11-07: Kimi case18 vs 1.8 cafe 12->6)."""
-from pathlib import Path
+"""Shrink merged pages must keep the absorbed page's structure (12->6 merge layout preservation)."""
 import sys
+from pathlib import Path
+from typing import Any
 
 from pptx import Presentation
 from pptx.util import Pt
@@ -15,13 +16,13 @@ ROWS = [["岗位", "人数", "核心职责"], ["店长", "1", "排班、订货�
         ["烘焙 / 轻食", "1", "备货、加热、报损记录"], ["兼职", "1", "引导、收台与外带交付"]]
 
 
-def _deck():
+def _deck() -> Any:
     deck = Presentation()
     deck.slide_width, deck.slide_height = Pt(960), Pt(540)
     return deck
 
 
-def _box(slide, x, y, w, h, text):
+def _box(slide, x, y, w, h, text) -> None:
     frame = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(w), Pt(h)).text_frame
     lines = text.split("\n")
     frame.text = lines[0]
@@ -29,7 +30,7 @@ def _box(slide, x, y, w, h, text):
         frame.add_paragraph().text = line
 
 
-def _original(path):
+def _original(path) -> None:
     deck = _deck()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     _box(slide, 48, 52, 820, 44, "顾客旅程：六个顺序节点")
@@ -44,7 +45,7 @@ def _original(path):
     deck.save(path)
 
 
-def _output(path, flatten):
+def _output(path, flatten) -> None:
     deck = _deck()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     _box(slide, 48, 52, 820, 44, "24 个核心 SKU 支撑六个顾客节点")
@@ -61,13 +62,13 @@ def _output(path, flatten):
     deck.save(path)
 
 
-def test_labels_skip_numbering_and_split_segments():
+def test_labels_skip_numbering_and_split_segments() -> None:
     assert item_label("01\n看到门店\n橱窗 / 社群") == "看到门店"
     assert item_label("早餐外带｜目标 35 单") == "早餐外带"
     assert item_label("07:30–10:30") == ""
 
 
-def test_nodes_and_table_pasted_into_one_text_box_are_flagged(tmp_path):
+def test_nodes_and_table_pasted_into_one_text_box_are_flagged(tmp_path) -> None:
     _original(tmp_path / "orig.pptx")
     _output(tmp_path / "bad.pptx", flatten=True)
     issues = structure_issues(tmp_path / "orig.pptx", tmp_path / "bad.pptx")
@@ -77,15 +78,16 @@ def test_nodes_and_table_pasted_into_one_text_box_are_flagged(tmp_path):
     assert "copy_of 'p1:" in next(i for i in issues if i["kind"] == "nodes")["hint"]
 
 
-def test_kept_structure_and_short_list_lines_pass(tmp_path):
+def test_kept_structure_and_short_list_lines_pass(tmp_path) -> None:
     _original(tmp_path / "orig.pptx")
     _output(tmp_path / "good.pptx", flatten=False)
     assert structure_issues(tmp_path / "orig.pptx", tmp_path / "good.pptx") == []
     assert structure_issues(tmp_path / "orig.pptx", tmp_path / "orig.pptx") == []
 
 
-def test_merged_page_is_the_deck_chrome_with_one_title_placeholder(tmp_path):
+def test_merged_page_is_the_deck_chrome_with_one_title_placeholder(tmp_path) -> None:
     import yaml
+
     from ppt_agent.edit_ops import assemble_pages
     from ppt_agent.pptd_backend.convert import convert_pptx
     _original(tmp_path / "orig.pptx")
@@ -100,7 +102,7 @@ def test_merged_page_is_the_deck_chrome_with_one_title_placeholder(tmp_path):
     assert page["merged_from"] == [1, 2] and page["layoutFrom"] == 1
 
 
-def test_merged_page_without_a_title_does_not_crash(tmp_path):
+def test_merged_page_without_a_title_does_not_crash(tmp_path) -> None:
     from ppt_agent.shrink_compose import compose_merged_page
     page = {"elements": [{"elementId": "bg", "elementType": "shape", "bounds": [0, 0, 960, 540]},
                          {"elementId": "logo", "elementType": "image", "bounds": [900, 500, 40, 30]}]}

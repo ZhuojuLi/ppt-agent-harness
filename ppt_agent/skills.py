@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import yaml
-
 
 BUILTIN_SKILLS = Path(__file__).parent / "skills"
 
 
 class SkillRegistry:
-    def __init__(self, directories=()):
+    def __init__(self, directories=()) -> None:
         self.entries = {}
         for directory in [BUILTIN_SKILLS, *map(Path, directories)]:
             if not directory.is_dir():
@@ -27,10 +27,10 @@ class SkillRegistry:
                     raise ValueError(f"Duplicate skill: {name}")
                 self.entries[name] = {"name": name, "description": meta["description"], "root": file.parent.resolve()}
 
-    def catalog(self):
+    def catalog(self) -> list[Any]:
         return [{"name": e["name"], "description": e["description"], "path": str(e["root"])} for e in self.entries.values()]
 
-    def read(self, name, resource="SKILL.md"):
+    def read(self, name, resource="SKILL.md") -> dict[str, Any]:
         root = self.entries[name]["root"]
         file = (root / resource).resolve()
         if not file.exists() and (root / "references" / resource).exists():

@@ -1,9 +1,9 @@
 """Shrink: merged pages must keep the structure of what they absorbed (product decision 11-07).
 
-Kimi shrinks a deck by re-composing every merged page in the original style: one title covering both topics,
+Deck shrinking re-composes every merged page in the original style: one title covering both topics,
 and each topic keeps its own structure (table, node cards, timeline, dark panel) with fewer, shorter items.
 1.8 kept one original page as it was and pasted the other page's table/nodes/timeline into one text box as
-"A → B → C" or "W1 …; W2 …" lines (cafe 12->6: 7 boxes of 80+ characters vs Kimi 1).
+"A → B → C" or "W1 …; W2 …" lines (cafe 12->6: 7 boxes of 80+ characters vs 1 in clean merges).
 
 structure_issues finds, for every original structure (a table, or 3+ same-size text boxes in a row or column:
 nodes, cards, checklist rows), the output text frame that now carries its items. When 3+ items sit in one
@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Any
 
 LABEL_CHARS = 4          # item label = first 4 meaningful characters of its first segment
 MIN_ITEMS = 3            # a structure has at least 3 items; flattening = 3+ of them in one text frame
 LIST_LINE_CHARS = 30     # one item per short line is a list (fine); longer lines read as a text block
-INLINE_CHARS = 40        # "房租 2.2｜人工 3.4｜水电 0.5" is a compact figure line (Kimi); "A（…）→ B（…）→ …" over 40 is not
+INLINE_CHARS = 40        # "房租 2.2｜人工 3.4｜水电 0.5" is a compact figure line (compact figure line); "A（…）→ B（…）→ …" over 40 is not
 SIZE_TOLERANCE = 0.12    # same-size boxes: width and height within 12%
 ALIGN = 6.0              # same row / column: top or left edge within 6pt
 NUMBERING = re.compile(r"^[\s\d０-９①-⑩一二三四五六七八九十.、·:：()（）/|｜—\-□✓√]+")
@@ -61,7 +62,7 @@ def _hit(signature, text: str) -> bool:
     return bool(label) and label in text and (len(label) >= 3 or second is None or second in text)
 
 
-def _shapes(shapes):
+def _shapes(shapes) -> Any:
     for shape in shapes:
         if str(shape.shape_type).startswith("GROUP"):
             yield from _shapes(shape.shapes)
@@ -69,7 +70,7 @@ def _shapes(shapes):
             yield shape
 
 
-def _pages(path: Path):
+def _pages(path: Path) -> Any:
     """Per slide: text frames [{name, box, text, paragraphs}] and tables [{name, rows: [[cell text]]}]."""
     from pptx import Presentation
     pages = []
@@ -87,7 +88,7 @@ def _pages(path: Path):
     return pages
 
 
-def _same_size(a, b):
+def _same_size(a, b) -> bool:
     return (abs(a[2] - b[2]) <= SIZE_TOLERANCE * max(a[2], b[2]) and
             abs(a[3] - b[3]) <= SIZE_TOLERANCE * max(a[3], b[3]))
 
@@ -122,7 +123,7 @@ def structures(page: dict) -> list[dict]:
     return found
 
 
-def _carrier(frame: dict, signatures: list):
+def _carrier(frame: dict, signatures: list) -> Any:
     """How one text frame holds a structure's items: inline (2+ items in one long paragraph) or as long lines."""
     text = normalized(frame["text"])
     hits = [s for s in signatures if _hit(s, text)]
@@ -177,7 +178,7 @@ def structure_issues(original: Path, edited: Path) -> list[dict]:
 # 11-08 user decision: shrink content is the model's to re-compose; acceptance is visual. What must survive is
 # what a reader sees as material, not wording: every content picture and every chart with its data; a table
 # that stays a table keeps its figures. 11-09: a table restated as a chart/sentence/summary row is allowed
-# (table_lost is a note with content_found; opt54b + Kimi: every "lost" table's content was still there).
+# (table_lost is a note with content_found; empirical audit: every "lost" table's content was still there).
 IMAGE_MIN_SIDE = 0.8     # inches; card icons (0.3-0.6") and small logos are decoration
 BACKGROUND_SHARE = 0.85  # a picture covering most of the slide is a background
 TABLE_MIN_ROWS = 2       # data rows; a one-row strip is layout, not a table
@@ -275,8 +276,9 @@ def kept_visual_issues(original: Path, edited: Path, omitted: set[str] = frozens
 
 def _restated_share(table: list[list[str]], after: dict) -> float:
     """Share of a table's cells still recognisable anywhere in the output (verbatim or condensed): a table that
-    became a chart, a summary row or a sentence keeps most of it (opt54b cafe8: 47-93%, Kimi case18: 60%)."""
-    from .content_map import _contained, normalized as plain, visible
+    became a chart, a summary row or a sentence keeps most of it (typical structured merges retain 47-93%)."""
+    from .content_map import _contained, visible
+    from .content_map import normalized as plain
     pages = [visible(s) for s in after["slides"]]
     deck = "".join(pages)
     cells = [plain(c) for row in table for c in row if len(plain(c)) >= 2]

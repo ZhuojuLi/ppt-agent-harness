@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from .audit import run_audit
 from .common import ROOT, load_document, new_run_id, write_json
@@ -96,7 +97,7 @@ def main(argv=None) -> int:
     return 0
 
 
-def _exit(report):
+def _exit(report) -> Any:
     if report["audit_status"] == "error" or any(c["verdict"] == "error" for c in report["checks"]):
         return 2
     if report["summary"]["critical_failures"] or report["summary"]["decision"] == "needs_revision":

@@ -1,24 +1,25 @@
 """Rewrites must follow content when it moves (opt26b cafe_shrink: lines auto-registered to one long paragraph kept
 reporting replacement_not_found after the paragraph was split into a table, even where the original line was back
 verbatim). Real loss must still be reported."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import yaml
 from pptx import Presentation
 from pptx.util import Inches
-import yaml
+from test_edit_routes import _legacy_merge, _runtime
 
 from ppt_agent.pptd_backend.convert import convert_pptx
-from test_edit_routes import _runtime, _legacy_merge
 
 A = "早班07:00—15:00负责开店备料与早高峰出品"
 B = "晚班13:00—21:00负责晚高峰与闭店清洁盘点"
 
 
-def _setup(tmp_path):
+def _setup(tmp_path) -> Any:
     deck = Presentation()
     for title in ("排班安排", "附页"):
         slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -37,12 +38,12 @@ def _setup(tmp_path):
     return runtime, state, body
 
 
-def _issues(runtime):
+def _issues(runtime) -> list[Any]:
     rendered = runtime.execute("render_pptd", {"path": "d2"})
     return [(i["code"], i.get("source") or i.get("value")) for i in rendered["content_check"]["issues"]]
 
 
-def test_auto_rewrite_binds_to_the_matching_line_not_the_whole_paragraph(tmp_path):
+def test_auto_rewrite_binds_to_the_matching_line_not_the_whole_paragraph(tmp_path) -> None:
     runtime, state, body = _setup(tmp_path)
     runtime.execute("patch_pptd", {"path": "d2", "page": 1, "updates": [
         {"elementId": body, "content": {"text": "排班：\n早班07:00—15:00开店备料\n晚班13:00—21:00闭店盘点"}}]})
@@ -50,7 +51,7 @@ def test_auto_rewrite_binds_to_the_matching_line_not_the_whole_paragraph(tmp_pat
     assert replacements == {"早班07:00—15:00开店备料", "晚班13:00—21:00闭店盘点"}
 
 
-def test_content_moved_into_a_table_verbatim_is_retained(tmp_path):
+def test_content_moved_into_a_table_verbatim_is_retained(tmp_path) -> None:
     runtime, state, body = _setup(tmp_path)
     runtime.execute("patch_pptd", {"path": "d2", "page": 1, "updates": [
         {"elementId": body, "content": {"text": "排班：早班开店备料；晚班闭店盘点（07:00—15:00/13:00—21:00）"}}]})
@@ -63,7 +64,7 @@ def test_content_moved_into_a_table_verbatim_is_retained(tmp_path):
     assert _issues(runtime) == []
 
 
-def test_content_moved_into_a_table_reworded_is_registered_to_its_cell(tmp_path):
+def test_content_moved_into_a_table_reworded_is_registered_to_its_cell(tmp_path) -> None:
     runtime, state, body = _setup(tmp_path)
     runtime.execute("patch_pptd", {"path": "d2", "page": 1, "updates": [
         {"elementId": body, "delete": True},
@@ -73,7 +74,7 @@ def test_content_moved_into_a_table_reworded_is_registered_to_its_cell(tmp_path)
     assert _issues(runtime) == []
 
 
-def test_deleting_the_rewrite_home_reports_real_loss(tmp_path):
+def test_deleting_the_rewrite_home_reports_real_loss(tmp_path) -> None:
     runtime, state, body = _setup(tmp_path)
     runtime.execute("patch_pptd", {"path": "d2", "page": 1, "updates": [
         {"elementId": body, "content": {"text": "早班07:00—15:00开店备料；晚班13:00—21:00闭店盘点"}}]})
@@ -87,11 +88,11 @@ def test_deleting_the_rewrite_home_reports_real_loss(tmp_path):
     assert rendered["issues"] == [] and len(rendered["topics_not_found"]) == 1
 
 
-def test_verbatim_original_beats_a_stale_manual_rewrite(tmp_path):
+def test_verbatim_original_beats_a_stale_manual_rewrite(tmp_path) -> None:
     from ppt_agent.content_map import compare_mapped, inventory
     from ppt_agent.presentation import inspect_deck
 
-    def deck(path, lines):
+    def deck(path, lines) -> Any:
         d = Presentation()
         slide = d.slides.add_slide(d.slide_layouts[6])
         for k, text in enumerate(lines):

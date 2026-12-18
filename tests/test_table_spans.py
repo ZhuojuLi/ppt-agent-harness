@@ -1,8 +1,9 @@
 """Merged table cells preserve their grid, visible text and native PPTX spans."""
 import copy
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -18,13 +19,13 @@ from ppt_agent.pptd_backend.pptd import _check_table, load_project, normalize_ta
 from ppt_agent.pptd_backend.render import _table, render
 
 
-def _element():
+def _element() -> dict[str, Any]:
     return {"elementType": "table", "elementId": "table", "bounds": [30, 30, 600, 240],
             "columnWidths": [0.25] * 4, "rowHeights": [0.25] * 4,
             "rows": [[{"text": ""} for _ in range(4)] for _ in range(4)]}
 
 
-def test_span_defaults_leave_unmerged_cells_and_output_unchanged():
+def test_span_defaults_leave_unmerged_cells_and_output_unchanged() -> None:
     element = _element()
     element["rows"][0][0]["text"] = "未合并"
     original = copy.deepcopy(element)
@@ -33,7 +34,7 @@ def test_span_defaults_leave_unmerged_cells_and_output_unchanged():
     assert element == original
     assert not _check_table(normalized, 1)
 
-    def native_xml(source):
+    def native_xml(source) -> Any:
         deck = Presentation()
         slide = deck.slides.add_slide(deck.slide_layouts[6])
         _table(slide, source, SimpleNamespace(manifest={"theme": {}}))
@@ -49,7 +50,7 @@ def test_span_defaults_leave_unmerged_cells_and_output_unchanged():
 @pytest.mark.parametrize("key,value", [("rowSpan", 0), ("colSpan", -1),
                                         ("rowSpan", 1.5), ("colSpan", True),
                                         ("rowSpan", "2")])
-def test_invalid_span_size_is_reported(key, value):
+def test_invalid_span_size_is_reported(key, value) -> None:
     element = _element()
     element["rows"][0][0][key] = value
     issues = _check_table(normalize_table(element), 3)
@@ -57,7 +58,7 @@ def test_invalid_span_size_is_reported(key, value):
                for i in issues)
 
 
-def test_spans_reject_out_of_bounds_overlap_and_covered_text():
+def test_spans_reject_out_of_bounds_overlap_and_covered_text() -> None:
     element = _element()
     element["rows"][3][3]["rowSpan"] = 2
     assert any(i["code"] == "table_span_bounds" for i in _check_table(element, 1))
@@ -75,7 +76,7 @@ def test_spans_reject_out_of_bounds_overlap_and_covered_text():
     assert any(i["code"] == "table_span_content" for i in _check_table(element, 1))
 
 
-def test_native_render_merges_before_text_without_appending_blank_paragraphs():
+def test_native_render_merges_before_text_without_appending_blank_paragraphs() -> None:
     element = _element()
     origin = element["rows"][0][0]
     origin.update(text="W1\n预热", rowSpan=2, colSpan=2, fontSize=16,
@@ -103,7 +104,7 @@ def test_native_render_merges_before_text_without_appending_blank_paragraphs():
     assert table.cell(2, 0).span_height == 2
 
 
-def test_import_and_roundtrip_vertical_horizontal_and_rectangular_merges(tmp_path):
+def test_import_and_roundtrip_vertical_horizontal_and_rectangular_merges(tmp_path) -> None:
     source = Presentation()
     slide = source.slides.add_slide(source.slide_layouts[6])
     table = slide.shapes.add_table(4, 4, Inches(1), Inches(1), Inches(7), Inches(4)).table

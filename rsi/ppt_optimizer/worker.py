@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import sys
 import traceback
+from pathlib import Path
+from typing import Any
 
 
-def main():
+def main() -> Any:
     operation, job_path = sys.argv[1:]
     job = json.loads(Path(job_path).read_text())
     sys.path.insert(0, job["runtime"])
@@ -19,8 +20,8 @@ def main():
                 import ppt_agent.agent
                 result = {"status": "imported", "producer": "ppt_agent", "agent_module": ppt_agent.agent.__file__}
             else:
-                import agent.freeform
                 import agent.edit_agent
+                import agent.freeform
                 result = {"status": "imported", "freeform_module": agent.freeform.__file__, "edit_module": agent.edit_agent.__file__}
         elif operation == "propose":
             from ppt_optimizer.proposer import propose

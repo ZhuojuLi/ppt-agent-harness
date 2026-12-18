@@ -1,20 +1,19 @@
 """Edit-mode table patches must take effect or be refused (opt26b cafe_shrink: table:{rows}, content.fontSize and
 colWidths all returned ok=True while the exported table stayed 9pt; the model then fought a correct font gate)."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pptx import Presentation
-from pptx.util import Inches
 import yaml
-
-from ppt_agent.pptd_backend.convert import convert_pptx
 from test_edit_routes import _merge_deck, _runtime
 
+from ppt_agent.pptd_backend.convert import convert_pptx
 
-def _table_page(tmp_path):
+
+def _table_page(tmp_path) -> Any:
     runtime, state = _runtime(tmp_path, _merge_deck(tmp_path / "src.pptx"))
     runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "shrink", "target_pages": 1, "reason": "2→1"})
     convert_pptx(tmp_path / "inputs" / "reference.pptx", tmp_path / "deck")
@@ -27,13 +26,13 @@ def _table_page(tmp_path):
     return runtime
 
 
-def _sizes(tmp_path):
+def _sizes(tmp_path) -> Any:
     page = yaml.safe_load((tmp_path / "d2" / "pages" / "01.page").read_text(encoding="utf-8"))
     table = next(e for e in page["elements"] if e["elementId"] == "tb")
     return sorted({c.get("fontSize") for row in table["rows"] for c in row}), table
 
 
-def test_nested_table_rows_and_aliases_are_applied(tmp_path):
+def test_nested_table_rows_and_aliases_are_applied(tmp_path) -> None:
     runtime = _table_page(tmp_path)
     rows14 = [[{"text": "项", "fontSize": 14}, {"text": "值", "fontSize": 14}],
               [{"text": "客单", "fontSize": 14}, {"text": "32元", "fontSize": 14}]]
@@ -46,7 +45,7 @@ def test_nested_table_rows_and_aliases_are_applied(tmp_path):
     assert out["normalized"]
 
 
-def test_ineffective_table_content_is_refused_with_effective_sizes(tmp_path):
+def test_ineffective_table_content_is_refused_with_effective_sizes(tmp_path) -> None:
     runtime = _table_page(tmp_path)
     out = runtime.execute("patch_pptd", {"path": "d2", "page": 1, "updates": [
         {"elementId": "tb", "content": {"fontSize": 14}}]})
@@ -54,7 +53,7 @@ def test_ineffective_table_content_is_refused_with_effective_sizes(tmp_path):
     assert _sizes(tmp_path)[0] == [9]                    # nothing half-applied
 
 
-def test_documented_cell_style_dict_is_flattened(tmp_path):
+def test_documented_cell_style_dict_is_flattened(tmp_path) -> None:
     runtime = _table_page(tmp_path)
     out = runtime.execute("patch_pptd", {"path": "d2", "page": 1, "updates": [{"elementId": "tb", "rows": [
         [{"text": "项", "style": {"fontSize": 16}}, {"text": "值", "style": {"fontSize": 16}}],
@@ -64,7 +63,7 @@ def test_documented_cell_style_dict_is_flattened(tmp_path):
     assert sizes == [14, 16] and all("style" not in c for row in table["rows"] for c in row)
 
 
-def test_new_table_created_with_nested_keys_is_clean(tmp_path):
+def test_new_table_created_with_nested_keys_is_clean(tmp_path) -> None:
     runtime = _table_page(tmp_path)
     out = runtime.execute("patch_pptd", {"path": "d2", "page": 1, "updates": [
         {"elementId": "tb2", "elementType": "table", "bounds": [400, 380, 300, 80],
@@ -77,7 +76,7 @@ def test_new_table_created_with_nested_keys_is_clean(tmp_path):
     assert runtime.execute("render_pptd", {"path": "d2"})["ok"]
 
 
-def test_ratios_off_by_rounding_are_rescaled(tmp_path):
+def test_ratios_off_by_rounding_are_rescaled(tmp_path) -> None:
     runtime = _table_page(tmp_path)
     out = runtime.execute("patch_pptd", {"path": "d2", "page": 1, "updates": [
         {"elementId": "tb", "table": {"rowHeights": [0.45, 0.52]}}]})

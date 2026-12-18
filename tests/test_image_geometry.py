@@ -1,8 +1,10 @@
 """Imported rounded photographs retain their mask, adjustment, crop and transform."""
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
+import pytest
 from lxml import etree
 from PIL import Image
 from pptx import Presentation
@@ -10,7 +12,6 @@ from pptx.dml.color import RGBColor
 from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
-import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 from ppt_agent.pptd_backend.convert import convert_pptx
@@ -18,7 +19,7 @@ from ppt_agent.pptd_backend.pptd import load_project
 from ppt_agent.pptd_backend.render import _image, render
 
 
-def _source(tmp_path):
+def _source(tmp_path) -> Any:
     photo = tmp_path / "photo.png"; Image.new("RGB", (400, 240), "#325C90").save(photo)
     deck = Presentation(); deck.slide_width, deck.slide_height = Pt(960), Pt(540)
     slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -34,7 +35,7 @@ def _source(tmp_path):
     return photo, picture
 
 
-def test_roundtrip_rounded_photo_preserves_native_mask_crop_flip_and_blob(tmp_path):
+def test_roundtrip_rounded_photo_preserves_native_mask_crop_flip_and_blob(tmp_path) -> None:
     _, original = _source(tmp_path)
     result = convert_pptx(tmp_path / "source.pptx", tmp_path / "deck")
     assert not result["drops"]
@@ -55,7 +56,7 @@ def test_roundtrip_rounded_photo_preserves_native_mask_crop_flip_and_blob(tmp_pa
 
 
 @pytest.mark.parametrize("mode", ["fill", "contain", "cover", "crop"])
-def test_default_image_output_is_unchanged_and_geometry_applies_to_every_fit_path(tmp_path, mode):
+def test_default_image_output_is_unchanged_and_geometry_applies_to_every_fit_path(tmp_path, mode) -> None:
     photo = tmp_path / "photo.png"; Image.new("RGB", (400, 240), "#325C90").save(photo)
     deck = Presentation(); slide = deck.slides.add_slide(deck.slide_layouts[6])
     element = {"src": "photo.png", "bounds": [100, 110, 300, 150], "fit": {"mode": mode}}
@@ -84,7 +85,7 @@ def test_default_image_output_is_unchanged_and_geometry_applies_to_every_fit_pat
     assert [getattr(rounded, "crop_" + side) for side in ("left", "right", "top", "bottom")] == [getattr(regular, "crop_" + side) for side in ("left", "right", "top", "bottom")]
 
 
-def test_default_rect_import_does_not_add_source_geometry(tmp_path):
+def test_default_rect_import_does_not_add_source_geometry(tmp_path) -> None:
     photo = tmp_path / "photo.png"; Image.new("RGB", (400, 240), "#325C90").save(photo)
     deck = Presentation(); slide = deck.slides.add_slide(deck.slide_layouts[6])
     slide.shapes.add_picture(str(photo), Pt(100), Pt(110), Pt(300), Pt(180))
@@ -97,7 +98,7 @@ def test_default_rect_import_does_not_add_source_geometry(tmp_path):
 @pytest.mark.parametrize("geometry", ["<unrelated/>",
     '<a:prstGeom xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/>',
     '<!DOCTYPE x [<!ENTITY leak SYSTEM "file:///etc/passwd">]><a:prstGeom xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">&leak;</a:prstGeom>'])
-def test_external_image_geometry_is_rejected_without_resolving_entities(tmp_path, geometry):
+def test_external_image_geometry_is_rejected_without_resolving_entities(tmp_path, geometry) -> None:
     photo = tmp_path / "photo.png"; Image.new("RGB", (4, 4), "#325C90").save(photo)
     deck = Presentation(); slide = deck.slides.add_slide(deck.slide_layouts[6])
     with pytest.raises(ValueError, match="sourceImageGeometry"):

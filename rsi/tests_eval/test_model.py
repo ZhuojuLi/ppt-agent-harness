@@ -3,9 +3,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-
-from ppt_eval.model import ModelClient
 from ppt_eval.health import ToolProfiler
+from ppt_eval.model import ModelClient
 
 
 @pytest.mark.parametrize("response,raises", [
@@ -15,14 +14,14 @@ from ppt_eval.health import ToolProfiler
     ({"choices": [{"finish_reason": "stop", "message": {"content": None}}]}, True),
     ([], True),
 ])
-def test_http_model_results_fail_explicitly_and_preserve_evidence(tmp_path, monkeypatch, response, raises):
+def test_http_model_results_fail_explicitly_and_preserve_evidence(tmp_path, monkeypatch, response, raises) -> None:
     seen = []
 
     class Handler(BaseHTTPRequestHandler):
-        def log_message(self, *args):
+        def log_message(self, *args) -> None:
             pass
 
-        def do_POST(self):
+        def do_POST(self) -> None:
             seen.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
             self.send_response(200)
             self.send_header("Content-Type", "application/json")

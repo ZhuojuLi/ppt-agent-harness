@@ -12,6 +12,7 @@ trail.py / backtest.py / matrix.py analysis tools on a synthetic service log.
 A fake model is only for regression; real acceptance runs the real model through replay.py.
 """
 from __future__ import annotations
+from typing import Any
 
 import json
 import shutil
@@ -25,17 +26,17 @@ import agent_loop as al  # noqa: E402
 import metrics  # noqa: E402
 
 
-def call(name, args, n=[0]):
+def call(name, args, n=[0]) -> dict[str, Any]:
     n[0] += 1
     return {"id": f"c{n[0]}", "type": "function",
             "function": {"name": name, "arguments": args if isinstance(args, str) else json.dumps(args, ensure_ascii=False)}}
 
 
 class Scripted:
-    def __init__(self, script):
+    def __init__(self, script) -> None:
         self.script, self.requests = list(script), []
 
-    def complete(self, messages, tools):
+    def complete(self, messages, tools) -> Any:
         self.requests.append(messages)
         item = self.script.pop(0)
         if isinstance(item, Exception):
@@ -44,11 +45,36 @@ class Scripted:
             {"prompt_tokens": 100, "completion_tokens": 10}, "stop"
 
 
-def tool_results(state):
+def tool_results(state) -> list[Any]:
     return [json.loads(m["content"]) for m in state["messages"] if m["role"] == "tool"]
 
 
-def main():
+def _reliability_checks(root: Path) -> None:
+    assert abs(metrics.pass_at_k(4, 2, 2) - 5 / 6) < 1e-9 and abs(metrics.pass_pow_k(4, 2, 2) - 1 / 6) < 1e-9
+    assert metrics.pass_pow_k(4, 3, 4) == 0 and metrics.pass_at_k(3, 0, 2) == 0 and metrics.pass_at_k(2, 1, 3) is None
+    rows = [{"label": "A", "case": f"c#{i}", "pass": p, "model_calls": 10, "tokens": 100}
+            for i, p in enumerate([True, True, False, False], 1)]
+    rows += [{"label": "B", "case": f"c#{i}", "pass": p, "model_calls": 5, "tokens": 50}
+             for i, p in enumerate([True, False], 1)]
+    rows += [{"label": "B", "case": "old", "pass": None, "model_calls": 3}]
+    rel = metrics.reliability_summary(rows)
+    a_c = next(r for r in rel["cases"] if r["label"] == "A")
+    assert rel["k"] == 2 and a_c["pass_pow_k"] == 0.167 and a_c["calls_per_success"] == 20.0 and a_c["pass_at_1"] == 0.5
+    assert next(r for r in rel["cases"] if r["case"] == "old")["pass_at_1"] is None
+    run = root / "run"
+    run.mkdir()
+    (run / "metrics.json").write_text(json.dumps(rows))
+    import compare
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        compare.main([str(run), "A", "B"])
+    report = (run / "compare-A-vs-B.md").read_text()
+    assert "| c | ~ 2/4" in report and "~ 1/2" in report and "退步（B 的单次通过率低于 A）：无" in report
+    assert "? 未知/1" in report and "k = 2" in report
+
+
+def main() -> None:
     root = Path(tempfile.mkdtemp(prefix="harness-selftest-"))
     try:
         ws = root / "ws"
@@ -88,7 +114,7 @@ def main():
         a2 = al.Agent(ws2, al.build_demo_tools(ws2), al.SYSTEM_PROMPT, cfg,
                       provider=Scripted([{"calls": [call("write_file", {"path": "x.md", "content": "1"})]}]), output=lambda s: None)
         original = a2.toolbox.tools["write_file"].fn
-        def crash(**kwargs):
+        def crash(**kwargs) -> None:
             raise KeyboardInterrupt
         a2.toolbox.tools["write_file"].fn = crash
         state = a2.start("write x.md")
@@ -101,11 +127,9 @@ def main():
         m2 = metrics.case_metrics(ws2 / ".agent" / "events.jsonl")
         assert m2["interrupted_tools"] == 1 and m2["resumes"] == 1
 
-        # JSON Schema enums are enforced before the tool function runs, and the
-        # runtime-owned .agent directory is not exposed through demo file tools.
         enum_box = al.ToolBox()
         @enum_box.add("pick", "Pick one", {"properties": {"value": {"type": "string", "enum": ["a", "b"]}}, "required": ["value"]})
-        def pick(value):
+        def pick(value: str) -> dict[str, str]:
             return {"value": value}
         assert enum_box.execute("pick", {"value": "c"})["ok"] is False
         assert "one of" in enum_box.execute("pick", {"value": "c"})["error"]
@@ -122,48 +146,22 @@ def main():
         (root / "ws-artifacts" / "out.md").write_text("ok")
         assert finish_box.execute("finish", {"status": "done", "summary": "x",
                                              "artifacts": [str(root / "ws-artifacts" / "out.md")]})["ok"]
-        assert finish_agent.state["result"]["artifacts"] == ["out.md"]      # stored workspace-relative
+        assert finish_agent.state["result"]["artifacts"] == ["out.md"]
 
-        # Subprocess environments the model can influence carry no credentials.
         al.os.environ.setdefault("LLM_API_KEY", "sk-test")
         env = al.clean_env({"EXTRA": "1"})
         assert "LLM_API_KEY" not in env and env["EXTRA"] == "1" and "PATH" in env
 
-        # Bounded: a model that never calls tools stops after two nudges.
         ws3 = root / "ws3"
         a3 = al.Agent(ws3, al.build_demo_tools(ws3), al.SYSTEM_PROMPT, cfg,
                       provider=Scripted([{"text": "hi"}] * 3), output=lambda s: None)
         assert a3.start("chat").get("status") == "no_finish"
 
-        # Large tool results stay valid JSON, keep ok/next, and point to the saved full result.
         big = al.Agent(root / "ws4", al.ToolBox(), "", al.Config(tool_result_chars=400), provider=Scripted([]))
         content = json.loads(big._tool_content("id1", {"ok": True, "next": "do x", "rows": ["y" * 200] * 50}))
         assert content["truncated"] and content["next"] == "do x" and (root / "ws4" / content["full_result_path"]).exists()
 
-        # Reliability: unbiased estimators, one shared k, cost per success counts failed trials,
-        # unknown verdicts are not failures, and compare works per case (never per trial number).
-        assert abs(metrics.pass_at_k(4, 2, 2) - 5 / 6) < 1e-9 and abs(metrics.pass_pow_k(4, 2, 2) - 1 / 6) < 1e-9
-        assert metrics.pass_pow_k(4, 3, 4) == 0 and metrics.pass_at_k(3, 0, 2) == 0 and metrics.pass_at_k(2, 1, 3) is None
-        rows = [{"label": "A", "case": f"c#{i}", "pass": p, "model_calls": 10, "tokens": 100}
-                for i, p in enumerate([True, True, False, False], 1)]
-        rows += [{"label": "B", "case": f"c#{i}", "pass": p, "model_calls": 5, "tokens": 50}
-                 for i, p in enumerate([True, False], 1)]
-        rows += [{"label": "B", "case": "old", "pass": None, "model_calls": 3}]
-        rel = metrics.reliability_summary(rows)
-        a_c = next(r for r in rel["cases"] if r["label"] == "A")
-        assert rel["k"] == 2 and a_c["pass_pow_k"] == 0.167 and a_c["calls_per_success"] == 20.0 and a_c["pass_at_1"] == 0.5
-        assert next(r for r in rel["cases"] if r["case"] == "old")["pass_at_1"] is None
-        run = root / "run"
-        run.mkdir()
-        (run / "metrics.json").write_text(json.dumps(rows))
-        import compare  # noqa: E402
-        import contextlib
-        import io
-        with contextlib.redirect_stdout(io.StringIO()):
-            compare.main([str(run), "A", "B"])
-        report = (run / "compare-A-vs-B.md").read_text()
-        assert "| c | ~ 2/4" in report and "~ 1/2" in report and "退步（B 的单次通过率低于 A）：无" in report
-        assert "? 未知/1" in report and "k = 2" in report
+        _reliability_checks(root)
         iterate_tools(root)
         print("selftest: all checks passed")
     finally:

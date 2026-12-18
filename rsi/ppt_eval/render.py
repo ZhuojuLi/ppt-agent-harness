@@ -4,12 +4,13 @@ import shutil
 import subprocess
 import time
 from pathlib import Path
+from typing import Any
 
 
 def render_deck(deck: Path, output: Path, *, timeout: float = 120, profiler=None) -> dict:
     """Render a copied input with an isolated LibreOffice profile."""
     t0 = time.monotonic()
-    def run(cmd, **kwargs):
+    def run(cmd, **kwargs) -> Any:
         if profiler is None:
             return subprocess.run(cmd, **kwargs)
         return profiler.invoke(f"process.{cmd[0]}", subprocess.run, cmd, **kwargs,

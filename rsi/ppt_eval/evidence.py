@@ -8,6 +8,8 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Any
+
 from yaml import YAMLError
 
 from .common import digest, load_document, norm, result
@@ -19,7 +21,7 @@ def discover_artifacts(deck: Path, case: dict, *, project_roots=()) -> dict:
     root = Path(case.get("artifact_dir", deck.parent)).resolve()
     bundle = {"status": "unavailable", "root": str(root), "inputs": {}, "errors": [], "pages": [], "design": None}
 
-    def read(path):
+    def read(path) -> Any:
         resolved = path.resolve()
         if not resolved.is_relative_to(root) or not resolved.is_file() or resolved.stat().st_size > MAX_FILE_BYTES:
             raise ValueError("附件越界、非文件或超过 2MB")
@@ -86,7 +88,7 @@ def discover_artifacts(deck: Path, case: dict, *, project_roots=()) -> dict:
     return bundle
 
 
-def _native_quote(slide, text):
+def _native_quote(slide, text) -> bool:
     return any(norm(s["text"]) == norm(text) for s in slide["shapes"] if s.get("text"))
 
 
@@ -199,7 +201,7 @@ def collect_evidence(case: dict, deck: dict, bundle: dict) -> tuple[list, dict]:
                     "note": "facts 表示可重复核对的文本关系；词语候选与几何信号不自动等同于质量缺陷。"}
 
 
-def qualify_claims(findings, facts):
+def qualify_claims(findings, facts) -> Any:
     notes = []
     prefixes = {f["page"]: f for f in facts if f["kind"] == "native_design_prefix"}
     for finding in findings:

@@ -1,16 +1,17 @@
 """Selected decorative hues change without altering the rest of the image."""
 import colorsys
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
-from PIL import Image
 import pytest
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 from ppt_agent.image_ops import recolor_image
 
 
-def test_recolor_retains_shading_alpha_and_unselected_pixels(tmp_path):
+def test_recolor_retains_shading_alpha_and_unselected_pixels(tmp_path) -> None:
     colors = [(255, 128, 0, 255), (128, 64, 0, 128), (255, 191, 128, 255),
               (255, 255, 255, 255), (71, 71, 71, 255), (0, 220, 20, 255), (255, 128, 0, 0)]
     source = tmp_path / "orange.png"
@@ -31,7 +32,7 @@ def test_recolor_retains_shading_alpha_and_unselected_pixels(tmp_path):
     assert source.read_bytes() == original_bytes
 
 
-def test_hue_wrap_and_smooth_boundary(tmp_path):
+def test_hue_wrap_and_smooth_boundary(tmp_path) -> None:
     # Orange and magenta sit on opposite sides of red in the circular hue scale.
     hues = [0, 10, 20, 28, 34, 40, 350]
     pixels = [tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h / 360, 1, 1)) for h in hues]
@@ -48,7 +49,7 @@ def test_hue_wrap_and_smooth_boundary(tmp_path):
     assert shifted_hues[2] - hues[2] > shifted_hues[3] - hues[3] > shifted_hues[4] - hues[4] >= 0
 
 
-def test_pale_texture_crossing_saturation_threshold_stays_smooth(tmp_path):
+def test_pale_texture_crossing_saturation_threshold_stays_smooth(tmp_path) -> None:
     # Tiny beige texture variations used to flip between untouched beige and
     # fully blue at S=26, making an otherwise subtle paper texture look noisy.
     colors = [(255, 255 - round(s / 2), 255 - s, 180) for s in range(20, 112)]
@@ -68,7 +69,7 @@ def test_pale_texture_crossing_saturation_threshold_stays_smooth(tmp_path):
     {"source_color": "orange"}, {"target_color": "#888888"}, {"source_color": "#FFFFFF"},
     {"hue_tolerance": 0}, {"hue_tolerance": 100}, {"hue_tolerance": float("nan")},
 ])
-def test_invalid_adjustment_does_not_write(tmp_path, kwargs):
+def test_invalid_adjustment_does_not_write(tmp_path, kwargs) -> None:
     source = tmp_path / "source.png"; Image.new("RGB", (2, 2), "orange").save(source)
     arguments = {"source_color": "#FF8000", "target_color": "#0044FF", **kwargs}
     with pytest.raises(ValueError):
@@ -76,7 +77,7 @@ def test_invalid_adjustment_does_not_write(tmp_path, kwargs):
     assert not (tmp_path / "nested").exists()
 
 
-def test_protects_source_existing_output_and_no_match(tmp_path):
+def test_protects_source_existing_output_and_no_match(tmp_path) -> None:
     source = tmp_path / "green.png"; Image.new("RGB", (2, 2), "#00FF00").save(source)
     original_bytes = source.read_bytes()
     with pytest.raises(ValueError, match="must differ"):
@@ -93,7 +94,7 @@ def test_protects_source_existing_output_and_no_match(tmp_path):
 
 
 @pytest.mark.parametrize("image_format", ["JPEG", "WEBP"])
-def test_static_raster_formats_are_supported(tmp_path, image_format):
+def test_static_raster_formats_are_supported(tmp_path, image_format) -> None:
     source = tmp_path / ("source." + image_format.lower())
     Image.new("RGB", (8, 8), "#FF8000").save(source, format=image_format)
     result = recolor_image(source, tmp_path / "blue.png", "#FF8000", "#0044FF")
@@ -102,7 +103,7 @@ def test_static_raster_formats_are_supported(tmp_path, image_format):
         assert output.format == "PNG" and output.getpixel((0, 0))[2] > 240
 
 
-def test_animated_images_are_rejected(tmp_path):
+def test_animated_images_are_rejected(tmp_path) -> None:
     source = tmp_path / "animated.png"
     Image.new("RGB", (4, 4), "orange").save(source, save_all=True,
         append_images=[Image.new("RGB", (4, 4), "red")], duration=100, loop=0)
@@ -111,11 +112,11 @@ def test_animated_images_are_rejected(tmp_path):
     assert not (tmp_path / "output.png").exists()
 
 
-def test_failed_png_save_keeps_source_and_publishes_nothing(tmp_path, monkeypatch):
+def test_failed_png_save_keeps_source_and_publishes_nothing(tmp_path, monkeypatch) -> None:
     source = tmp_path / "original.jpg"; Image.new("RGB", (8, 8), "#FF8000").save(source)
     original_bytes = source.read_bytes()
 
-    def fail_save(self, stream, **kwargs):
+    def fail_save(self, stream, **kwargs) -> None:
         stream.write(b"partial PNG")
         raise OSError("disk failure")
 
@@ -126,13 +127,13 @@ def test_failed_png_save_keeps_source_and_publishes_nothing(tmp_path, monkeypatc
     assert set(tmp_path.iterdir()) == {source}
 
 
-def test_atomic_install_does_not_overwrite_concurrent_output(tmp_path, monkeypatch):
+def test_atomic_install_does_not_overwrite_concurrent_output(tmp_path, monkeypatch) -> None:
     import ppt_agent.image_ops as image_ops
     source = tmp_path / "source.png"; Image.new("RGB", (8, 8), "#FF8000").save(source)
     target = tmp_path / "new.png"
     original_link = image_ops.os.link
 
-    def racing_link(temporary, output):
+    def racing_link(temporary, output) -> Any:
         target.write_bytes(b"another writer")
         return original_link(temporary, output)
 

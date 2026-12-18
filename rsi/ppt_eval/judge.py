@@ -4,6 +4,7 @@ import base64
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from .common import digest, norm, result
 from .model import ModelClient
@@ -204,7 +205,7 @@ def validate_response(obj: dict, criteria: list[dict], slides: list[dict], sourc
     return checks, findings
 
 
-def validated_bundle(obj, criteria, slides, source, *, visual=False, images=None):
+def validated_bundle(obj, criteria, slides, source, *, visual=False, images=None) -> Any:
     """One bad item's evidence must not invalidate unrelated valid verdicts."""
     rows = obj.get("verdicts")
     if isinstance(rows, dict):
@@ -232,7 +233,7 @@ def validated_bundle(obj, criteria, slides, source, *, visual=False, images=None
     return checks, findings
 
 
-def _payload(case, slides, source, context, criteria, mode):
+def _payload(case, slides, source, context, criteria, mode) -> Any:
     scoped = [{**c, "allowed_pages": [s["page"] for s in slides if not c.get("pages") or s["page"] in c["pages"]]} for c in criteria]
     numbered_source = "\n".join(f"[S{i}] {line}" for i, line in enumerate(source.splitlines(), 1))
     return json.dumps({"mode": mode, "query": case["query"], "scenario": case["scenario"],
@@ -302,9 +303,9 @@ def judge_visual(client: ModelClient, case: dict, deck: dict, pages: list[Path],
         payload = _payload(case, slides, source, context, active, "visual")
         blocks = [{"type": "text", "text": payload + "\n第一张图是全册总览（只用于跨页观察），后面每张图前都有页码标签。只引用本批清晰页的证据。"}]
 
-        def add_image(path: Path, label: str):
-            blocks.append({"type": "text", "text": label})
-            blocks.append({"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()}})
+        def add_image(path: Path, label: str, _blocks: list[dict[str, Any]] = blocks) -> None:
+            _blocks.append({"type": "text", "text": label})
+            _blocks.append({"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()}})
 
         add_image(sheet, "最终稿全册总览")
         for page, path in image_map.items():

@@ -5,9 +5,10 @@ two whole-page 1pt backoffs crossed its original size while a 13pt neighbour
 remained larger. The fitting pass must restore the whole affected family.
 """
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import yaml
 
@@ -16,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 from ppt_agent import fit_text, render_checks, tools
 
 
-def test_failed_enlargement_restores_family_without_shrinking_other_runs(tmp_path, monkeypatch):
+def test_failed_enlargement_restores_family_without_shrinking_other_runs(tmp_path, monkeypatch) -> None:
     project = tmp_path / "deck"
     project.mkdir()
     names = ["01.page", "02.page", "03.page"]
@@ -41,7 +42,7 @@ def test_failed_enlargement_restores_family_without_shrinking_other_runs(tmp_pat
     pdf.touch()
     monkeypatch.setattr(tools, "load_project", lambda path: SimpleNamespace(root=path))
 
-    def lines(_):
+    def lines(_) -> list[Any]:
         current = fit_text.load_pages(project)[1]
         a, b = current[1]["elements"]
         # The real viewer may add a wrapped line when enlarged; the bottom line
@@ -57,7 +58,7 @@ def test_failed_enlargement_restores_family_without_shrinking_other_runs(tmp_pat
     result = {"ok": True, "acceptance": accepted, "render": {"pdf": str(pdf)}}
     rendered_sizes = []
 
-    def render(_):
+    def render(_) -> Any:
         rendered_sizes.append([[fit_text._sizes(e["content"]) for e in page["elements"]]
                                for page in fit_text.load_pages(project)[1]])
         return json.loads(json.dumps(result))
@@ -73,7 +74,7 @@ def test_failed_enlargement_restores_family_without_shrinking_other_runs(tmp_pat
     assert state == {"assemble_source": str(source), "ready_renders": 2}
 
 
-def test_backoff_checks_every_run_and_restores_exact_content(tmp_path):
+def test_backoff_checks_every_run_and_restores_exact_content(tmp_path) -> None:
     """A smaller emphasis run is also protected, not only the body size."""
     page = tmp_path / "01.page"
     original = {"text": "body and emphasis", "fontSize": 14,

@@ -1,19 +1,21 @@
 """Old exports must be rejected when shared project inputs change, including restyles."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
+from test_edit_routes import _deck, _runtime
+
 from ppt_agent.pptd_backend.convert import convert_pptx
 from ppt_agent.pptd_backend.pptd import load_project
 from ppt_agent.presentation import digest
-from test_edit_routes import _deck, _runtime
 
 
-def _mapped_project(tmp_path):
+def _mapped_project(tmp_path) -> Any:
     runtime, state = _runtime(tmp_path, _deck(tmp_path / "src.pptx", pages=4))
     runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "shrink",
                                       "target_pages": 2, "reason": "4→2"})
@@ -34,7 +36,7 @@ def _mapped_project(tmp_path):
 
 @pytest.mark.parametrize("shared_change", ["manifest", "media"])
 @pytest.mark.parametrize("page_also_changed", [False, True])
-def test_shared_changes_block_every_focused_check(tmp_path, shared_change, page_also_changed):
+def test_shared_changes_block_every_focused_check(tmp_path, shared_change, page_also_changed) -> None:
     runtime, _, project, pptx = _mapped_project(tmp_path)
     assert runtime._stale_pages(pptx) == []
     if page_also_changed:
@@ -50,7 +52,7 @@ def test_shared_changes_block_every_focused_check(tmp_path, shared_change, page_
     assert runtime._stale_answer(pptx, source_page=1)["pages_edited_after_export"] == ["deck"]
 
 
-def test_page_only_change_keeps_unrelated_focused_check_valid(tmp_path):
+def test_page_only_change_keeps_unrelated_focused_check_valid(tmp_path) -> None:
     runtime, _, project, pptx = _mapped_project(tmp_path)
     page = project.pages[1][1]
     page.write_text(page.read_text(encoding="utf-8") + "\n# page 2 edited\n", encoding="utf-8")
@@ -59,7 +61,7 @@ def test_page_only_change_keeps_unrelated_focused_check_valid(tmp_path):
     assert runtime._stale_answer(pptx, source_page=3)["pages_edited_after_export"] == [2]
 
 
-def _bind_current_export(runtime, state, project, pptx):
+def _bind_current_export(runtime, state, project, pptx) -> None:
     state["export_revisions"][digest(pptx)] = {
         "project": str(project.root), "revision": runtime._project_revision(project.root),
         "shared_revision": runtime._project_revision(project.root, include_pages=False),
@@ -67,7 +69,7 @@ def _bind_current_export(runtime, state, project, pptx):
     }
 
 
-def _add_asset_reference(project, source, location):
+def _add_asset_reference(project, source, location) -> None:
     if location == "manifest":
         file = project.root / "deck.pptd"
     else:
@@ -83,7 +85,7 @@ def _add_asset_reference(project, source, location):
 
 @pytest.mark.parametrize("location", ["background", "image", "manifest"])
 @pytest.mark.parametrize("change", ["replace", "delete"])
-def test_referenced_assets_outside_media_are_shared_revisions(tmp_path, location, change):
+def test_referenced_assets_outside_media_are_shared_revisions(tmp_path, location, change) -> None:
     runtime, state, project, pptx = _mapped_project(tmp_path)
     asset = project.root / "media-blue" / "background.png"
     asset.parent.mkdir()
@@ -100,7 +102,7 @@ def test_referenced_assets_outside_media_are_shared_revisions(tmp_path, location
     assert runtime._stale_answer(pptx, source_page=3)["pages_edited_after_export"] == ["deck"]
 
 
-def test_asset_presence_is_hashed_even_when_reference_was_missing(tmp_path):
+def test_asset_presence_is_hashed_even_when_reference_was_missing(tmp_path) -> None:
     runtime, state, project, pptx = _mapped_project(tmp_path)
     _add_asset_reference(project, "assets/missing.png", "background")
     _bind_current_export(runtime, state, project, pptx)
@@ -110,7 +112,7 @@ def test_asset_presence_is_hashed_even_when_reference_was_missing(tmp_path):
     assert runtime._stale_pages(pptx) == ["deck"]
 
 
-def test_page_wording_changes_do_not_hash_unrelated_project_outputs(tmp_path):
+def test_page_wording_changes_do_not_hash_unrelated_project_outputs(tmp_path) -> None:
     runtime, state, project, pptx = _mapped_project(tmp_path)
     asset = project.root / "media-blue" / "background.png"
     asset.parent.mkdir()
@@ -132,7 +134,7 @@ def test_page_wording_changes_do_not_hash_unrelated_project_outputs(tmp_path):
 
 
 @pytest.mark.parametrize("source_kind", ["relative_escape", "absolute_escape", "symlink_escape", "https", "data"])
-def test_external_resource_references_are_stable_and_never_read(tmp_path, monkeypatch, source_kind):
+def test_external_resource_references_are_stable_and_never_read(tmp_path, monkeypatch, source_kind) -> None:
     runtime, _, project, _ = _mapped_project(tmp_path)
     outside = tmp_path / "outside.png"
     outside.write_bytes(b"private bytes")
@@ -147,7 +149,7 @@ def test_external_resource_references_are_stable_and_never_read(tmp_path, monkey
         source = "https://example.invalid/background.png" if source_kind == "https" else "data:image/png;base64,AAAA"
     _add_asset_reference(project, source, "background")
     original_read = Path.read_bytes
-    def guarded_read(file):
+    def guarded_read(file) -> Any:
         assert file.resolve() != outside.resolve(), "Fingerprint must not read a resource outside the project"
         return original_read(file)
     monkeypatch.setattr(Path, "read_bytes", guarded_read)
@@ -156,7 +158,7 @@ def test_external_resource_references_are_stable_and_never_read(tmp_path, monkey
     assert runtime._project_revision(project.root, include_pages=False) == before
 
 
-def _stub_export(runtime, tmp_path, monkeypatch):
+def _stub_export(runtime, tmp_path, monkeypatch) -> Any:
     """Exercise export registration and stop before PDF rendering, which is unrelated to versioning."""
     import ppt_agent.tools as tool_module
     pptx = tmp_path / "src.pptx"
@@ -165,7 +167,7 @@ def _stub_export(runtime, tmp_path, monkeypatch):
     return pptx
 
 
-def test_restyle_export_registers_revision_and_blocks_changed_theme(tmp_path, monkeypatch):
+def test_restyle_export_registers_revision_and_blocks_changed_theme(tmp_path, monkeypatch) -> None:
     runtime, state = _runtime(tmp_path, _deck(tmp_path / "src.pptx", pages=1))
     configured = runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "restyle",
                                                     "reason": "换蓝色"})
@@ -183,10 +185,10 @@ def test_restyle_export_registers_revision_and_blocks_changed_theme(tmp_path, mo
     assert not stale["ok"] and stale["pages_edited_after_export"] == ["deck"]
 
 
-def test_creation_render_does_not_record_edit_revisions(tmp_path, monkeypatch):
+def test_creation_render_does_not_record_edit_revisions(tmp_path, monkeypatch) -> None:
     runtime, state = _runtime(tmp_path, _deck(tmp_path / "src.pptx", pages=1))
     convert_pptx(tmp_path / "inputs" / "reference.pptx", tmp_path / "deck")
-    def unexpected_revision(*args, **kwargs):
+    def unexpected_revision(*args, **kwargs) -> None:
         raise AssertionError("Creation must not compute edit revisions")
     monkeypatch.setattr(runtime, "_project_revision", unexpected_revision)
     _stub_export(runtime, tmp_path, monkeypatch)

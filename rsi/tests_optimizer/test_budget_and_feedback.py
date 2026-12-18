@@ -1,21 +1,19 @@
 import json
-from pathlib import Path
 import time
+from typing import Any
 
 import pytest
-
-from ppt_optimizer.common import ROOT, identifier, snapshot_runtime, tree_hash
-from ppt_optimizer.config import load_config
+from ppt_optimizer.common import ROOT, identifier
 from ppt_optimizer.runner import BudgetExhausted, Search, invoke
 
 
-def test_validation_feedback_is_never_passed_to_proposer():
+def test_validation_feedback_is_never_passed_to_proposer() -> None:
     search = Search.__new__(Search)
     with pytest.raises(ValueError, match="Only development"):
         search.feedback([{"split": "validation", "task_id": "private"}])
 
 
-def test_development_feedback_includes_open_findings_and_audit_status(tmp_path):
+def test_development_feedback_includes_open_findings_and_audit_status(tmp_path) -> None:
     report = tmp_path/'report.json'
     report.write_text(json.dumps({'case': {'query': 'Development task'}, 'checks': [],
         'findings': [{'id': 'F001', 'severity': 'P0', 'support': 'model_judgment', 'reason': 'Needs verification'}],
@@ -28,7 +26,7 @@ def test_development_feedback_includes_open_findings_and_audit_status(tmp_path):
     assert value['audit_status'] == 'error' and value['quality_decision'] == 'needs_review'
 
 
-def test_generation_timeout_terminates_worker_process_group(tmp_path):
+def test_generation_timeout_terminates_worker_process_group(tmp_path) -> None:
     runtime = tmp_path/"runtime"
     (runtime/"agent").mkdir(parents=True)
     (runtime/"agent/__init__.py").write_text("")
@@ -48,7 +46,7 @@ def test_generation_timeout_terminates_worker_process_group(tmp_path):
     assert json.loads((tmp_path/"process/process.json").read_text())["timed_out"]
 
 
-def test_budget_interrupt_after_generation_preserves_attempt_in_ledger(monkeypatch):
+def test_budget_interrupt_after_generation_preserves_attempt_in_ledger(monkeypatch) -> None:
     # Use a minimal in-project run; no producer or model call is needed for this interruption.
     root = ROOT/"artifacts"/identifier("budget-test")
     runtime = root/"candidates/baseline/runtime"
@@ -69,14 +67,14 @@ def test_budget_interrupt_after_generation_preserves_attempt_in_ledger(monkeypat
     monkeypatch.setattr(search, "event", lambda *args, **kw: None)
     calls = 0
 
-    def remaining():
+    def remaining() -> int:
         nonlocal calls
         calls += 1
         if calls >= 3:
             raise BudgetExhausted("interrupted after generation")
         return 10
 
-    def generated(*args, **kwargs):
+    def generated(*args, **kwargs) -> Any:
         return {"status": "normal", "artifact": str(root/"synthetic.pptx")}, .1
 
     monkeypatch.setattr(search, "remaining", remaining)

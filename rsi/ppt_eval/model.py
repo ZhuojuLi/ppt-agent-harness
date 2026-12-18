@@ -7,11 +7,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 from .common import load_document, text_digest, write_json
 
 
-def _unique_keys(pairs):
+def _unique_keys(pairs) -> Any:
     obj = {}
     for key, value in pairs:
         if key in obj:
@@ -44,7 +45,7 @@ def load_config(path: Path | None) -> dict:
 
 
 class ModelClient:
-    def __init__(self, config: dict, output: Path, *, profiler=None):
+    def __init__(self, config: dict, output: Path, *, profiler=None) -> None:
         self.config = config
         self.output = output
         self.calls: list[dict] = []

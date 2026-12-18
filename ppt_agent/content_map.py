@@ -4,15 +4,16 @@ from __future__ import annotations
 import collections
 import re
 import unicodedata
+from typing import Any
 
 from .presentation import inspect_deck, json_key
 
 
-def normalized(value):
+def normalized(value) -> Any:
     return "".join(unicodedata.normalize("NFC", str(value)).split())
 
 
-def inventory(report):
+def inventory(report) -> dict[str, Any]:
     atoms = []
     for slide in report["slides"]:
         page = slide["page"]
@@ -30,7 +31,7 @@ def inventory(report):
     return {"original_sha256": report["sha256"], "page_count": report["page_count"], "atoms": atoms}
 
 
-def validate_mapping(mapping, source_count, target_count, policy, mode=None):
+def validate_mapping(mapping, source_count, target_count, policy, mode=None) -> None:
     if not isinstance(mapping, dict) or set(mapping) - {"page_map", "notes_map", "changes"}:
         raise ValueError("Mapping accepts page_map, optional notes_map and changes only")
     for key in ("page_map", "notes_map"):
@@ -59,7 +60,7 @@ def validate_mapping(mapping, source_count, target_count, policy, mode=None):
             raise ValueError(f"Rewrite {atom_id} needs replacement text from the output")
 
 
-def apply_authorized_restyle_changes(before, after, result, changes):
+def apply_authorized_restyle_changes(before, after, result, changes) -> Any:
     """restyle: original lines the user authorized to rewrite/omit (record_changes) are not content loss.
 
     Exempts each registered original line (and its replacement) from compare_content's per-page character
@@ -69,7 +70,7 @@ def apply_authorized_restyle_changes(before, after, result, changes):
     if not changes:
         return result
 
-    def page_text(slide):
+    def page_text(slide) -> Any:
         parts = [obj.get("text", "") for obj in slide["objects"]]
         parts += [c for obj in slide["objects"] for row in obj.get("table", []) for c in row]
         return normalized("".join(parts))
@@ -112,7 +113,7 @@ def apply_authorized_restyle_changes(before, after, result, changes):
     return result
 
 
-def visible(slide):
+def visible(slide) -> Any:
     parts = []
     for obj in slide["objects"]:
         parts.append(obj.get("text", ""))
@@ -126,7 +127,7 @@ def visible(slide):
     return normalized("".join(parts))
 
 
-def _number_text(text):
+def _number_text(text) -> Any:
     """Comparable form for numbers: full-width digits folded, thousands separators dropped ("4,800" == "4800")."""
     folded = normalized(unicodedata.normalize("NFKC", str(text)))
     return re.sub(r"(?<=\d)[,，](?=\d{3})", "", folded)
@@ -143,7 +144,7 @@ DATA_UNIT = re.compile(
 )
 
 
-def data_numbers(text):
+def data_numbers(text) -> Any:
     """Numbers that carry facts. A leading section/list ordinal ("01  客群与消费场景", "3. 渠道") is a label: a
     retitled split page drops it legitimately (opt25 cafe: 13 false rewrite_missing_numbers)."""
     text = unicodedata.normalize("NFKC", str(text))
@@ -157,7 +158,7 @@ def data_numbers(text):
     return re.findall(r"\d+(?:[.,]\d+)*%?", text)
 
 
-def _is_page_number(value, page):
+def _is_page_number(value, page) -> bool:
     """A bare page number ("01", "3", "03 / 08") that equals the original page's own index."""
     match = re.fullmatch(r"\s*(\d{1,3})\s*(?:/\s*\d{1,3}\s*)?", str(value))
     return bool(match) and int(match.group(1)) == page
@@ -172,7 +173,7 @@ TOPIC_MIN_CHARS = 40        # cover/divider/thanks pages carry no topic of their
 TOPIC_MIN_COVERAGE = 0.3
 
 
-def _contained(needle, hay):
+def _contained(needle, hay) -> Any:
     """Share of needle's characters found, in order, in runs of 2+ characters of hay (condensed wording counts)."""
     from difflib import SequenceMatcher
     if not needle or not hay:
@@ -181,7 +182,7 @@ def _contained(needle, hay):
     return sum(b.size for b in blocks if b.size >= 2) / len(needle)
 
 
-def topic_coverage(before, after):
+def topic_coverage(before, after) -> Any:
     """Per original page: how much of its text is still recognisable anywhere in the output, verbatim or condensed
     (a line counts when half of it survives on one output page). Returns {page: (coverage, chars, heading)}."""
     pages_text = [visible(slide) for slide in after["slides"]]
@@ -202,7 +203,7 @@ def topic_coverage(before, after):
     return result
 
 
-def topic_issues(before, after):
+def topic_issues(before, after) -> Any:
     issues = []
     for page, (coverage, chars, heading) in topic_coverage(before, after).items():
         if chars >= TOPIC_MIN_CHARS and coverage < TOPIC_MIN_COVERAGE:
@@ -213,7 +214,7 @@ def topic_issues(before, after):
     return issues
 
 
-def number_issues(before, after, changes, source):
+def number_issues(before, after, changes, source) -> Any:
     """Restructured expansion (11-05): every figure of the original stays visible somewhere in the deck, unless a
     record_changes entry explains it (e.g. two conflicting prices unified). Wording is free."""
     shown = _number_text("".join(visible(s) for s in after["slides"]))
@@ -235,7 +236,44 @@ def number_issues(before, after, changes, source):
 RESTRUCTURE_INFO_CODES = SHRINK_INFO_CODES
 
 
-def compare_mapped(original, edited, policy, target_count, mapping, mode=None):
+def _check_mapped_change(
+    atom: dict,
+    change: dict,
+    slides: list[dict],
+    record: dict,
+    issues: list[dict],
+    accounted: list[dict],
+) -> None:
+    kind, value = atom["kind"], atom["value"]
+    if kind == "notes":
+        issues.append(dict(code="notes_must_be_preserved", **record))
+        return
+    if change["action"] == "omit":
+        accounted.append(dict(**record, status="omitted_for_semantic_review", reason=change["reason"]))
+        return
+    if kind == "image":
+        issues.append(dict(code="image_rewrite_unsupported", **record))
+        return
+    replacement = normalized(change["replacement"])
+    shown = "".join(visible(s) for s in slides)
+    if kind == "text" and normalized(value) and normalized(value) in shown and replacement not in shown:
+        accounted.append(dict(**record, status="retained_verbatim_over_stale_rewrite"))
+        return
+    if not replacement or replacement not in shown:
+        issues.append(dict(code="replacement_not_found", source=value, replacement=change["replacement"], **record))
+        return
+    old_text = value if isinstance(value, str) else json_key(value)
+    numbers = data_numbers(old_text)
+    digits_shown = _number_text(shown)
+    missing_numbers = [n for n in numbers if _number_text(n) not in digits_shown]
+    if missing_numbers:
+        issues.append(dict(code="rewrite_missing_numbers", numbers=missing_numbers, source=value,
+                           replacement=change["replacement"], **record))
+        return
+    accounted.append(dict(**record, status="rewritten_for_semantic_review", **change))
+
+
+def compare_mapped(original, edited, policy, target_count, mapping, mode=None) -> dict:
     before, after = inspect_deck(original), inspect_deck(edited)
     source = inventory(before)
     validate_mapping(mapping, before["page_count"], target_count, policy, mode)
@@ -247,8 +285,6 @@ def compare_mapped(original, edited, policy, target_count, mapping, mode=None):
     if unknown:
         raise ValueError(f"Unknown source atom IDs: {sorted(unknown)}")
     if policy == "expand":
-        # Final-output invariant, independent of assemble_pages or mutable page
-        # metadata: expansion must not introduce extra copies of original photos.
         original_photos = collections.Counter(o["image"] for s in before["slides"] for o in s["objects"] if "image" in o)
         current_photos = collections.defaultdict(list)
         for slide in after["slides"]:
@@ -262,50 +298,16 @@ def compare_mapped(original, edited, policy, target_count, mapping, mode=None):
                                    actual_count=len(pages), pages=pages,
                                    hint="Expansion introduced extra copies of an original image. Remove the new copies "
                                         "or use a genuinely unused image; the original copies must still be preserved."))
-    # Consume exact occurrences per destination group to prevent duplicated source text
-    # being certified by a single surviving occurrence. Separate groups may share a
-    # merged equivalent; semantic review must judge intentional deduplication.
-    consumed = collections.Counter()
+    consumed: collections.Counter = collections.Counter()
     for atom in source["atoms"]:
         kind, value = atom["kind"], atom["value"]
         targets = mapping.get("notes_map", mapping["page_map"]) if kind == "notes" else mapping["page_map"]
         pages = targets[str(atom["page"])]
-        slides = [after["slides"][p-1] for p in pages if p <= after["page_count"]]
+        slides = [after["slides"][p - 1] for p in pages if p <= after["page_count"]]
         change = mapping.get("changes", {}).get(atom["id"])
         record = dict(id=atom["id"], source_page=atom["page"], kind=kind, targets=pages)
         if change:
-            if kind == "notes":
-                issues.append(dict(code="notes_must_be_preserved", **record))
-                continue
-            if change["action"] == "omit":
-                accounted.append(dict(**record, status="omitted_for_semantic_review", reason=change["reason"]))
-                continue
-            if kind == "image":
-                issues.append(dict(code="image_rewrite_unsupported", **record))
-                continue
-            replacement = normalized(change["replacement"])
-            shown = "".join(visible(s) for s in slides)
-            if kind == "text" and normalized(value) and normalized(value) in shown and replacement not in shown:
-                # The original line is back verbatim on its mapped pages: that is direct evidence of retention and
-                # beats a stale rewrite record (opt26b cafe_shrink: restored lines still blocked by old records).
-                accounted.append(dict(**record, status="retained_verbatim_over_stale_rewrite"))
-                continue
-            if not replacement or replacement not in shown:
-                issues.append(dict(code="replacement_not_found", source=value,
-                                   replacement=change["replacement"], **record))
-                continue
-            # A rewrite is not permission to silently drop a number. A number still visible elsewhere on
-            # the destination page (e.g. "2026" in the page title) is not lost (opt23 e14 churn).
-            # Unit/qualifier equivalence and explicitly omitted facts still need semantic review.
-            old_text = value if isinstance(value, str) else json_key(value)
-            numbers = data_numbers(old_text)
-            digits_shown = _number_text(shown)
-            missing_numbers = [n for n in numbers if _number_text(n) not in digits_shown]
-            if missing_numbers:
-                issues.append(dict(code="rewrite_missing_numbers", numbers=missing_numbers, source=value,
-                                   replacement=change["replacement"], **record))
-                continue
-            accounted.append(dict(**record, status="rewritten_for_semantic_review", **change))
+            _check_mapped_change(atom, change, slides, record, issues, accounted)
             continue
         if kind in {"text", "notes"}:
             haystack = "".join(normalized(s["notes"]) if kind == "notes" else visible(s) for s in slides)
@@ -315,14 +317,11 @@ def compare_mapped(original, edited, policy, target_count, mapping, mode=None):
             if found:
                 consumed[key] += 1
             elif kind == "text" and _is_page_number(value, atom["page"]):
-                # Restructuring renumbers pages; the old number is not content (opt23 cafe printed "04（原04）"
-                # footers to satisfy this check).
                 accounted.append(dict(**record, status="page_number_renumbered"))
                 continue
         elif kind == "table":
             found = any(json_key(o.get(kind)) == json_key(value) for s in slides for o in s["objects"])
             if not found and len(pages) > 1:
-                # A long table split by rows over the mapped pages (header may repeat) keeps every row.
                 rows = {json_key(row) for s in slides for o in s["objects"] for row in (o.get("table") or [])}
                 found = bool(value) and all(json_key(row) in rows for row in value)
                 if found:
@@ -340,8 +339,6 @@ def compare_mapped(original, edited, policy, target_count, mapping, mode=None):
             issues.append(dict(code="unaccounted_source_content", value=value, **record))
     result = dict(policy=policy, original_sha256=before["sha256"], edited_sha256=after["sha256"])
     if policy == "expand" and mode == "restructure":
-        # Topic pages re-compose the original sentences into figures, points and steps (like Kimi): line-level
-        # differences are information for the delivery note; lost figures block.
         info = [i for i in issues if i["code"] in RESTRUCTURE_INFO_CODES]
         issues = [i for i in issues if i["code"] not in RESTRUCTURE_INFO_CODES] + number_issues(
             before, after, mapping.get("changes", {}), source)
@@ -349,8 +346,6 @@ def compare_mapped(original, edited, policy, target_count, mapping, mode=None):
             {"id": i.get("id"), "source_page": i.get("source_page"), "source": str(i.get("source", i.get("value", "")))[:60]}
             for i in info if i["code"] == "unaccounted_source_content"]
     if policy == "shrink":
-        # 11-08 user decision: topics are the model's call too. A topic not found goes to the delivery note and
-        # does not block: the literal-overlap test read condensed rewording as lost (opt53 e14: 18 refusals).
         info = [i for i in issues if i["code"] in SHRINK_INFO_CODES]
         issues = [i for i in issues if i["code"] not in SHRINK_INFO_CODES]
         result["topics_not_found"] = [{"source_page": i["source_page"], "heading": i["heading"]}

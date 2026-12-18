@@ -94,7 +94,7 @@ def case_metrics(log: Path, label: str) -> dict:
     return metrics
 
 
-def main(run_dir: Path, output_dir: Path | None = None):
+def main(run_dir: Path, output_dir: Path | None = None) -> None:
     summary = json.loads((run_dir / "summary.json").read_text()) if (run_dir / "summary.json").exists() else {"results": []}
     wall = {(r["label"], r["case"]): r for r in summary.get("results", [])}
     rows = []

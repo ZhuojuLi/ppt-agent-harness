@@ -1,6 +1,7 @@
 """opt31 flow: accepted shape.content.text must survive edit export as native text."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -13,7 +14,7 @@ from ppt_agent.pptd import render_project
 from ppt_agent.pptd_backend.convert import convert_pptx
 
 
-def _project(tmp_path):
+def _project(tmp_path) -> Any:
     deck = Presentation()
     deck.slide_width, deck.slide_height = 960 * 12700, 540 * 12700
     slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -44,13 +45,13 @@ def _project(tmp_path):
     return root
 
 
-def _shapes(pptx):
+def _shapes(pptx) -> dict[str, Any]:
     return {shape.name: shape for shape in Presentation(pptx).slides[0].shapes}
 
 
 @pytest.mark.parametrize("mode", [{"editing": True}, {"page_labels_only": True}],
                          ids=["keep-layout-edit", "rebuild-edit"])
-def test_edit_export_keeps_plain_text_inside_its_native_shape(tmp_path, mode):
+def test_edit_export_keeps_plain_text_inside_its_native_shape(tmp_path, mode) -> None:
     root = _project(tmp_path)
     original = {p: p.read_bytes() for p in root.rglob("*.page")}
     result = render_project(root, tmp_path / "out", **mode)
@@ -77,7 +78,7 @@ def test_edit_export_keeps_plain_text_inside_its_native_shape(tmp_path, mode):
 
 @pytest.mark.parametrize("mode", [{}, {"editing": True}, {"page_labels_only": True}],
                          ids=["frozen-creation", "keep-layout-edit", "rebuild-edit"])
-def test_rich_text_and_empty_shapes_keep_existing_export_behavior(tmp_path, mode):
+def test_rich_text_and_empty_shapes_keep_existing_export_behavior(tmp_path, mode) -> None:
     result = render_project(_project(tmp_path), tmp_path / "out", **mode)
     assert result["ok"], result
     shapes = _shapes(result["pptx"])

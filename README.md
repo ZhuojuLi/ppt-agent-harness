@@ -1,74 +1,56 @@
 # ppt-agent-harness
-
-面向长程多工具视觉文档（PPT）生成与受控局部编辑的 **双层 Agent Harness、结构化 PPTD 渲染引擎、真实视觉越界门禁**，以及三组件 **PPT-RSI 实验基线**。
-
-> 主页与完整演进主线：[zhuojuli.github.io](https://zhuojuli.github.io/)
-
----
-
-## 核心设计理念
-
-长程多工具文档 Agent 只看终稿无法定位根因——例如“正文压住页脚”，究竟是模型算错坐标、布局规则冲突，还是导入 PPTX 的自动增高文本框在真实渲染阶段绕过了静态检查？
-
-本仓库用**两层架构**把“让模型干活”和“靠证据持续变好”解耦：
+[![CI](https://github.com/ZhuojuLi/ppt-agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/ZhuojuLi/ppt-agent-harness/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+Declarative Slide IR (`.pptd`/`.page`) to native editable PowerPoint OOXML runtime with rendered visual gates, source-accounting local edits, and a dual-layer inner/outer evidence harness.
 
 ```mermaid
-flowchart TD
-  subgraph OUTER["外层 Evidence Harness (harness/iterate + rsi/)"]
-    CASES[固定回归题集] --> REPLAY[并发 A/B replay.py]
-    REPLAY --> METRICS[行为指标 & 逐步轨迹<br/>metrics.py / digest.py / trail.py]
-    METRICS --> DIFF[视觉并排图 & 失败归因<br/>compare.py / backtest.py]
-    DIFF -->|失败变新回归题| CASES
+flowchart LR
+  subgraph Outer["Outer Evidence Harness (harness/iterate + rsi/)"]
+    Cases["Fixed Regression Cases"] --> Replay["Concurrent A/B Replay"] --> Eval["Metrics, Visual Diff & Evaluator Gate"]
   end
-
-  subgraph INNER["内层 PPT Agent Runtime (ppt_agent/)"]
-    LOOP[agent.py 多轮工具循环<br/>恢复 · 压缩 · 可照改报错] --> TOOLS[tools.py 生成链 / 编辑链路由]
-    TOOLS --> PPTD[PPTD 结构化工程<br/>deck_init / edit_ops / shrink / expand / flow_route]
-    PPTD --> RENDER[pptd_backend 原生 PPTX 导出]
-    RENDER --> CHECK[render_checks.py + presentation.py<br/>PDF/页面图真实越界、遮挡与容器归属校验]
-    CHECK -->|反馈补丁定位| LOOP
+  subgraph Inner["Inner Slide Agent Runtime (ppt_agent/)"]
+    Loop["ReAct Tool Loop"] --> IR["Declarative Slide IR (.pptd / .page)"] --> OOXML["Native Editable OOXML (.pptx)"] --> Gate["Rendered Visual & Source-Accounting Gates"]
+    Gate -->|Element-Level Repair Feedback| Loop
   end
-
-  REPLAY --> LOOP
+  Replay --> Loop
 ```
-
-### 四个核心层次
-
-| 目录 | 内容与能力 |
-|---|---|
-| `ppt_agent/` | 完整生成与编辑运行时：PPTD 结构化格式与原生 `python-pptx` 双向转换、7 套场景风格包（`skills/ppt-maker/styles/`）、受控局部编辑（`edit_policy` / `edit_ops`）、自动缩页/扩页（`shrink_compose` / `expand_plan` / `table_compact`）、流程图布线校验（`flow_route` / `flow_checks`）、真实渲染反馈字号回退（`fit_text` / `render_checks`） |
-| `harness/` | 可复用的双层 Agent 迭代套件：`runtime/agent_loop.py`（单循环、幂等、会话恢复）+ `iterate/`（`replay.py` 并发 A/B、`metrics.py`、`compare.py`、`digest.py`、`trail.py`、`backtest.py`、`matrix.py`）+ 离线自检 `selftest.py` |
-| `rsi/` | 三组件 **PPT-RSI** 实验基线：`ppt_eval/`（独立确定性 + 视觉评审器）、`ppt_optimizer/`（快照隔离、候选变异、选择与补丁导出控制器）、JSON Schema 契约（`contracts/`）及完整离线集成测试 |
-| `docs/` | [架构与生成/编辑链开发地图](docs/ARCHITECTURE.md)、[场景风格包规范](docs/STYLE-PACKS.md)、[PPTD 约束布局与授权支持集编辑科研方案](docs/PPTD-RESEARCH-PROPOSAL.md) |
-
----
-
-## 离线测试验证（无需调用外部模型 API）
-
-全部核心逻辑、PPTD 往返保真、渲染越界拦截、双层 Harness 及三组件 RSI 控制器均覆盖离线单元测试：
-
+## Quickstart
 ```bash
-# 1) 核心 PPT Agent 与视觉/编辑/风格包全量测试（500 passed）
-PYTHONPATH=.:scripts python3 -m pytest -q tests
-
-# 2) 双层 Harness 离线自检（循环 / 报错恢复 / 指标 / 对比）
-python3 harness/selftest.py
-
-# 3) 三组件 PPT-RSI（独立评测器 + 优化控制器快照与边界）全量测试（158 passed）
-PYTHONPATH=rsi python3 -m pytest -q rsi/tests_eval rsi/tests_optimizer
-
-# 4) 生成链冻结守卫检查（防止编辑链改动静默漂移生成提示词与骨架）
-python3 scripts/creation_freeze.py
+pip install -e ".[dev]"
+pytest -q
+python -m harness.selftest
 ```
 
----
+## What
 
-## 诚实边界与状态说明
+`ppt-agent-harness` is a modular agent runtime and offline evaluation harness for generating and locally editing native PowerPoint (`.pptx`) decks. Instead of emitting brittle monolithic presentation scripts or flattened slide images, the inner agent authors per-slide YAML intermediate representations (`PPTD v2`: `.pptd` manifest + `.page` primitives) that compile deterministically into native editable `python-pptx` shapes, rich-text frames, tables, connectors, and charts. It pairs rendered PDF/PNG overflow gates and atom-level source-accounting edit ledgers (`restyle`, `expand`, `shrink`, `rewrite`) with a three-component outer evaluation/search harness (`harness/` + `rsi/`).
 
-- **已验证产出**：`ppt_agent` 全量离线单测、创建链冻结守卫、渲染越界门禁、双层 `harness` 离线自检，以及 `rsi` 三组件隔离与补丁导出离线集成测试均已跑通。
-- **尚未完成的实验边界**：`rsi/` 目前代表**三组件实验基线就绪**，尚未在独立盲测集上跑完大规模真实模型 RSI 自动搜索；[PPTD 科研方案](docs/PPTD-RESEARCH-PROPOSAL.md) 为形式化研究提案（授权支持集 $S \subseteq U$ + CP-SAT 几何求解），尚无求解器对照实验结果。
-- **公开脱敏范围**：本仓库为全新初始化的脱敏开源版，不含生产 `.env`、内部网关配置、外部评测原稿与业务交付物；调用真实 LLM 或搜索工具时请通过环境变量注入自定义 OpenAI 兼容端点与密钥。
+## Why
+
+One-shot script generation for visual documents fails silently when dynamic text wrapping overflows cards, auto-fit imported frames collide with footers, or local edits drop original figures. Inspecting only the final `.pptx` cannot separate coordinate hallucination, layout rule conflicts, and inherited source defects. Decoupling a recoverable per-slide IR runtime from an evidence-driven outer harness makes every layout defect localizable to a `.page` element ID and every prompt or tool change testable via paired A/B replay.
+
+## Architecture
+
+| Layer | Path | Responsibilities |
+|---|---|---|
+| **Inner Agent & IR Compiler** | `ppt_agent/` | Crash-safe ReAct loop (`agent.py`); domain-split tool runtime (`tools.py` + `tools_{io,edit,patch,render,delivery}.py`); 7 scenario style packs (`style_packs.py`); bidirectional `PPTX <-> PPTD v2` conversion and OOXML rendering (`pptd_backend/`); rendered overflow, occlusion, and connector routing gates (`render_checks.py`, `flow_route.py`, `fit_text.py`); atom-level edit accounting (`content_map.py`, `edit_ops.py`). |
+| **Dual-Layer Harness** | `harness/` | Stdlib inner loop (`runtime/agent_loop.py`), concurrent A/B runner (`replay.py`), unbiased `pass@k` / `pass^k` and cost estimators (`metrics.py`), per-case comparator (`compare.py`), inherited-defect backtester (`backtest.py`), version matrix (`matrix.py`), and self-test (`python -m harness.selftest`). |
+| **Three-Component RSI Baseline** | `rsi/` | Snapshot-isolated candidate controller (`ppt_optimizer/`), independent deterministic + judge evaluator (`ppt_eval/`), and JSON Schema contracts (`rsi/contracts/`) enforcing split isolation across development, validation, and holdout sets. |
+| **Config & Offline Assets** | `config.example.yaml`, `scripts/` | Illustrative thresholds (`Config.from_yaml()`), creation-chain freeze guard (`scripts/creation_freeze.py`), and `<150 KB` Font Awesome SVG subset with SHA-256-verified fetcher (`scripts/fetch_fontawesome.py`). |
+
+## Verified Results
+
+All deterministic gates, OOXML round-trips, source-accounting edit routes, harness estimators, and three-component optimizer isolation tests run 100% offline on CPU:
+
+- **Offline Unit & Integration Suite (`pytest -q`)**: **`661 passed, 2 skipped`** (`663` collected across `tests/`, `rsi/tests_eval/`, and `rsi/tests_optimizer/`, `0` failures).
+- **Dual-Layer Harness Self-Test (`python -m harness.selftest`)**: **`selftest: all checks passed`**.
+- **Creation-Chain Freeze Guard (`python scripts/creation_freeze.py`)**: **`0` frozen prompt/schema/skeleton drift** (`frozen_changed: []`).
+
+## Limitations
+
+- Rendered PDF/PNG overflow gates require local `libreoffice` and `poppler-utils`; structural IR and OOXML checks run with Python dependencies alone.
+- `rsi/` provides the verified three-component isolation and evaluation baseline; live multi-turn model runs require configuring an OpenAI-compatible multimodal endpoint (`PPT_AGENT_BASE_URL`, `PPT_AGENT_MODEL`, `PPT_AGENT_API_KEY`).
+- `docs/PPTD-RESEARCH-PROPOSAL.md` documents a formal constraint-layout research proposal rather than a shipped CP-SAT solver benchmark.
 
 ## License
 
-Apache-2.0（见 [LICENSE](LICENSE)）。
+Apache-2.0 (see [LICENSE](LICENSE)).

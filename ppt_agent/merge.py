@@ -5,6 +5,7 @@ import posixpath
 import uuid
 import zipfile
 from pathlib import Path
+from typing import Any
 from xml.etree import ElementTree as ET
 
 from .presentation import P, _ordered_slides, compare_untouched
@@ -12,7 +13,7 @@ from .presentation import P, _ordered_slides, compare_untouched
 CT = "{http://schemas.openxmlformats.org/package/2006/content-types}"
 
 
-def merge_pages(original: Path, replacement: Path, pages: list[int], output: Path):
+def merge_pages(original: Path, replacement: Path, pages: list[int], output: Path) -> dict[str, Any]:
     if output.resolve() in {original.resolve(), replacement.resolve()}:
         raise ValueError("Output must be a separate file")
     with zipfile.ZipFile(original) as before, zipfile.ZipFile(replacement) as source:
@@ -27,7 +28,7 @@ def merge_pages(original: Path, replacement: Path, pages: list[int], output: Pat
         mapping = {name: old[page - 1] for name, page in zip(new, pages)}
         blobs, names = {}, set(source.namelist())
 
-        def clone(name):
+        def clone(name) -> Any:
             destination = mapping.setdefault(name, prefix + name)
             if destination in blobs:
                 return destination

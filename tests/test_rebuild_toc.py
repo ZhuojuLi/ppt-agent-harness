@@ -1,24 +1,25 @@
 """Rebuilt TOCs inherit source numbering rather than a second skeleton badge sequence."""
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
+from typing import Any
 
+import yaml
 from pptx import Presentation
 from pptx.util import Inches
-import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
-from ppt_agent.deck_init import init_deck
 from test_edit_routes import _runtime
 
+from ppt_agent.deck_init import init_deck
 
 PLAN = [{"type": "cover", "title": "成果汇报"}, {"type": "toc", "title": "汇报纲要"},
         {"type": "content", "title": "战略背景"}, {"type": "end", "title": "下一步"}]
 ENTRIES = [f"{n:02d} 原稿第{n}个章节" for n in range(1, 9)]
 
 
-def _source(path):
+def _source(path) -> Any:
     deck = Presentation()
     for lines in (["成果汇报"], ["汇报纲要", *ENTRIES], ["战略背景", "正文原句不变"], ["下一步"]):
         slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -28,16 +29,16 @@ def _source(path):
     return path
 
 
-def _pages(root):
+def _pages(root) -> list[Any]:
     manifest = yaml.safe_load((root / "deck.pptd").read_text(encoding="utf-8"))
     return [yaml.safe_load((root / relative).read_text(encoding="utf-8")) for relative in manifest["pages"]]
 
 
-def _is_toc_badge(element):
+def _is_toc_badge(element) -> Any:
     return re.fullmatch(r"badge-\d+(?:-num)?", element["elementId"])
 
 
-def test_rebuild_toc_drops_only_template_badges_and_keeps_all_source_entries(monkeypatch, tmp_path):
+def test_rebuild_toc_drops_only_template_badges_and_keeps_all_source_entries(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("PPT_DESIGN_MODE", "template")
     runtime, _ = _runtime(tmp_path, _source(tmp_path / "source.pptx"))
     configured = runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "restyle",
@@ -61,7 +62,7 @@ def test_rebuild_toc_drops_only_template_badges_and_keeps_all_source_entries(mon
     assert "Preserve original visible facts" in result["rebuild_rules"]
 
 
-def test_creation_toc_keeps_frozen_default_badges_and_return(tmp_path):
+def test_creation_toc_keeps_frozen_default_badges_and_return(tmp_path) -> None:
     runtime, state = _runtime(tmp_path, _source(tmp_path / "source.pptx"))
     state["inputs"] = []
     result = runtime.execute("init_deck", {"path": "creation", "title": "成果汇报", "pages": PLAN})

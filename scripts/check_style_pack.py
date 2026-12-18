@@ -19,6 +19,7 @@ import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -27,7 +28,7 @@ FILLER = "示范文字用于测量版面容量与换行效果确保模板在满�
 LIMIT = re.compile(r"≤\s*(\d+)\s*字")
 
 
-def sample(hint, element_id):
+def sample(hint, element_id) -> Any:
     if any(k in element_id for k in ("num", "metric", "stat")) and "label" not in element_id:
         return "60%"
     if re.search(r"(date|time|year)", element_id):
@@ -37,9 +38,9 @@ def sample(hint, element_id):
     return (FILLER * 4)[:n]
 
 
-def fill_data(element):
+def fill_data(element) -> Any:
     """Replace every 【待填…】 string in a table/chart at its full budget (chart values stay numeric)."""
-    def fill(value):
+    def fill(value) -> Any:
         if isinstance(value, dict):
             return {k: fill(v) for k, v in value.items()}
         if isinstance(value, list):
@@ -54,7 +55,7 @@ def fill_data(element):
     return update
 
 
-def make_image(path, w=1600, h=1000):
+def make_image(path, w=1600, h=1000) -> None:
     from PIL import Image, ImageDraw
     image = Image.new("RGB", (w, h), (60, 70, 80))
     draw = ImageDraw.Draw(image)
@@ -63,9 +64,9 @@ def make_image(path, w=1600, h=1000):
     image.save(path, "JPEG", quality=85)
 
 
-def plan_for(pack):
+def plan_for(pack) -> Any:
     layouts = pack["layouts"]
-    def of(kind):
+    def of(kind) -> list[Any]:
         return [k for k, v in layouts.items() if v["pageType"] == kind]
     cover = (of("cover") or of("any"))[0]
     end = (of("end") or of("any"))[0]
@@ -79,8 +80,9 @@ def plan_for(pack):
     return pages
 
 
-def render_theme(pack_id, pack, theme, out, image=None, palette=None):
+def render_theme(pack_id, pack, theme, out, image=None, palette=None) -> Any:
     import yaml
+
     from ppt_agent.skills import SkillRegistry
     from ppt_agent.tools import ToolRuntime
     shutil.rmtree(out, ignore_errors=True)
@@ -123,7 +125,7 @@ def render_theme(pack_id, pack, theme, out, image=None, palette=None):
             "overview": (rendered.get("render") or {}).get("overview")}
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("id")
     parser.add_argument("--out", type=Path)
@@ -132,8 +134,9 @@ def main():
     args = parser.parse_args()
     palette = json.loads(args.palette) if args.palette else None
     os.environ["PPT_STYLE_PACKS"] = args.id
-    from ppt_agent.style_packs import STYLES, pack_problems
     import yaml
+
+    from ppt_agent.style_packs import STYLES, pack_problems
     problems = pack_problems(args.id)
     print(json.dumps({"static_problems": problems}, ensure_ascii=False, indent=1))
     if problems:

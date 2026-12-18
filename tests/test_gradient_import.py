@@ -1,22 +1,22 @@
 """Imported gradient cards retain native geometry and recolorable gradient stops."""
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
+import pytest
 from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.oxml.ns import qn
 from pptx.util import Pt
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "runtime"))
-from ppt_agent.pptd_backend.convert import convert_pptx
-from ppt_agent.pptd_backend.pptd import load_project
-from ppt_agent.pptd_backend.render import _fill, _shape, render
-
+from ppt_agent.pptd_backend.convert import convert_pptx  # noqa: E402
+from ppt_agent.pptd_backend.pptd import load_project  # noqa: E402
+from ppt_agent.pptd_backend.render import _fill, _shape, render  # noqa: E402
 
 GRADIENT = '''<a:gradFill xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" rotWithShape="0" flip="xy">
 <a:gsLst><a:gs pos="0"><a:srgbClr val="FFF7ED"><a:alpha val="90000"/></a:srgbClr></a:gs>
@@ -25,11 +25,11 @@ GRADIENT = '''<a:gradFill xmlns:a="http://schemas.openxmlformats.org/drawingml/2
 <a:lin ang="5400000" scaled="0"/><a:tileRect l="5000" t="0" r="0" b="0"/></a:gradFill>'''
 
 
-def _signature(node):
+def _signature(node) -> list[Any]:
     return [(n.tag, dict(n.attrib)) for n in node.iter()]
 
 
-def _source(tmp_path, path_gradient=False):
+def _source(tmp_path, path_gradient=False) -> Any:
     deck = Presentation(); deck.slide_width, deck.slide_height = Pt(960), Pt(540)
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     slide.background.fill.solid(); slide.background.fill.fore_color.rgb = RGBColor(255, 255, 255)
@@ -47,7 +47,7 @@ def _source(tmp_path, path_gradient=False):
 
 
 @pytest.mark.parametrize("path_gradient", [False, True])
-def test_gradient_only_shape_roundtrip_retains_all_stops_alpha_angle_and_path(tmp_path, path_gradient):
+def test_gradient_only_shape_roundtrip_retains_all_stops_alpha_angle_and_path(tmp_path, path_gradient) -> None:
     source, gradient = _source(tmp_path, path_gradient)
     result = convert_pptx(tmp_path / "source.pptx", tmp_path / "deck")
     assert not result["drops"]
@@ -65,7 +65,7 @@ def test_gradient_only_shape_roundtrip_retains_all_stops_alpha_angle_and_path(tm
     assert _signature(restored._element.spPr.find(qn("a:prstGeom"))) == _signature(source._element.spPr.find(qn("a:prstGeom")))
 
 
-def test_canonical_stops_control_imported_gradient_color_position_and_alpha(tmp_path):
+def test_canonical_stops_control_imported_gradient_color_position_and_alpha(tmp_path) -> None:
     _source(tmp_path)
     convert_pptx(tmp_path / "source.pptx", tmp_path / "deck")
     card = load_project(tmp_path / "deck").pages[0][2]["elements"][0]
@@ -84,7 +84,7 @@ def test_canonical_stops_control_imported_gradient_color_position_and_alpha(tmp_
     assert card["fill"]["sourceGradientXml"] == original_xml
 
 
-def test_gradient_without_import_xml_keeps_creation_output_unchanged():
+def test_gradient_without_import_xml_keeps_creation_output_unchanged() -> None:
     deck = Presentation(); slide = deck.slides.add_slide(deck.slide_layouts[6])
     first = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(0), Pt(0), Pt(100), Pt(100))
     second = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(0), Pt(0), Pt(100), Pt(100))
@@ -97,7 +97,7 @@ def test_gradient_without_import_xml_keeps_creation_output_unchanged():
 
 
 @pytest.mark.skipif(not (ROOT / "reports/replay-materials/originals/e11.pptx").exists(), reason="Local replay input unavailable")
-def test_e11_eight_gradient_cards_retain_native_geometry_and_accept_blue_stops(tmp_path):
+def test_e11_eight_gradient_cards_retain_native_geometry_and_accept_blue_stops(tmp_path) -> None:
     source_path = ROOT / "reports/replay-materials/originals/e11.pptx"
     original = Presentation(source_path)
     source_cards = [s for s in original.slides[1].shapes if s._element.find('.//' + qn("a:gradFill")) is not None]

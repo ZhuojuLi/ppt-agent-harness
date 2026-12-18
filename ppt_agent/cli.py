@@ -7,19 +7,21 @@ import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from .agent import Agent
 from .config import Config
-from .presentation import inspect_deck, render_deck
-from .pptd import check as check_pptd, render_project as export_pptd
-from .pptd_backend.convert import convert_pptx
 from .merge import merge_pages
+from .pptd import check as check_pptd
+from .pptd import render_project as export_pptd
+from .pptd_backend.convert import convert_pptx
+from .presentation import inspect_deck, render_deck
 from .provider import ChatProvider
 from .skills import SkillRegistry
 from .storage import Session, digest
 
 
-def add_runtime_options(parser):
+def add_runtime_options(parser) -> None:
     parser.add_argument("--env-file", type=Path, help="Explicit local model configuration file; never copied into task workspaces")
     parser.add_argument("--model")
     parser.add_argument("--base-url")
@@ -34,7 +36,7 @@ def add_runtime_options(parser):
     parser.add_argument("--skill-dir", action="append", default=[], help="Folder containing additional skill directories; same-name skills override bundled ones")
 
 
-def config_for(args, stored=None):
+def config_for(args, stored=None) -> Any:
     fields = ("model", "base_url", "max_turns", "max_seconds", "max_tokens", "token_budget", "context_chars", "request_timeout", "vision", "shell")
     values = dict(stored or {})
     if args.env_file:
@@ -57,7 +59,7 @@ def config_for(args, stored=None):
     return Config.from_env(**values)
 
 
-def parse_pages(text):
+def parse_pages(text) -> Any:
     try:
         pages = sorted({int(n.strip()) for n in text.split(",")})
         if not pages or min(pages) < 1:
@@ -67,7 +69,7 @@ def parse_pages(text):
         raise ValueError("--edit-pages must be comma-separated positive page numbers, for example 4,7") from None
 
 
-def import_inputs(workspace, paths):
+def import_inputs(workspace, paths) -> Any:
     imported, mapping = [], {}
     for text in paths:
         source = Path(text).resolve()
@@ -87,7 +89,7 @@ def import_inputs(workspace, paths):
     return imported, mapping
 
 
-def main(argv=None):
+def main(argv=None) -> Any:
     parser = argparse.ArgumentParser(prog="ppt-agent", description="Model-directed presentation coding agent")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="Create a new task session")

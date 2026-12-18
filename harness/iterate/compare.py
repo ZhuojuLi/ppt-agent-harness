@@ -20,6 +20,7 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from metrics import base_case, reliability_summary  # noqa: E402
@@ -52,14 +53,14 @@ def per_case(rows: list) -> dict:
     return out
 
 
-def cell(a, b):
+def cell(a, b) -> Any:
     if a is None or b is None:
         return f"{'-' if a is None else a} → {'-' if b is None else b}"
     delta = f" ({(b - a) / a * 100:+.0f}%)" if a else ""
     return f"{a} → {b}{delta}"
 
 
-def verdict(agg):
+def verdict(agg) -> Any:
     if not agg:
         return "-"
     if agg["passes"] is None:
@@ -69,7 +70,7 @@ def verdict(agg):
     return f"{mark} {agg['passes']}/{agg['trials']} {status}"
 
 
-def side_by_side(run_a, label_a, run_b, label_b, case, pattern, out_dir):
+def side_by_side(run_a, label_a, run_b, label_b, case, pattern, out_dir) -> Any:
     try:
         from PIL import Image, ImageDraw
     except ImportError:
@@ -94,7 +95,7 @@ def side_by_side(run_a, label_a, run_b, label_b, case, pattern, out_dir):
     return path
 
 
-def main(argv=None):
+def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("specs", nargs="+")
     parser.add_argument("--images", help="glob inside each case workspace, e.g. 'output/*.png'")
@@ -134,8 +135,9 @@ def main(argv=None):
                 totals[k][i] += (x or {}).get(k) or 0
         lines.append(f"| {case} | {verdict(xa)} → {verdict(xb)} | "
                      + " | ".join(cell((xa or {}).get(k), (xb or {}).get(k)) for k, _ in KEYS) + " |")
-    count = lambda side: (f"{sum(x['passes'] for x in side.values())}/{sum(x['trials'] for x in side.values())}"
-                          if all(x["passes"] is not None for x in side.values()) else "?")
+    def count(side: dict[str, Any]) -> str:
+        return (f"{sum(x['passes'] for x in side.values())}/{sum(x['trials'] for x in side.values())}"
+                if all(x["passes"] is not None for x in side.values()) else "?")
     lines.append(f"| **合计** | {count(a)} → {count(b)} | "
                  + " | ".join(cell(round(x, 1), round(y, 1)) for x, y in totals.values()) + " |")
     lines += ["", "## 先看这些", "",
@@ -156,7 +158,8 @@ def main(argv=None):
         ra, rb = reliability_summary(rows_a, k), reliability_summary(rows_b, k)
         ca = {r["case"]: r for r in ra["cases"]}
         cb = {r["case"]: r for r in rb["cases"]}
-        dash = lambda v: "-" if v is None else v
+        def dash(v: Any) -> Any:
+            return "-" if v is None else v
         lines += ["", f"## 重复试验可靠性（两边同一 k = {k}，无偏估计）", "",
                   f"| case | trials A → B | pass@1 A → B | pass^{k} A → B | 调用/成功 A → B |", "|---|---|---|---|---|"]
         for case in cases:

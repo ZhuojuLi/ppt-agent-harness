@@ -10,6 +10,7 @@ import html
 import re
 import subprocess
 from pathlib import Path
+from typing import Any
 
 LINE = re.compile(r'<line xMin="([\d.-]+)" yMin="([\d.-]+)" xMax="([\d.-]+)" yMax="([\d.-]+)">(.*?)</line>', re.S)
 PAGE = re.compile(r'<page width="([\d.]+)" height="([\d.]+)">(.*?)</page>', re.S)
@@ -43,7 +44,7 @@ def _filled_shapes(pptx: Path) -> tuple[list[list[tuple]], tuple[float, float]]:
     return shapes, size
 
 
-def _shapes(pptx: Path):
+def _shapes(pptx: Path) -> Any:
     """Filled rectangular containers (x0, y0, x1, y1, elementId) and text frames per slide."""
     from pptx import Presentation
     from pptx.enum.dml import MSO_FILL
@@ -84,7 +85,7 @@ def _shapes(pptx: Path):
     return pages, (width, height), texts
 
 
-def _text_owner(line, frames):
+def _text_owner(line, frames) -> Any:
     """The text element a rendered line belongs to: its text contains the line and its box is nearest."""
     x0, y0, x1, y1 = line["box"]
     key = line["text"].replace(" ", "")[:8]

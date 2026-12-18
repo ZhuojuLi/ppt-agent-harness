@@ -21,11 +21,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 CASE_FIELDS = ("case_id", "case", "task_id", "session_id")
 
 
-def _num(*values):
+def _num(*values) -> Any:
     for v in values:
         if isinstance(v, (int, float)):
             return v
@@ -92,7 +93,7 @@ def _session_texts(workspace: Path, label: str, case: str) -> list:
     return out
 
 
-def _read_jsonl(path: Path):
+def _read_jsonl(path: Path) -> Any:
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         line = line.strip()
         if not line.startswith("{"):
@@ -107,7 +108,7 @@ def load(paths, label: str | None = None, strip_label_prefix: bool = True) -> di
     """Return {(label, case): [normalised events in order]}."""
     traces: dict = {}
 
-    def add(key, events):
+    def add(key, events) -> None:
         traces.setdefault(key, []).extend(events)
 
     for p in map(Path, paths):

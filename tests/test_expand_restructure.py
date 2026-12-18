@@ -1,15 +1,15 @@
 """Topic expansion (11-05, replaces the 10-27 spread split): cover kept, each section of a full page on its own
 re-composed page, contents page, gates against stretched single cards / paragraph walls / lost figures."""
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
+import yaml
 from pptx import Presentation
 from pptx.util import Pt
-import pytest
-import yaml
 
 from ppt_agent.content_map import compare_mapped
 from ppt_agent.expand_plan import page_blocks, restructure_issues, restructure_plan
@@ -19,7 +19,7 @@ from ppt_agent.tools import ToolRuntime
 P = 12700
 
 
-def _box(slide, x, y, w, h, text, size=12, card=False):
+def _box(slide, x, y, w, h, text, size=12, card=False) -> Any:
     if card:
         shape = slide.shapes.add_shape(5, x * P, y * P, w * P, h * P)
         shape.fill.solid()
@@ -40,7 +40,7 @@ PARA = ("这一段是原稿卡片里的说明文字，内容比较完整，包�
         "第二句继续补充执行细节与限制条件，第三句说明负责人、时间节点和验收口径，第四句再写一条风险提示和应对办法。")
 
 
-def _full_deck(path):
+def _full_deck(path) -> Any:
     deck = Presentation()
     deck.slide_width, deck.slide_height = 960 * P, 540 * P
     cover = deck.slides.add_slide(deck.slide_layouts[6])
@@ -63,7 +63,7 @@ def _full_deck(path):
     return path
 
 
-def _runtime(tmp_path, original):
+def _runtime(tmp_path, original) -> Any:
     (tmp_path / "inputs").mkdir(exist_ok=True)
     (tmp_path / "inputs" / "o.pptx").write_bytes(Path(original).read_bytes())
     state = {"inputs": ["inputs/o.pptx"], "reviews": {}, "renders": {}, "seen_images": {}, "queued_images": [],
@@ -72,13 +72,13 @@ def _runtime(tmp_path, original):
     return ToolRuntime(tmp_path, SimpleNamespace(api_key=None, vision=False), state, SkillRegistry(), None), state
 
 
-def _pages(tmp_path, original):
+def _pages(tmp_path, original) -> list[Any]:
     convert_pptx(original, tmp_path / "imp")
     manifest = yaml.safe_load((tmp_path / "imp" / "deck.pptd").read_text(encoding="utf-8"))
     return [yaml.safe_load((tmp_path / "imp" / p).read_text(encoding="utf-8")) for p in manifest["pages"]]
 
 
-def test_sections_found_and_cover_never_split(tmp_path):
+def test_sections_found_and_cover_never_split(tmp_path) -> None:
     pages = _pages(tmp_path, _full_deck(tmp_path / "o.pptx"))
     blocks = page_blocks(pages[1])["blocks"]
     assert [b["heading"] for b in blocks] == ["01 市场机遇", "02 竞争格局", "03 目标用户"]
@@ -91,7 +91,7 @@ def test_sections_found_and_cover_never_split(tmp_path):
     assert len(restructure_plan(pages, 6)["suggested_plan"]) == 6
 
 
-def test_assemble_topic_pages_contents_and_plan_guards(tmp_path):
+def test_assemble_topic_pages_contents_and_plan_guards(tmp_path) -> None:
     original = _full_deck(tmp_path / "o.pptx")
     runtime, state = _runtime(tmp_path, original)
     configured = runtime.execute("configure_edit", {"original": "inputs/o.pptx", "policy": "expand",
@@ -118,7 +118,7 @@ def test_assemble_topic_pages_contents_and_plan_guards(tmp_path):
     assert "TOPIC MODE" in out["next"]
 
 
-def _recomposed(path, cover_ok=True, wall=False, single=False, short=False):
+def _recomposed(path, cover_ok=True, wall=False, single=False, short=False) -> Any:
     deck = Presentation()
     deck.slide_width, deck.slide_height = 960 * P, 540 * P
     cover = deck.slides.add_slide(deck.slide_layouts[6])
@@ -142,7 +142,7 @@ def _recomposed(path, cover_ok=True, wall=False, single=False, short=False):
     return path
 
 
-def test_restructure_gates_block_stretched_cards_and_walls_but_pass_recomposed_pages(tmp_path):
+def test_restructure_gates_block_stretched_cards_and_walls_but_pass_recomposed_pages(tmp_path) -> None:
     original = _recomposed(tmp_path / "o.pptx")
     good = restructure_issues(original, _recomposed(tmp_path / "good.pptx"), [2])
     assert good == []
@@ -155,7 +155,7 @@ def test_restructure_gates_block_stretched_cards_and_walls_but_pass_recomposed_p
     assert [i["code"] for i in split_cover] == ["cover_changed"]
 
 
-def test_hollow_cards_are_blocked(tmp_path):
+def test_hollow_cards_are_blocked(tmp_path) -> None:
     """o49 智家 first run: three tall copied cards with two lines of text each (text reached 33-47% of the card)."""
     original = _recomposed(tmp_path / "o.pptx")
     deck = Presentation()
@@ -174,7 +174,7 @@ def test_hollow_cards_are_blocked(tmp_path):
     assert codes == ["cards_mostly_empty"]
 
 
-def test_restructure_content_check_is_by_figure_not_by_line(tmp_path):
+def test_restructure_content_check_is_by_figure_not_by_line(tmp_path) -> None:
     original = _full_deck(tmp_path / "o.pptx")
     deck = Presentation(original)
     # Reword one paragraph (allowed) and drop a figure (blocked).

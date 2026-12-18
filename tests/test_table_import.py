@@ -1,21 +1,22 @@
 """Imported tables keep the original look (badcase 10-27: expanded cafe deck lost header fill and grid)."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
+import yaml
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
-import yaml
 
 from ppt_agent.pptd_backend.convert import convert_pptx
 from ppt_agent.pptd_backend.pptd import load_project
 from ppt_agent.pptd_backend.render import render
 
 
-def _deck(path):
+def _deck(path) -> Any:
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
     slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -46,7 +47,7 @@ def _deck(path):
     return path
 
 
-def test_table_import_keeps_widths_fills_fonts_alignment_and_shared_edges(tmp_path):
+def test_table_import_keeps_widths_fills_fonts_alignment_and_shared_edges(tmp_path) -> None:
     src = _deck(tmp_path / "t.pptx")
     convert_pptx(src, tmp_path / "deck")
     page = yaml.safe_load(next((tmp_path / "deck" / "pages").glob("*.page")).read_text())

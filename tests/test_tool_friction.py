@@ -1,8 +1,9 @@
 """Tool friction seen in opt50 live logs: mis-copied paths, stringified arguments, one-page-at-a-time review refusals."""
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 from PIL import Image
 
@@ -14,7 +15,7 @@ from ppt_agent.tools import ToolRuntime
 HASH = "da77fa683dc7a16dca95ff4754ca09bf72b62c1600ff5341b911a8cd96761bd3"
 
 
-def _runtime(tmp_path):
+def _runtime(tmp_path) -> Any:
     workspace = tmp_path / "6b7ce631d415913069e77199a148343b" / "agent"
     pages = workspace / "renders" / HASH
     pages.mkdir(parents=True)
@@ -25,7 +26,7 @@ def _runtime(tmp_path):
     return runtime, workspace, state
 
 
-def test_mis_copied_render_hash_and_page_name_resolve_to_the_unique_render(tmp_path):
+def test_mis_copied_render_hash_and_page_name_resolve_to_the_unique_render(tmp_path) -> None:
     runtime, workspace, _ = _runtime(tmp_path)
     for garbled in (HASH[:20] + HASH[21:], HASH + "a", HASH[:40]):
         result = runtime.execute("view_image", {"path": f"renders/{garbled}/page-0002.png"})
@@ -35,14 +36,14 @@ def test_mis_copied_render_hash_and_page_name_resolve_to_the_unique_render(tmp_p
     assert runtime.execute("view_image", {"path": f"renders/{HASH}/page-002.png"})["ok"]
 
 
-def test_garbled_workspace_id_before_agent_prefix_resolves_inside_workspace(tmp_path):
+def test_garbled_workspace_id_before_agent_prefix_resolves_inside_workspace(tmp_path) -> None:
     runtime, workspace, _ = _runtime(tmp_path)
     garbled = workspace.parent.parent / "6b7ce631d4159130699e77199a148343b" / "agent" / "renders" / HASH / "page-0001.png"
     result = runtime.execute("view_image", {"path": str(garbled)})
     assert result["ok"] and result["path"].startswith(str(workspace))
 
 
-def test_ambiguous_or_outside_paths_are_not_guessed(tmp_path):
+def test_ambiguous_or_outside_paths_are_not_guessed(tmp_path) -> None:
     runtime, workspace, _ = _runtime(tmp_path)
     other = workspace / "renders" / (HASH[:8] + "0" * 56)
     other.mkdir()
@@ -57,7 +58,7 @@ def test_ambiguous_or_outside_paths_are_not_guessed(tmp_path):
     assert not runtime.execute("write_file", {"path": str(workspace.parent / "x.txt"), "content": "x"})["ok"]
 
 
-def test_deliver_missing_file_names_the_latest_render(tmp_path):
+def test_deliver_missing_file_names_the_latest_render(tmp_path) -> None:
     runtime, workspace, _ = _runtime(tmp_path)
     (workspace / "renders" / "pptd").mkdir()
     (workspace / "renders" / "pptd" / "deck.pptx").write_bytes(b"x")
@@ -65,7 +66,7 @@ def test_deliver_missing_file_names_the_latest_render(tmp_path):
     assert not result["ok"] and "renders/pptd/deck.pptx" in result["error"]
 
 
-def _register(runtime, workspace, state):
+def _register(runtime, workspace, state) -> Any:
     pages = [{"page": n, "path": str(workspace / "renders" / HASH / f"page-{n:04d}.png"),
               "sha256": digest(workspace / "renders" / HASH / f"page-{n:04d}.png")} for n in (1, 2, 3)]
     pptx = workspace / "deck.pptx"
@@ -74,7 +75,7 @@ def _register(runtime, workspace, state):
     return pages
 
 
-def test_record_review_lists_every_unseen_page_and_accepts_identical_bytes_seen_before(tmp_path):
+def test_record_review_lists_every_unseen_page_and_accepts_identical_bytes_seen_before(tmp_path) -> None:
     runtime, workspace, state = _runtime(tmp_path)
     pages = _register(runtime, workspace, state)
     args = {"pptx": "deck.pptx", "pages": [1, 2, 3], "verdict": "pass", "findings": "ok"}
@@ -89,7 +90,7 @@ def test_record_review_lists_every_unseen_page_and_accepts_identical_bytes_seen_
     assert runtime.execute("record_review", args)["ok"]
 
 
-def test_stringified_array_argument_is_parsed_and_invalid_json_is_located(tmp_path):
+def test_stringified_array_argument_is_parsed_and_invalid_json_is_located(tmp_path) -> None:
     runtime, workspace, state = _runtime(tmp_path)
     pages = _register(runtime, workspace, state)
     for page in pages:
@@ -100,20 +101,20 @@ def test_stringified_array_argument_is_parsed_and_invalid_json_is_located(tmp_pa
     assert not bad["ok"] and "not valid JSON" in bad["error"] and "character" in bad["error"]
 
 
-def test_schema_errors_are_short(tmp_path):
+def test_schema_errors_are_short(tmp_path) -> None:
     runtime, _, _ = _runtime(tmp_path)
     result = runtime.execute("view_image", {"path": ["x" * 5000]})
     assert not result["ok"] and "expected string" in result["error"] and len(result["error"]) < 400
 
 
-def test_non_mapping_page_write_reports_what_arrived(tmp_path):
+def test_non_mapping_page_write_reports_what_arrived(tmp_path) -> None:
     runtime, workspace, _ = _runtime(tmp_path)
     result = runtime.execute("write_file", {"path": "deck/pages/07-free.page", "content": "- just a list item\n- another"})
     assert not result["ok"] and "received 28 characters that parse as list" in result["error"]
     assert "'- just a list item" in result["error"]
 
 
-def test_early_closed_json_string_updates_are_repaired_only_when_unambiguous():
+def test_early_closed_json_string_updates_are_repaired_only_when_unambiguous() -> None:
     # Shapes copied from opt51 live errors (n2-emb t10, n1-emb t12, n2-c8 t6); last two must stay errors.
     cases = {
         '[{"elementId": "bar-label-1", "content": {"text": "x"}}, {"bounds": [160, 224, 152, 12]}, "elementId": '
@@ -134,7 +135,7 @@ def test_early_closed_json_string_updates_are_repaired_only_when_unambiguous():
         assert ToolRuntime._repair_early_close(text, "array") == expected, text
 
 
-def test_repaired_updates_are_applied_and_flagged(tmp_path):
+def test_repaired_updates_are_applied_and_flagged(tmp_path) -> None:
     runtime, workspace, _ = _runtime(tmp_path)
     page = workspace / "deck" / "pages" / "01.page"
     page.parent.mkdir(parents=True)

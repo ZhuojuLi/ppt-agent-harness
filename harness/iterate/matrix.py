@@ -24,6 +24,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from statistics import mean
+from typing import Any
 
 OK_STATUS = {None, "completed", "done", "pass", True}
 
@@ -33,7 +34,7 @@ def base_case(case: str) -> str:
     return m.group(1) if m else str(case)
 
 
-def value(row: dict, metric: str):
+def value(row: dict, metric: str) -> Any:
     for key in (metric, "model_requests" if metric == "model_calls" else None, "model_calls"):
         if key and isinstance(row.get(key), (int, float)):
             return row[key]
@@ -59,7 +60,7 @@ def load_run(spec: str, metric: str) -> tuple[str, dict]:
                    for k, c in cells.items()}
 
 
-def cjk_font():
+def cjk_font() -> Any:
     if shutil.which("fc-match"):
         out = subprocess.run(["fc-match", "-f", "%{file}", ":lang=zh"], capture_output=True, text=True).stdout
         if out and Path(out).exists():
@@ -71,7 +72,7 @@ def cjk_font():
     return None
 
 
-def chart(path: Path, labels: list, cases: list, table: dict, title: str):
+def chart(path: Path, labels: list, cases: list, table: dict, title: str) -> None:
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
@@ -107,7 +108,7 @@ def chart(path: Path, labels: list, cases: list, table: dict, title: str):
     im.save(path)
 
 
-def main(argv=None):
+def main(argv=None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--run", action="append", required=True)
     p.add_argument("--metric", default="model_calls")
@@ -119,7 +120,7 @@ def main(argv=None):
     labels = [l for l, _ in runs]
     table = dict(runs)
     cases = sorted({c for _, cells in runs for c in cells}, key=lambda c: (re.sub(r"\d+", "", c), int(re.sub(r"\D", "", c) or 0), c))
-    lines = [f"| case | " + " | ".join(labels) + " |", "|---|" + "---:|" * len(labels)]
+    lines = ["| case | " + " | ".join(labels) + " |", "|---|" + "---:|" * len(labels)]
     for c in cases:
         cells = [table[l].get(c) for l in labels]
         lines.append(f"| {c} | " + " | ".join("" if x is None else f"{x['value']:g}" + (" ✗" if x["failed"] else "")

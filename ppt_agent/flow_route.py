@@ -13,6 +13,7 @@ label (text placed beside the longest segment as element '<lineId>-label').
 from __future__ import annotations
 
 import heapq
+from typing import Any
 
 from .flow_checks import _box, nodes
 
@@ -24,18 +25,18 @@ NODE_HIT = 10000.0     # crossing a box: only if there is no other way
 TEXT_HIT = 400.0       # crossing a free text element (labels, notes)
 
 
-def _port(box, side, at=0.5):
+def _port(box, side, at=0.5) -> Any:
     x0, y0, x1, y1 = box
     at = min(max(float(0.5 if at is None else at), 0.1), 0.9)
     return {"left": (x0, y0 + (y1 - y0) * at), "right": (x1, y0 + (y1 - y0) * at),
             "top": (x0 + (x1 - x0) * at, y0), "bottom": (x0 + (x1 - x0) * at, y1)}[side]
 
 
-def _contains(outer, inner):
+def _contains(outer, inner) -> bool:
     return outer[0] <= inner[0] + 0.5 and outer[1] <= inner[1] + 0.5 and outer[2] >= inner[2] - 0.5 and outer[3] >= inner[3] - 0.5
 
 
-def _side_penalty(src, dst, side, outgoing):
+def _side_penalty(src, dst, side, outgoing) -> Any:
     """Ports that face away from the other box cost extra, so routes leave/enter on the natural side."""
     sx, sy = (src[0] + src[2]) / 2, (src[1] + src[3]) / 2
     dx, dy = (dst[0] + dst[2]) / 2, (dst[1] + dst[3]) / 2
@@ -49,14 +50,14 @@ SHARE_HIT = 300.0      # running along another connector (different start and en
 CROSS_HIT = 12.0       # crossing another connector
 
 
-def _overlap_1d(a0, a1, b0, b1):
+def _overlap_1d(a0, a1, b0, b1) -> Any:
     return min(max(a0, a1), max(b0, b1)) - max(min(a0, a1), min(b0, b1))
 
 
 CLEAR = 6.0            # routes keep this far from boxes they do not connect
 
 
-def _hits(a, b, box, pad):
+def _hits(a, b, box, pad) -> Any:
     """Does segment a-b enter box grown by pad (negative pad = inset)?"""
     x0, y0, x1, y1 = box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad
     if x0 >= x1 or y0 >= y1:
@@ -78,7 +79,7 @@ def _hits(a, b, box, pad):
     return t1 - t0 > 1e-6
 
 
-def _segment_cost(a, b, obstacles, used=()):
+def _segment_cost(a, b, obstacles, used=()) -> Any:
     cost = abs(a[0] - b[0]) + abs(a[1] - b[1])
     for box, weight, pad in obstacles:
         if _hits(a, b, box, pad):
@@ -96,7 +97,7 @@ def _segment_cost(a, b, obstacles, used=()):
     return cost
 
 
-def route(src, dst, obstacles, page_size, from_side=None, to_side=None, from_at=None, to_at=None, used=()):
+def route(src, dst, obstacles, page_size, from_side=None, to_side=None, from_at=None, to_at=None, used=()) -> Any:
     """Cheapest orthogonal polyline from an edge of src to an edge of dst. Returns (points, cost)."""
     width, height = page_size
     starts = [from_side] if from_side in SIDES else list(SIDES)
@@ -109,7 +110,7 @@ def route(src, dst, obstacles, page_size, from_side=None, to_side=None, from_at=
     # Facing boxes that overlap in x (or y) get ports on the middle of the shared span, so the arrow is straight.
     shared_x = (max(src[0], dst[0]), min(src[2], dst[2]))
     shared_y = (max(src[1], dst[1]), min(src[3], dst[3]))
-    def at_for(box, side, given):
+    def at_for(box, side, given) -> Any:
         if given is not None:
             return given
         span = shared_x if side in ("top", "bottom") else shared_y
@@ -166,7 +167,7 @@ def route(src, dst, obstacles, page_size, from_side=None, to_side=None, from_at=
     return None, float("inf")
 
 
-def _simplify(points):
+def _simplify(points) -> Any:
     out = [points[0]]
     for p in points[1:]:
         if len(out) >= 2 and (out[-2][0] == out[-1][0] == p[0] or out[-2][1] == out[-1][1] == p[1]):
@@ -176,7 +177,7 @@ def _simplify(points):
     return out
 
 
-def _texts(elements):
+def _texts(elements) -> Any:
     out = []
     for e in elements:
         if e.get("elementType") == "text" and isinstance(e.get("content"), dict) and str(e["content"].get("text", "")).strip():
@@ -186,7 +187,7 @@ def _texts(elements):
     return out
 
 
-def route_page(page, page_size=(960, 540)):
+def route_page(page, page_size=(960, 540)) -> Any:
     """Route every `connect` line on a page in place. Returns (routed ids, problems)."""
     elements = [e for e in (page.get("elements") or []) if isinstance(e, dict)]
     by_id = {e.get("elementId"): e for e in elements}
@@ -246,7 +247,7 @@ def route_page(page, page_size=(960, 540)):
     return routed, problems
 
 
-def _write_points(line, points):
+def _write_points(line, points) -> None:
     x0 = min(p[0] for p in points); y0 = min(p[1] for p in points)
     w = max(p[0] for p in points) - x0; h = max(p[1] for p in points) - y0
     line["bounds"] = [round(x0, 1), round(y0, 1), round(w, 1), round(h, 1)]
@@ -254,11 +255,11 @@ def _write_points(line, points):
     line["points"] = " ".join(f"{round(p[0] - x0, 1):g},{round(p[1] - y0, 1):g}" for p in points)
 
 
-def _overlaps(a, b, pad=2.0):
+def _overlaps(a, b, pad=2.0) -> bool:
     return a[0] < b[2] + pad and b[0] < a[2] + pad and a[1] < b[3] + pad and b[1] < a[3] + pad
 
 
-def _place_label(page, line, points, text, segments=()):
+def _place_label(page, line, points, text, segments=()) -> None:
     """Put the condition label beside the route where it covers no box, text or other label."""
     label_id = f"{line['elementId']}-label"
     width = max(28.0, 11.0 * len(text) + 6)
@@ -299,7 +300,7 @@ def _place_label(page, line, points, text, segments=()):
 SNAP_GAP = 40.0      # a dangling end this close to a box is taken as meant for it
 
 
-def auto_connect(page, page_size=(960, 540)):
+def auto_connect(page, page_size=(960, 540)) -> Any:
     """Turn hand-drawn arrows whose two boxes are clear into `connect` lines (then route_page draws them).
 
     Clear means: the arrow crosses a box but both ends sit on distinct unambiguous boxes; it is a stub whose
@@ -308,7 +309,7 @@ def auto_connect(page, page_size=(960, 540)):
     because which box was meant is a judgement about the process. opt30: models hand-fixed 86 of 90 arrows
     against the gate (120 requests, one 1-hour timeout) instead of switching to connect.
     """
-    from .flow_checks import connector_issues, _guess_ends, _inference_points, polyline
+    from .flow_checks import _guess_ends, _inference_points, connector_issues, polyline
     issues = connector_issues(page, 0, page_size)
     by_id = {e.get("elementId"): e for e in page.get("elements") or [] if isinstance(e, dict)}
     boxes = nodes(list(by_id.values()), page_size)

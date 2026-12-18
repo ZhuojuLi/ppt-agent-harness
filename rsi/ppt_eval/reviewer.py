@@ -8,7 +8,7 @@ from __future__ import annotations
 import base64
 import copy
 import json
-from pathlib import Path
+from typing import Any
 
 from .common import digest
 from .judge import reply_schema, validate_response, validated_bundle
@@ -27,7 +27,7 @@ evidence_ref 填单个正文或备注行ID，如 P13-L7 / P13-N2，不加方括�
 findings 只列新问题，按给定结构给证据。没有问题可返回空数组，不凑数。所有判断仍是模型意见，不能伪称人工复核。"""
 
 
-def schema_for(criteria, findings, pages, *, has_source=False):
+def schema_for(criteria, findings, pages, *, has_source=False) -> dict[str, Any]:
     base = reply_schema([], pages)
     native_ref = {"type": "string", "pattern": "^P[1-9][0-9]*-[LN][1-9][0-9]*$"}
     source_ref = {"type": "string", "pattern": "^$|^S[1-9][0-9]*$"} if has_source else {"type": "string", "const": ""}
@@ -46,7 +46,7 @@ def schema_for(criteria, findings, pages, *, has_source=False):
                            "findings": base["properties"]["findings"]}}
 
 
-def validate_review(obj, criteria, findings, slides, source, images):
+def validate_review(obj, criteria, findings, slides, source, images) -> dict[str, Any]:
     if not isinstance(obj, dict) or not isinstance(obj.get("summary"), str) or not obj["summary"].strip():
         raise ValueError("复核缺少 summary")
     for key, limit in (("check_reviews", 12), ("claim_limits", 12), ("findings", 8)):
@@ -93,7 +93,7 @@ def validate_review(obj, criteria, findings, slides, source, images):
             "findings": [f for f in discovered if f["support"] != "rejected_model_output"], "rejected": rejected}
 
 
-def run_review(client, case, deck, source, report, bundle, evidence, pages):
+def run_review(client, case, deck, source, report, bundle, evidence, pages) -> Any:
     cfg = client.config.get("evidence_review", {})
     if cfg.get("enabled", True) is False:
         return {"status": "not_run", "reason": "配置关闭证据复核", "batches": [], "covered_pages": []}
@@ -148,7 +148,7 @@ def run_review(client, case, deck, source, report, bundle, evidence, pages):
             "note": "复核为另一次模型调用，可能复用同一模型，不能等同独立人审。原判保留；只收紧模型检查，不用意见抹去确定性失败。"}
 
 
-def reconcile(report, review, evidence):
+def reconcile(report, review, evidence) -> None:
     """Keep first-pass records immutable and expose every tightening and limit."""
     from .evidence import qualify_claims
     report["cross_review"] = review

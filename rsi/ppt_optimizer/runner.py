@@ -3,14 +3,29 @@ from __future__ import annotations
 import copy
 import json
 import os
-from pathlib import Path
 import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
+from typing import Any
 
 from .candidates import export_candidate, make_candidate, verify_candidate
-from .common import ROOT, canonical, clean_env, copy_tree, digest, execution_environment, files, identifier, inside, read, snapshot_runtime, tree_hash, write
+from .common import (
+    ROOT,
+    canonical,
+    clean_env,
+    copy_tree,
+    digest,
+    execution_environment,
+    files,
+    identifier,
+    inside,
+    read,
+    snapshot_runtime,
+    tree_hash,
+    write,
+)
 from .config import GEN_ENV, endpoint
 from .selection import compare_trials, summarize
 
@@ -21,7 +36,7 @@ class BudgetExhausted(RuntimeError):
     pass
 
 
-def invoke(operation, job, folder, timeout_s, env=None):
+def invoke(operation, job, folder, timeout_s, env=None) -> Any:
     folder.mkdir(parents=True, exist_ok=True)
     job = {**job, "result": str((folder/"worker-result.json").resolve())}
     write(folder/"job.json", job)
@@ -63,7 +78,7 @@ def invoke(operation, job, folder, timeout_s, env=None):
     return result, wall
 
 
-def resolve_generation(cfg):
+def resolve_generation(cfg) -> Any:
     spec = cfg.get("generation", {})
     env = {str(k): str(v) for k, v in spec.get("env", {}).items()}
     for target, origin in spec.get("env_from", {}).items():
@@ -89,11 +104,11 @@ def resolve_generation(cfg):
     return env
 
 
-def public_generation(env):
+def public_generation(env) -> dict[str, Any]:
     return {k: v for k, v in env.items() if not k.endswith(("KEY", "TOKEN"))}
 
 
-def evaluation_env(config):
+def evaluation_env(config) -> Any:
     env = {}
     for role in ("content", "visual", "director"):
         name = config.get(role, {}).get("api_key_env")
@@ -104,7 +119,7 @@ def evaluation_env(config):
     return env
 
 
-def freeze_tasks(tasks, root):
+def freeze_tasks(tasks, root) -> Any:
     frozen = []
     for task in tasks:
         item = copy.deepcopy(task)
@@ -124,7 +139,7 @@ def freeze_tasks(tasks, root):
 
 
 class Search:
-    def __init__(self, cfg, output=None):
+    def __init__(self, cfg, output=None) -> None:
         self.cfg = cfg
         self.root = inside(output or ROOT/"artifacts"/identifier(), ROOT/"artifacts")
         self.root.mkdir(parents=True, exist_ok=False)
@@ -136,30 +151,30 @@ class Search:
         self.state["proposer_count_scope"] = "Proposal worker dispatch attempts; not billed requests. See per-request usage records."
         self.save()
 
-    def save(self):
+    def save(self) -> None:
         self.state["wall_s"] = round(time.monotonic()-self.start, 3)
         self.state["trial_count"] = self.trials
         write(self.root/"state.json", self.state)
 
-    def settle_pending(self):
+    def settle_pending(self) -> None:
         for trial in self.state["trials"]:
             if trial["generation_status"] == "running":
                 trial["generation_status"] = "error"
                 trial["interrupted"] = True
             write(Path(trial["directory"])/"trial.json", trial)
 
-    def event(self, stage, **details):
+    def event(self, stage, **details) -> None:
         with (self.root/"events.jsonl").open("a") as f:
             f.write(json.dumps({"wall_s": round(time.monotonic()-self.start, 3), "stage": stage, **details}, ensure_ascii=False)+"\n")
         print(stage, details, flush=True)
 
-    def remaining(self):
+    def remaining(self) -> Any:
         remaining = self.cfg["budget"]["wall_s"] - (time.monotonic()-self.start)
         if remaining <= 0:
             raise BudgetExhausted("Search wall-clock budget exhausted")
         return remaining
 
-    def prepare(self):
+    def prepare(self) -> None:
         self.generation_env = resolve_generation(self.cfg)
         self.eval_env = evaluation_env(self.cfg["evaluation_config_data"])
         self.baseline = self.root/"candidates/baseline/runtime"
@@ -202,13 +217,13 @@ class Search:
                     raise ValueError(f"Evaluator rejected frozen case {task['id']}")
         self.event("snapshots_ready", generator_sha256=self.baseline_sha, evaluator_sha256=self.eval_sha)
 
-    def verify_frozen(self):
+    def verify_frozen(self) -> None:
         if tree_hash(self.root/"frozen") != self.frozen_sha or tree_hash(self.baseline) != self.baseline_sha:
             raise RuntimeError("Frozen protocol, inputs, evaluator or baseline changed")
         if hasattr(self, 'optimizer_sha') and tree_hash(ROOT/'ppt_optimizer') != self.optimizer_sha:
             raise RuntimeError('Optimizer adapter/controller code changed during the frozen experiment')
 
-    def evaluate(self, candidate_id, split, candidate):
+    def evaluate(self, candidate_id, split, candidate) -> Any:
         results = []
         for task in self.tasks[split]:
             for repeat in range(1, self.cfg["budget"]["repeats"]+1):
@@ -277,7 +292,7 @@ class Search:
         write(self.root/"candidates"/candidate_id/f"{split}-summary.json", summarize(results))
         return results
 
-    def feedback(self, trials):
+    def feedback(self, trials) -> Any:
         feedback = []
         for trial in trials:
             if trial["split"] != "development":
@@ -300,7 +315,7 @@ class Search:
             feedback.append(record)
         return feedback
 
-    def propose(self, iteration, parent, trials):
+    def propose(self, iteration, parent, trials) -> Any:
         folder = self.root/"proposals"/f"iteration-{iteration}"
         if self.state["backend"] == "synthetic_demo":
             folder.mkdir(parents=True)
@@ -329,7 +344,7 @@ class Search:
             raise ValueError("Proposer service or response failed; see proposal process log")
         return value["proposal"]
 
-    def run(self):
+    def run(self) -> Any:
         try:
             if not self.cfg["tasks"]["development"] or not self.cfg["tasks"]["validation"]:
                 raise ValueError("Search needs independent nonempty development and validation splits")
@@ -392,7 +407,7 @@ class Search:
         self.report()
         return self.state
 
-    def report(self):
+    def report(self) -> None:
         lines = ["PPT Skill 离线优化运行", "", f"状态：{self.state['status']}", f"后端：{self.state['backend']}",
                  f"当前版本：{self.state['champion']}", f"生成尝试：{self.trials}；提议子进程尝试：{self.state['proposer_calls']}",
                  "", "验证集仅用于固定门槛；最终测试通过独立命令运行，结果保存在 holdout/。候选未自动应用到生产。", "",
@@ -405,7 +420,7 @@ class Search:
         (self.root/"report.md").write_text("\n".join(lines))
 
 
-def checked_run(path):
+def checked_run(path) -> Any:
     root = inside(path, ROOT/"artifacts")
     state = read(root/"state.json")
     protocol = read(root/"frozen/protocol.json")
@@ -424,7 +439,7 @@ def checked_run(path):
     return root, state, protocol, baseline, candidate
 
 
-def finalize(path):
+def finalize(path) -> Any:
     root, state, protocol, baseline, candidate = checked_run(path)
     if (root/"finalized.json").exists():
         raise ValueError("Selection is already finalized")
@@ -436,7 +451,7 @@ def finalize(path):
     return root/"finalized.json"
 
 
-def export(path, output=None):
+def export(path, output=None) -> Any:
     root, state, protocol, baseline, candidate = checked_run(path)
     locked = read(root/"finalized.json")
     if locked["candidate_sha256"] != tree_hash(candidate) or locked["selection_state_sha256"] != digest(root/"state.json"):
@@ -449,7 +464,7 @@ def export(path, output=None):
     return target
 
 
-def run_holdout(path, suite_path):
+def run_holdout(path, suite_path) -> Any:
     from .config import load_task
     root, state, protocol, baseline, candidate = checked_run(path)
     locked = read(root/"finalized.json")

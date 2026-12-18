@@ -121,7 +121,7 @@ def load_case(path: Path) -> dict:
     return case
 
 
-def _validate_evidence_policy(policy):
+def _validate_evidence_policy(policy) -> None:
     if not isinstance(policy, dict) or set(policy) - {"deny_design_metadata", "navigation", "systems"}:
         raise ValueError("evidence_policy 字段无效")
     if "deny_design_metadata" in policy and type(policy["deny_design_metadata"]) is not bool:

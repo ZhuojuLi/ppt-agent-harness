@@ -1,16 +1,14 @@
 import json
-from pathlib import Path
 
 import pytest
+from ppt_eval.common import digest
+from ppt_eval.extract import read_deck
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches
 
-from ppt_eval.common import digest
-from ppt_eval.extract import read_deck
 
-
-def test_chart_values_have_semantic_labels_but_are_not_native_chars(fixtures):
+def test_chart_values_have_semantic_labels_but_are_not_native_chars(fixtures) -> None:
     path = fixtures["baseline"].with_suffix(".pptx")
     before = digest(path)
     deck = read_deck(path)
@@ -25,7 +23,7 @@ def test_chart_values_have_semantic_labels_but_are_not_native_chars(fixtures):
     json.dumps(deck, allow_nan=False)
 
 
-def test_native_slide_order_notes_and_table(tmp_path):
+def test_native_slide_order_notes_and_table(tmp_path) -> None:
     prs = Presentation()
     for i in range(12):
         s = prs.slides.add_slide(prs.slide_layouts[6])
@@ -47,7 +45,7 @@ def test_native_slide_order_notes_and_table(tmp_path):
     assert d["slides"][0]["native_text_chars"] >= len("1地区华东4.21")
 
 
-def test_nested_group_geometry_maps_to_emitted_shape_index(tmp_path):
+def test_nested_group_geometry_maps_to_emitted_shape_index(tmp_path) -> None:
     prs = Presentation()
     s = prs.slides.add_slide(prs.slide_layouts[6])
     group = s.shapes.add_group_shape()
@@ -61,8 +59,8 @@ def test_nested_group_geometry_maps_to_emitted_shape_index(tmp_path):
     assert d["shapes"][2]["text"] == "outside"
 
 
-def test_invalid_pptx_raises(tmp_path):
+def test_invalid_pptx_raises(tmp_path) -> None:
     path = tmp_path / "invalid.pptx"
     path.write_text("not a package")
-    with pytest.raises(Exception):
+    with pytest.raises((OSError, ValueError, KeyError, Exception)):  # noqa: B017
         read_deck(path)

@@ -1,13 +1,11 @@
 """Opt-in freedom for the first new cover, without changing the shared theme or body pages."""
 from __future__ import annotations
 
-import os
-import secrets
 import copy
+import os
 from pathlib import Path
 
 import yaml
-
 
 GUIDANCE = (
     "Cover design override (page 1 of a NEW deck only — treat Page 1 as a STANDALONE HERO POSTER crafted and "

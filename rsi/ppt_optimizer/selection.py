@@ -1,8 +1,10 @@
 """Conservative task-paired selection; no statistics or human-equivalence claims."""
 from __future__ import annotations
 
+from typing import Any
 
-def compare_trials(baseline: list, candidate: list):
+
+def compare_trials(baseline: list, candidate: list) -> dict[str, Any]:
     a = {(t["task_id"], t["repeat_id"]): t for t in baseline}
     b = {(t["task_id"], t["repeat_id"]): t for t in candidate}
     reasons, improvements, regressions = [], [], []
@@ -48,7 +50,7 @@ def compare_trials(baseline: list, candidate: list):
             "note": "Paired frozen checks only; this is not statistical significance or a generalization claim."}
 
 
-def summarize(trials: list):
+def summarize(trials: list) -> dict[str, Any]:
     n = len(trials)
     success = sum(t.get("generation_status") == "normal" and t.get("evaluation_status") == "complete" and
                   t.get('audit_status', 'complete') == 'complete' and not t.get('blocking_findings') and

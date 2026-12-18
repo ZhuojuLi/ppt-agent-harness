@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from pathlib import Path
+from typing import Any
 
 from .common import ROOT, identifier, write
 from .config import load_config
 from .runner import Search, export, finalize, run_holdout
 
 
-def demo():
+def demo() -> dict[str, Any]:
     assets = ROOT/"artifacts"/identifier("demo-inputs")
     generator = assets/"generator"
     for name in ("agent", "tools", "guide", "skill"):

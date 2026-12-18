@@ -1,0 +1,72 @@
+# Illustrative configuration template for ppt-agent-harness.
+# All thresholds below represent neutral illustrative defaults for local development
+# and offline evaluation; override via environment variables or CLI flags as needed.
+
+schema_version: 1
+
+agent_runtime:
+  # OpenAI-compatible Chat Completions endpoint (override with PPT_AGENT_BASE_URL / LLM_BASE_URL)
+  base_url: "https://api.openai.com/v1"
+  model: "gpt-4.1"
+  reasoning_effort: "medium"
+  max_turns: 40
+  max_seconds: 900
+  max_tokens: 6144
+  token_budget: 250000
+  context_chars: 24000
+  request_timeout: 240.0
+  max_tool_argument_chars: 40000
+  max_consecutive_model_failures: 2
+  vision: true
+  shell: true
+
+transport_limits:
+  max_image_bytes: 1200000
+  max_image_side_px: 1800
+  search_timeout_s: 45
+  image_download_timeout_s: 20
+  max_image_download_bytes: 15000000
+  max_saved_image_side_px: 2400
+
+slide_layout:
+  canvas_width_pt: 960
+  canvas_height_pt: 540
+  grid_snap_pt: 8
+  safe_margin_x_pt: 48
+  min_body_font_pt: 12.0
+  min_label_font_pt: 10.5
+  expand_card_min_fill_ratio: 0.45
+  expand_page_min_fill_ratio: 0.75
+  shrink_inline_max_chars: 40
+
+quality_gates:
+  # Declarative IR and rendered visual inspection thresholds
+  text_occlusion_max_ratio: 0.30
+  min_small_text_contrast_ratio: 4.5
+  min_large_text_contrast_ratio: 3.0
+  dark_canvas_luminance_cutoff: 0.45
+  chart_surface_overlap_ratio: 0.45
+  max_visual_polish_rounds: 3
+
+outer_harness:
+  # harness/runtime + harness/iterate defaults
+  max_steps: 40
+  max_output_tokens: 8192
+  tool_result_preview_chars: 9000
+  max_model_retries: 2
+  require_finish_tool: true
+
+rsi_optimizer:
+  # Three-component evaluator + candidate search baseline budgets
+  iterations: 3
+  repeats: 1
+  max_trials: 50
+  wall_s: 14400
+  generation_timeout_s: 3780
+  evaluation_timeout_s: 600
+  max_edit_chars: 4000
+  max_document_chars: 60000
+  max_growth_chars: 12000
+  selection:
+    validation_gate: "non_regression"
+    paired_holdout: true

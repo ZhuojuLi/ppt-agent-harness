@@ -1,38 +1,39 @@
 """Edit-chain flowcharts: `connect` lines are routed edge to edge around other boxes; hand-placed arrows that dangle,
 cross boxes, are stubs or loop on one box are refused before export (opt26c/opt28 flow_restyle)."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml
+from test_edit_routes import _deck, _runtime
 
 from ppt_agent.flow_checks import connector_issues, node_overlap_issues, polyline
 from ppt_agent.flow_route import route_page
 from ppt_agent.pptd_backend.convert import convert_pptx
-from test_edit_routes import _deck, _runtime
 
 
-def _box(eid, x, y, w=160, h=60, text=None):
+def _box(eid, x, y, w=160, h=60, text=None) -> dict[str, Any]:
     return {"elementId": eid, "elementType": "shape", "shapeName": "rect", "bounds": [x, y, w, h],
             "fill": {"type": "solid", "color": "#EEEEEE"}}
 
 
-def _page(*elements):
+def _page(*elements) -> dict[str, Any]:
     return {"elements": list(elements)}
 
 
-def _ends_on_edges(line, src, dst):
+def _ends_on_edges(line, src, dst) -> bool:
     pts = polyline(line)
-    def on_edge(p, b):
+    def on_edge(p, b) -> bool:
         x0, y0, w, h = b["bounds"]; x1, y1 = x0 + w, y0 + h
         return (x0 - 0.5 <= p[0] <= x1 + 0.5 and y0 - 0.5 <= p[1] <= y1 + 0.5
                 and min(abs(p[0] - x0), abs(p[0] - x1), abs(p[1] - y0), abs(p[1] - y1)) < 0.6)
     return on_edge(pts[0], src) and on_edge(pts[-1], dst)
 
 
-def test_route_goes_around_a_box_in_the_way():
+def test_route_goes_around_a_box_in_the_way() -> None:
     a, blocker, b = _box("a", 60, 200), _box("blocker", 340, 190, 160, 80), _box("b", 700, 200)
     line = {"elementId": "l", "elementType": "line", "bounds": [0, 0, 1, 1], "connect": {"from": "a", "to": "b", "label": "是"}}
     page = _page(a, blocker, b, line)
@@ -45,7 +46,7 @@ def test_route_goes_around_a_box_in_the_way():
     assert not node_overlap_issues(page, 1)
 
 
-def test_parallel_join_and_loop_routes_are_clean():
+def test_parallel_join_and_loop_routes_are_clean() -> None:
     nodes = [_box("start", 60, 200), _box("p1", 320, 120), _box("p2", 320, 300), _box("join", 600, 200), _box("fix", 600, 380)]
     links = [("start", "p1"), ("start", "p2"), ("p1", "join"), ("p2", "join"), ("join", "fix"), ("fix", "p1")]
     lines = [{"elementId": f"l{i}", "elementType": "line", "bounds": [0, 0, 1, 1], "connect": {"from": f, "to": t}}
@@ -56,7 +57,7 @@ def test_parallel_join_and_loop_routes_are_clean():
     assert connector_issues(page, 1) == []
 
 
-def test_hand_drawn_defects_are_named():
+def test_hand_drawn_defects_are_named() -> None:
     a, b, c = _box("a", 60, 200), _box("b", 400, 200), _box("c", 230, 200, 100, 60)
     page = _page(a, b, c,
                  # 1pt stub: viewBox units mistaken for points (opt28 flow p10)
@@ -77,7 +78,7 @@ def test_hand_drawn_defects_are_named():
     assert [i["code"] for i in node_overlap_issues(overlap, 1)] == ["flow_nodes_overlap"]
 
 
-def _edit_runtime(tmp_path):
+def _edit_runtime(tmp_path) -> Any:
     runtime, state = _runtime(tmp_path, _deck(tmp_path / "src.pptx"))
     runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "restyle", "approach": "rebuild",
                                        "reason": "统一流程图"})
@@ -85,7 +86,7 @@ def _edit_runtime(tmp_path):
     return runtime, state
 
 
-def test_write_file_routes_connect_lines_and_patch_reroutes(tmp_path):
+def test_write_file_routes_connect_lines_and_patch_reroutes(tmp_path) -> None:
     runtime, state = _edit_runtime(tmp_path)
     page_file = sorted((tmp_path / "deck").rglob("*.page"))[0]
     page = yaml.safe_load(page_file.read_text(encoding="utf-8"))
@@ -109,7 +110,7 @@ def test_write_file_routes_connect_lines_and_patch_reroutes(tmp_path):
     assert runtime.execute("check_pptd", {"path": "deck"}).get("flow_connectors") is None
 
 
-def test_unknown_connect_target_is_an_error(tmp_path):
+def test_unknown_connect_target_is_an_error(tmp_path) -> None:
     runtime, state = _edit_runtime(tmp_path)
     page_file = sorted((tmp_path / "deck").rglob("*.page"))[0]
     bad = runtime.execute("patch_pptd", {"path": str(page_file.relative_to(tmp_path)), "updates": [
@@ -117,7 +118,7 @@ def test_unknown_connect_target_is_an_error(tmp_path):
     assert not bad["ok"] and "connector_unknown_node" in bad["error"]
 
 
-def test_render_refuses_dangling_arrow_only_in_edit_mode(tmp_path):
+def test_render_refuses_dangling_arrow_only_in_edit_mode(tmp_path) -> None:
     runtime, state = _edit_runtime(tmp_path)
     page_file = sorted((tmp_path / "deck").rglob("*.page"))[0]
     page = yaml.safe_load(page_file.read_text(encoding="utf-8"))
@@ -134,7 +135,7 @@ def test_render_refuses_dangling_arrow_only_in_edit_mode(tmp_path):
     assert runtime._flow_issues(tmp_path / "deck") == []
 
 
-def test_connect_lines_written_by_shell_are_routed_at_check(tmp_path):
+def test_connect_lines_written_by_shell_are_routed_at_check(tmp_path) -> None:
     runtime, state = _edit_runtime(tmp_path)
     page_file = sorted((tmp_path / "deck").rglob("*.page"))[0]
     page = yaml.safe_load(page_file.read_text(encoding="utf-8"))
@@ -149,7 +150,7 @@ def test_connect_lines_written_by_shell_are_routed_at_check(tmp_path):
     assert _ends_on_edges(saved["l12"], saved["n1"], saved["n2"])
 
 
-def test_auto_connect_snaps_clear_hand_arrows_and_leaves_ambiguous_ones():
+def test_auto_connect_snaps_clear_hand_arrows_and_leaves_ambiguous_ones() -> None:
     from ppt_agent.flow_route import auto_connect
     a, b, c = _box("a", 60, 200), _box("b", 400, 200), _box("c", 400, 400)
     page = _page(a, b, c,

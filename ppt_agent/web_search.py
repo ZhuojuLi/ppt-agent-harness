@@ -1,4 +1,4 @@
-"""Web/image search through the OpenAI-compatible baidu-search route (PhanRouter).
+"""Web/image search through an OpenAI-compatible search route.
 
 Credentials come from the environment at call time and are never stored in session state:
   PPT_SEARCH_API_KEY  (or SEARCH_API_KEY)   — required; without it the tool reports "not configured"
@@ -18,6 +18,7 @@ import re
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 DEFAULT_BASE_URL = "https://api.example.com/v1"
 SEARCH_TIMEOUT = 45
@@ -34,7 +35,7 @@ class SearchError(RuntimeError):
     pass
 
 
-def search_settings():
+def search_settings() -> dict[str, Any]:
     key = os.getenv("PPT_SEARCH_API_KEY") or os.getenv("SEARCH_API_KEY") or ""
     base = (os.getenv("PPT_SEARCH_BASE_URL") or os.getenv("SEARCH_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
     if not base.endswith("/v1"):
@@ -42,7 +43,7 @@ def search_settings():
     return {"api_key": key, "base_url": base, "model": os.getenv("PPT_SEARCH_MODEL") or "baidu-search"}
 
 
-def _open(request, timeout):
+def _open(request, timeout) -> Any:
     """Direct first; fall back to env proxies (if any) on network-level failure only."""
     direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
@@ -60,7 +61,7 @@ def _open(request, timeout):
             raise first from None
 
 
-def _clean(text, limit=None):
+def _clean(text, limit=None) -> Any:
     text = TAG_FRAGMENT.sub("", html.unescape(TAG.sub("", str(text or "")))).strip()
     text = re.sub(r"\s+", " ", text)
     if limit and len(text) > limit:
@@ -68,7 +69,7 @@ def _clean(text, limit=None):
     return text
 
 
-def raw_search(query, search_type="web", top_k=5, time_range=None, settings=None):
+def raw_search(query, search_type="web", top_k=5, time_range=None, settings=None) -> Any:
     settings = settings or search_settings()
     if not settings["api_key"]:
         raise SearchError("web search is not configured in this deployment (no PPT_SEARCH_API_KEY); "
@@ -105,7 +106,7 @@ def raw_search(query, search_type="web", top_k=5, time_range=None, settings=None
         raise SearchError("unexpected search response shape") from None
 
 
-def compact(item, search_type):
+def compact(item, search_type) -> dict[str, Any]:
     entry = {"title": _clean(item.get("title"), 120), "url": item.get("url", ""),
              "site": _clean(item.get("website")), "date": str(item.get("date") or "")[:10]}
     if search_type == "web":
@@ -129,7 +130,7 @@ def compact(item, search_type):
     return {k: v for k, v in entry.items() if v not in ("", None, {})}
 
 
-def download_image(url, directory: Path, stem):
+def download_image(url, directory: Path, stem) -> Any:
     """Fetch one image, verify it decodes, normalize to PNG/JPEG ≤ MAX_SAVED_SIDE. Returns metadata."""
     _check_host(url)
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (ppt-agent)",
@@ -141,16 +142,16 @@ def download_image(url, directory: Path, stem):
     return save_image_bytes(data, directory, stem)
 
 
-def stem_for(query, index, url):
+def stem_for(query, index, url) -> str:
     return f"{hashlib.sha1((query + url).encode()).hexdigest()[:8]}-{index}"
 
 
 # ---------------------------------------------------------------- page fetching (fetch_url)
 
-import ipaddress
-import socket
-from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit
+import ipaddress  # noqa: E402
+import socket  # noqa: E402
+from html.parser import HTMLParser  # noqa: E402
+from urllib.parse import urljoin, urlsplit  # noqa: E402
 
 FETCH_TIMEOUT = 25
 MAX_PAGE_BYTES = 5_000_000
@@ -165,14 +166,14 @@ BLOCK_TAGS = {"p", "div", "section", "article", "main", "header", "aside", "br",
               "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "figure", "figcaption", "dd", "dt"}
 
 
-def reliability(url):
+def reliability(url) -> Any:
     host = (urlsplit(url).hostname or "").lower()
     if any(host == h or host.endswith("." + h) or (h.endswith(".") and h in host) for h in LOW_RELIABILITY_HOSTS):
         return "low: forum/stock-discussion post, not a fact source"
     return None
 
 
-def _check_host(url):
+def _check_host(url) -> None:
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise SearchError("only http(s) URLs can be fetched")
@@ -190,12 +191,12 @@ def _check_host(url):
 
 
 class _Redirects(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(self, req, fp, code, msg, headers, newurl) -> Any:
         _check_host(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _fetch_raw(url):
+def _fetch_raw(url) -> Any:
     """Direct first, env proxy as fallback (like search); redirects re-checked against internal hosts."""
     _check_host(url)
     request = urllib.request.Request(url, headers={
@@ -224,16 +225,16 @@ def _fetch_raw(url):
 class _Extractor(HTMLParser):
     """Readable text from HTML: drops scripts/styles, nav/footer text and lines made only of link text
     (menus, related-article lists, rankings); prefers <article>/<main> when it holds the real content."""
-    def __init__(self, base):
+    def __init__(self, base) -> None:
         super().__init__(convert_charrefs=True)
         self.base, self.parts, self.links, self.images = base, [], [], []
         self.title, self.description, self.skip, self.quiet, self.main, self.article = "", "", 0, 0, 0, 0
         self._in_title, self._link = False, None
 
-    def _add(self, text, link=False):
+    def _add(self, text, link=False) -> None:
         self.parts.append((text, link, self.main > 0, self.article > 0))
 
-    def handle_starttag(self, tag, attrs):
+    def handle_starttag(self, tag, attrs) -> None:
         attrs = dict(attrs)
         if tag == "title":
             self._in_title = True
@@ -265,7 +266,7 @@ class _Extractor(HTMLParser):
                 rank = 0 if self.article else 1 if self.main else 2      # body images before page chrome
                 self.images.append({"url": url, "alt": (attrs.get("alt") or "").strip()[:80], "rank": rank})
 
-    def handle_endtag(self, tag):
+    def handle_endtag(self, tag) -> None:
         if tag == "title":
             self._in_title = False
         if tag in SKIP_TAGS:
@@ -283,7 +284,7 @@ class _Extractor(HTMLParser):
         if tag == "article":
             self.article = max(0, self.article - 1)
 
-    def handle_data(self, data):
+    def handle_data(self, data) -> None:
         if self._in_title:
             self.title += data
         if self.skip:
@@ -293,7 +294,7 @@ class _Extractor(HTMLParser):
         if not self.quiet:
             self._add(data, self._link is not None)
 
-    def _lines(self, parts):
+    def _lines(self, parts) -> Any:
         lines, current = [], []
         for text, link, *_ in parts + [("\n", False, False, False)]:
             pieces = text.split("\n")
@@ -313,7 +314,7 @@ class _Extractor(HTMLParser):
                 out.append(line)
         return "\n".join(out)
 
-    def text(self):
+    def text(self) -> Any:
         """<article> (news body, GitHub README) if substantial, else <main>, else the whole page."""
         for index in (3, 2):
             body = self._lines([p for p in self.parts if p[index]])
@@ -322,7 +323,7 @@ class _Extractor(HTMLParser):
         return self._lines(self.parts)
 
 
-def _decode(data, headers):
+def _decode(data, headers) -> Any:
     charset = headers.get_content_charset() if headers else None
     if not charset:
         match = re.search(rb"<meta[^>]+charset=[\"']?([\w-]+)", data[:4000], re.I)
@@ -337,7 +338,7 @@ def _decode(data, headers):
     return data.decode("utf-8", errors="replace")
 
 
-def fetch_page(url):
+def fetch_page(url) -> Any:
     """Fetch one URL. Returns {"kind": "image", "data", ...} or {"kind": "text", "title", "text", "links", "images"}."""
     final, headers, data = _fetch_raw(url)
     if len(data) > MAX_PAGE_BYTES:
@@ -382,7 +383,7 @@ def fetch_page(url):
     return {"kind": "text", "url": final, "title": "", "description": "", "text": text.strip(), "links": [], "images": []}
 
 
-def save_image_bytes(data, directory: Path, stem):
+def save_image_bytes(data, directory: Path, stem) -> dict[str, Any]:
     """Same normalization as download_image, for bytes already fetched."""
     from PIL import Image
     try:
@@ -439,7 +440,7 @@ STATUS_WORDS = re.compile(
     r"未实现|部分实现|尚未|规划中|实验性|开发中|即将推出|未验证", re.I)
 
 
-def status_hints(url, text, links):
+def status_hints(url, text, links) -> Any:
     """Repository links found on a non-repository page, and the page's own implementation-status lines."""
     hints = {}
     host = (urlsplit(url).hostname or "").lower()

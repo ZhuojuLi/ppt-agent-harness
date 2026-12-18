@@ -4,7 +4,7 @@ History:
 - 1.8 kept the base page and left the absorbed page to the model, which pasted it as text into leftover space.
 - opt52 v1 placed every source page as a scaled-down miniature (fonts shrunk too): 85-121 requests of
   coordinate fixing, text stayed small. Don't shrink fonts.
-- opt53/54 gave an EMPTY content area plus screenshots and files; the model authored the whole page. Close to Kimi
+- opt53/54 gave an EMPTY content area plus screenshots and files; the model authored the whole page. High visual quality
   visually, but in one run (opt54c cafe8 p4) it wrote its own emergency plan instead of the originals' content.
 - 11-09 trial: originals' content placed in bands at original font size -> every single-line label overflowed
   once heights were compressed (hundreds of hard_text_overflow errors), the draft could not even render.
@@ -18,6 +18,7 @@ renderer ignores `draft`; a write of the whole page drops it.
 from __future__ import annotations
 
 import copy
+from typing import Any
 
 from .expand_plan import page_blocks
 from .table_compact import compact_table
@@ -25,7 +26,7 @@ from .table_compact import compact_table
 PLACEHOLDER = "【待填"
 
 
-def _bounds(e):
+def _bounds(e) -> Any:
     b = e.get("bounds")
     return [float(v) for v in b] if isinstance(b, list) and len(b) == 4 else None
 
@@ -55,7 +56,7 @@ def _key(run: dict) -> str:
     return repr(sorted((k, v) for k, v in run.items() if k != "text"))
 
 
-def _hex(value):
+def _hex(value) -> Any:
     return value.get("color") if isinstance(value, dict) else value
 
 

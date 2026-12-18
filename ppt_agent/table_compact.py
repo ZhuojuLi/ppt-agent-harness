@@ -18,23 +18,24 @@ from __future__ import annotations
 import copy
 import json
 from collections import Counter
+from typing import Any
 
 STYLE_KEYS = ("fill", "border", "bold", "italic", "color", "fontFamily", "align")
 SHARE = 0.6          # a value is the table's when this share of the cells has it
 
 
-def _key(value):
+def _key(value) -> Any:
     return json.dumps(value, sort_keys=True, ensure_ascii=False)
 
 
-def _border(cell):
+def _border(cell) -> None:
     """Four equal edges -> one edge; 'none' edges stay as they are."""
     border = cell.get("border")
     if isinstance(border, list) and border and all(_key(b) == _key(border[0]) for b in border):
         cell["border"] = copy.deepcopy(border[0])
 
 
-def _common(cells, key, share=SHARE):
+def _common(cells, key, share=SHARE) -> Any:
     values = [_key(c[key]) for c in cells if key in c]
     if not values:
         return None
@@ -42,7 +43,7 @@ def _common(cells, key, share=SHARE):
     return json.loads(value) if count >= share * len(cells) else None
 
 
-def _horizontal(align):
+def _horizontal(align) -> Any:
     return align[0] if isinstance(align, list) and align else align if isinstance(align, str) else None
 
 

@@ -4,9 +4,9 @@ from __future__ import annotations
 import colorsys
 import math
 import os
-from pathlib import Path
 import re
 import tempfile
+from pathlib import Path
 
 from PIL import Image, ImageChops
 

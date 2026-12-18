@@ -1,9 +1,11 @@
 """Picture/inherited backgrounds must survive import (v1.1 feedback: 换风格/扩页后丢失背景)."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
+import yaml
 from PIL import Image
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -11,14 +13,13 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches
-import yaml
 
 from ppt_agent.pptd_backend.convert import convert_pptx
 from ppt_agent.pptd_backend.pptd import load_project
 from ppt_agent.pptd_backend.render import render
 
 
-def _picture_bg(owner, picture):
+def _picture_bg(owner, picture) -> None:
     _, rid = owner.part.get_or_add_image_part(str(picture))
     bg, bgpr, fill, blip = (OxmlElement(t) for t in ("p:bg", "p:bgPr", "a:blipFill", "a:blip"))
     blip.set(qn("r:embed"), rid)
@@ -28,7 +29,7 @@ def _picture_bg(owner, picture):
     owner._element.find(qn("p:cSld")).insert(0, bg)
 
 
-def _master_band(deck):
+def _master_band(deck) -> None:
     """python-pptx cannot add shapes to a master; draw on a scratch slide and move the XML."""
     scratch = deck.slides.add_slide(deck.slide_layouts[6])
     band = scratch.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, deck.slide_width, Inches(0.4))
@@ -39,11 +40,11 @@ def _master_band(deck):
     deck.part.drop_rel(rid); ids.remove(ids[-1])
 
 
-def _page(out, n=1):
+def _page(out, n=1) -> Any:
     return yaml.safe_load((out / "pages" / f"{n:02d}.page").read_text(encoding="utf-8"))
 
 
-def test_slide_picture_background_is_exported(tmp_path):
+def test_slide_picture_background_is_exported(tmp_path) -> None:
     picture = tmp_path / "bg.png"; Image.new("RGB", (160, 90), "#123456").save(picture)
     deck = Presentation(); slide = deck.slides.add_slide(deck.slide_layouts[6])
     _picture_bg(slide, picture)
@@ -60,7 +61,7 @@ def test_slide_picture_background_is_exported(tmp_path):
     assert shapes[0].shape_type == 13 and shapes[0].width == Presentation(tmp_path / "rt.pptx").slide_width
 
 
-def test_layout_background_and_master_decoration_are_inherited(tmp_path):
+def test_layout_background_and_master_decoration_are_inherited(tmp_path) -> None:
     picture = tmp_path / "bg.png"; Image.new("RGB", (160, 90), "#AA3300").save(picture)
     deck = Presentation()
     layout = deck.slide_layouts[6]
@@ -76,7 +77,7 @@ def test_layout_background_and_master_decoration_are_inherited(tmp_path):
     assert ids.index(next(i for i in ids if i.startswith("m"))) < ids.index(next(i for i in ids if i.startswith("e")))
 
 
-def test_hidden_master_shapes_are_not_inherited(tmp_path):
+def test_hidden_master_shapes_are_not_inherited(tmp_path) -> None:
     deck = Presentation()
     _master_band(deck)
     slide = deck.slides.add_slide(deck.slide_layouts[6])

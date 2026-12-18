@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import difflib
 from pathlib import Path
+from typing import Any
 
 from .common import copy_tree, digest, files, tree_hash, write
 from .config import document_path
 
 
 def make_candidate(parent: Path, destination: Path, proposal: dict, allowed: list[str], budget: dict,
-                   baseline: Path):
+                   baseline: Path) -> Any:
     edits = proposal.get("edits")
     if not isinstance(proposal.get("hypothesis"), str) or not proposal["hypothesis"].strip():
         raise ValueError("Proposal needs a nonempty hypothesis")
@@ -32,7 +33,7 @@ def make_candidate(parent: Path, destination: Path, proposal: dict, allowed: lis
         replacements[name] = text.replace(old, new, 1)
     if total > budget["max_edit_chars"]:
         raise ValueError("Proposal exceeds edit character budget")
-    for name, text in replacements.items():
+    for _name, text in replacements.items():
         if len(text) > budget["max_document_chars"]:
             raise ValueError("Candidate document exceeds size budget")
     growth = sum(max(0, len(replacements.get(name, (parent/name).read_text())) - len((baseline/name).read_text())) for name in allowed)
@@ -53,7 +54,7 @@ def make_candidate(parent: Path, destination: Path, proposal: dict, allowed: lis
     return meta
 
 
-def verify_candidate(baseline, candidate, allowed):
+def verify_candidate(baseline, candidate, allowed) -> None:
     a, b = files(baseline), files(candidate)
     if set(a) != set(b):
         raise ValueError("Candidate file set differs from frozen generator")
@@ -61,7 +62,7 @@ def verify_candidate(baseline, candidate, allowed):
         raise ValueError("Candidate changed a file outside the document allowlist")
 
 
-def export_candidate(baseline, candidate, destination, allowed):
+def export_candidate(baseline, candidate, destination, allowed) -> Any:
     verify_candidate(baseline, candidate, allowed)
     destination.mkdir(parents=True, exist_ok=False)
     changes, chunks = [], []

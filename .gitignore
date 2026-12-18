@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
 .venv/
 .env
 *.local.yaml
@@ -10,3 +11,6 @@ build/
 workspaces/
 output/
 artifacts/
+exports/
+rsi/artifacts/
+rsi/exports/

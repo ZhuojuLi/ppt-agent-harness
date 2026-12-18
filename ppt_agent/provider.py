@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 from .config import Config
 from .storage import digest
@@ -23,7 +24,7 @@ MAX_IMAGE_BYTES = 1_200_000
 MAX_IMAGE_SIDE = 1800
 
 
-def _image_payload(path: Path):
+def _image_payload(path: Path) -> Any:
     """Send images at review resolution. Original photos (several MB each) made one request exceed the
     gateway body limit (HTTP 413, v1.3 edit replay e15) and ended the task."""
     data = path.read_bytes()
@@ -45,10 +46,10 @@ def _image_payload(path: Path):
 
 
 class ChatProvider:
-    def __init__(self, config: Config):
+    def __init__(self, config: Config) -> None:
         self.config = config
 
-    def list_models(self):
+    def list_models(self) -> Any:
         headers = {"Authorization": f"Bearer {self.config.api_key}"} if self.config.api_key else {}
         request = urllib.request.Request(self.config.base_url.rstrip("/") + "/models", headers=headers)
         try:
@@ -58,7 +59,7 @@ class ChatProvider:
         except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError) as exc:
             raise ProviderError(f"Could not list models: {type(exc).__name__}") from None
 
-    def complete(self, messages, tools, timeout: float, output_tokens: int, reasoning_effort: str | None = None):
+    def complete(self, messages, tools, timeout: float, output_tokens: int, reasoning_effort: str | None = None) -> Any:
         wire = copy.deepcopy(messages)
         for message in wire:
             if isinstance(message.get("content"), list):
@@ -75,8 +76,8 @@ class ChatProvider:
                    "tool_choice": "auto", "max_tokens": output_tokens}
         effort = reasoning_effort or self.config.reasoning_effort
         if effort and self.config.model.lower().startswith("claude-"):
-            # Current Claude models take adaptive thinking + output_config.effort; the gateway turns
-            # reasoning_effort into fixed-budget thinking, which claude-sonnet-5-5 rejects with a 400.
+            # Current Claude models take adaptive thinking + output_config.effort; some gateways turn
+            # reasoning_effort into fixed-budget thinking, which claude-sonnet-4-5 rejects with a 400.
             payload["thinking"] = {"type": "adaptive"}
             payload["output_config"] = {"effort": effort}
         elif effort:

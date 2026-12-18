@@ -1,5 +1,6 @@
 """Model-facing edit guidance. These descriptions do not define acceptance thresholds."""
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,7 @@ _SHRINK_ACCOUNTING = (
 )
 
 
-def edit_guidance(state):
+def edit_guidance(state) -> Any:
     """Select concise, non-prescriptive instructions; methods and layouts stay with the model."""
     context = state.get("editing") or {}
     policy = context.get("policy", "restyle")
@@ -88,7 +89,7 @@ def edit_guidance(state):
     )
 
 
-def editing_prompt(state):
+def editing_prompt(state) -> Any:
     guidance = edit_guidance(state)
     return (
         "Read the actual PPTX with inspect_pptx and render it with render_pptx. The configured edit policy "
@@ -104,7 +105,7 @@ def editing_prompt(state):
     )
 
 
-def edit_tool_description(name, state):
+def edit_tool_description(name, state) -> Any:
     """Keep tool descriptions aligned with the delivery preservation gate."""
     context = state.get("editing") or {}
     if not context.get("policy"):

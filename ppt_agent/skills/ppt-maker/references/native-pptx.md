@@ -1,6 +1,6 @@
 # 使用 python-pptx 制作原生对象
 
-本项目直接生成 OOXML/PPTX，不依赖 Kimi 私有编辑器或 PPTD 浏览器导出器。
+本项目直接生成 OOXML/PPTX，不依赖任何私有在线编辑器或浏览器导出器。
 当前首选 `python-pptx`，可以写自己的 Python 程序；工具不会替你决定页型或限制对象词汇。
 
 技能目录中的 `scripts/starter.py` 是可运行示例。用 `read_skill` 读它后可复制绘图函数，

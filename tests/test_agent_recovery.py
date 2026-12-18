@@ -1,7 +1,8 @@
 """One bad model response must not end a task (v1.2 replay: c5 gateway stall, c6 180 KB degenerate call)."""
-from pathlib import Path
 import json
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
@@ -10,17 +11,17 @@ from ppt_agent.config import Config
 from ppt_agent.provider import ProviderError
 
 
-def _call(name, arguments, i):
+def _call(name, arguments, i) -> dict[str, Any]:
     return {"role": "assistant", "content": None, "tool_calls": [
         {"id": f"c{i}", "type": "function", "function": {"name": name, "arguments": arguments}}]}
 
 
 class ScriptedProvider:
-    def __init__(self, script):
+    def __init__(self, script) -> None:
         self.script, self.requests = list(script), []
         self.tool_sets = []
 
-    def complete(self, messages, tools, timeout, output_tokens):
+    def complete(self, messages, tools, timeout, output_tokens) -> Any:
         self.requests.append(messages)
         self.tool_sets.append({s["function"]["name"] for s in tools})
         step = self.script.pop(0)
@@ -29,13 +30,13 @@ class ScriptedProvider:
         return step, {"total_tokens": 10}, "tool_calls"
 
 
-def _agent(tmp_path, script):
+def _agent(tmp_path, script) -> Any:
     config = Config(base_url="http://x/v1", model="m", max_turns=10, max_seconds=600, context_chars=20000)
     provider = ScriptedProvider(script)
     return Agent(tmp_path / "ws", config, provider=provider, output=lambda _: None), provider
 
 
-def test_stalled_model_request_is_retried(tmp_path):
+def test_stalled_model_request_is_retried(tmp_path) -> None:
     agent, provider = _agent(tmp_path, [
         ProviderError("Model request failed: TimeoutError"),
         _call("update_notes", json.dumps({"content": "ok"}), 1),
@@ -46,7 +47,7 @@ def test_stalled_model_request_is_retried(tmp_path):
     assert state["notes"] == "ok" and state["status"] == "error" and "400" in state["error"]
 
 
-def test_large_tool_result_keeps_guidance_and_complete_readable_artifact(tmp_path):
+def test_large_tool_result_keeps_guidance_and_complete_readable_artifact(tmp_path) -> None:
     agent, _ = _agent(tmp_path, [])
     result = {"ok": True, "pages": [{"page": n, "text": "原文内容" * 1000} for n in range(30)],
               "next": "Use record_changes with ORIGINAL source_page"}
@@ -59,7 +60,7 @@ def test_large_tool_result_keeps_guidance_and_complete_readable_artifact(tmp_pat
     assert json.loads(agent._tool_content(page, "focused", tool="read_pptd")) == page
 
 
-def test_edit_context_and_tools_activate_after_explicit_registration(tmp_path):
+def test_edit_context_and_tools_activate_after_explicit_registration(tmp_path) -> None:
     from pptx import Presentation
     source = tmp_path / "ws/inputs/reference.pptx"
     source.parent.mkdir(parents=True)
@@ -78,13 +79,13 @@ def test_edit_context_and_tools_activate_after_explicit_registration(tmp_path):
     assert "Use read_pptd(path, page)" in provider.requests[1][0]["content"]
 
 
-def test_repeated_stalls_still_stop(tmp_path):
+def test_repeated_stalls_still_stop(tmp_path) -> None:
     agent, provider = _agent(tmp_path, [ProviderError("Model request failed: TimeoutError")] * 3)
     state = agent.run("任务")
     assert state["status"] == "error" and len(provider.requests) == 3
 
 
-def test_degenerate_tool_call_is_discarded_not_fatal(tmp_path):
+def test_degenerate_tool_call_is_discarded_not_fatal(tmp_path) -> None:
     runaway = json.dumps({"path": "deck/pages/07.page", "updates": [{"elementId": "table", "x": "_" * 180000}]})
     agent, provider = _agent(tmp_path, [
         _call("patch_pptd", runaway, 1),
@@ -97,8 +98,9 @@ def test_degenerate_tool_call_is_discarded_not_fatal(tmp_path):
     assert "discarded" in tool["content"] and len(json.dumps(state["messages"])) < 30000
 
 
-def test_large_images_are_downscaled_for_the_request(tmp_path):
+def test_large_images_are_downscaled_for_the_request(tmp_path) -> None:
     from PIL import Image
+
     from ppt_agent.provider import MAX_IMAGE_BYTES, _image_payload
     big = tmp_path / "photo.png"
     Image.new("RGB", (4000, 3000), "#336699").save(big)
@@ -107,7 +109,7 @@ def test_large_images_are_downscaled_for_the_request(tmp_path):
     assert mime == "image/jpeg" and len(data) <= MAX_IMAGE_BYTES
 
 
-def test_oversized_last_tool_batch_is_shortened_not_fatal(tmp_path):
+def test_oversized_last_tool_batch_is_shortened_not_fatal(tmp_path) -> None:
     """opt23 cafe: twelve batched patch results (~10k chars each) ended the task in compaction."""
     agent, _ = _agent(tmp_path, [])
     state = {"messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "task"},
@@ -123,8 +125,8 @@ def test_oversized_last_tool_batch_is_shortened_not_fatal(tmp_path):
     assert len(tools) == 12 and all("shortened" in m["content"] for m in tools)
 
 
-def test_archiving_a_write_does_not_remove_a_recent_result_with_reused_id():
-    # Release matrix flow_restyle: Kimi reused write_file:26 in two different turns.
+def test_archiving_a_write_does_not_remove_a_recent_result_with_reused_id() -> None:
+    # Release matrix flow_restyle: A model reused write_file:26 in two different turns.
     # Archiving the old write removed BOTH results by ID, leaving the recent call unanswered.
     old = _call("write_file", json.dumps({"path": "old.page", "content": "旧页" * 400}), 26)
     old_reply = {"role": "tool", "tool_call_id": "c26", "content": '{"ok":true,"path":"old.page"}'}
@@ -139,7 +141,7 @@ def test_archiving_a_write_does_not_remove_a_recent_result_with_reused_id():
     assert Agent._unanswered_calls(state["messages"]) == []
 
 
-def test_archiving_uses_each_turns_own_result_when_ids_are_reused():
+def test_archiving_uses_each_turns_own_result_when_ids_are_reused() -> None:
     failed = _call("write_file", json.dumps({"path": "failed.page", "content": "原文" * 400}), 26)
     failed_reply = {"role": "tool", "tool_call_id": "c26", "content": '{"ok":false}'}
     recent = _call("write_file", json.dumps({"path": "recent.page", "content": "新页" * 400}), 26)

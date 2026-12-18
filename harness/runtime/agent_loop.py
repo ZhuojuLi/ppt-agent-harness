@@ -10,7 +10,7 @@ Stdlib only. Talks to any OpenAI-compatible Chat Completions endpoint with nativ
   python3 agent_loop.py --workspace runs/demo --task "..."           # new session
   python3 agent_loop.py --workspace runs/demo --task-file task.txt
   python3 agent_loop.py --workspace runs/demo --resume                # continue an unfinished one
-  python3 agent_loop.py ... --env-file ../.env --model deepseek-v4.1-flash
+  python3 agent_loop.py ... --env-file ../.env --model gpt-4.1-mini
 
 Session files (all under <workspace>/.agent/):
   session.json   full state incl. messages; rewritten atomically after every step
@@ -25,15 +25,15 @@ import hashlib
 import json
 import os
 import re
-import socket
 import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable
+from typing import Any
 
 # --------------------------------------------------------------------------- config
 
@@ -41,9 +41,9 @@ from typing import Callable
 @dataclass
 class Config:
     base_url: str = "https://api.openai.com/v1"
-    model: str = "deepseek-v4.1-flash"     # phanrouter id (lower case)
+    model: str = "gpt-4.1-mini"           # OpenAI-compatible model identifier
     api_key: str = field(default="", repr=False)
-    reasoning_effort: str = ""            # e.g. "low" for kimi-k3 (otherwise it may spend max_tokens thinking)
+    reasoning_effort: str = ""            # e.g. "low" for reasoning models (bounds thinking token usage)
     request_timeout: float = 300.0        # P10: set from measured latency (ppt-agent-harness p99.9 = 152 s)
     max_steps: int = 40                   # model requests per session, failed ones included
     max_output_tokens: int = 8192
@@ -52,10 +52,10 @@ class Config:
     max_model_retries: int = 2            # P10: consecutive retryable failures tolerated
     require_finish: bool = True           # P9: only the finish tool ends a task successfully
     keep_reasoning: bool = True           # echo provider reasoning_content back (needed by some providers)
-    no_proxy: bool = True                 # this host's HTTPS proxy breaks TLS to phanrouter
+    no_proxy: bool = True                 # bypass ambient HTTPS proxy by default for direct endpoints
 
     @classmethod
-    def from_env(cls, **overrides):
+    def from_env(cls, **overrides) -> Any:
         env = os.environ
         cfg = cls(
             base_url=env.get("LLM_BASE_URL") or cls.base_url,
@@ -86,7 +86,7 @@ def load_env_file(path: str | Path) -> None:
 
 
 class ProviderError(RuntimeError):
-    def __init__(self, message: str, retryable: bool = False):
+    def __init__(self, message: str, retryable: bool = False) -> None:
         super().__init__(message)
         self.retryable = retryable
 
@@ -94,14 +94,14 @@ class ProviderError(RuntimeError):
 class ChatProvider:
     """One request, no hidden retries: retry policy lives in exactly one place, the Agent loop (P4)."""
 
-    def __init__(self, cfg: Config):
+    def __init__(self, cfg: Config) -> None:
         self.cfg = cfg
         self.opener = urllib.request.build_opener(*([urllib.request.ProxyHandler({})] if cfg.no_proxy else []))
 
     def _redact(self, text: str) -> str:
         return text.replace(self.cfg.api_key, "[REDACTED]") if self.cfg.api_key else text
 
-    def complete(self, messages: list, tools: list):
+    def complete(self, messages: list, tools: list) -> Any:
         payload = {"model": self.cfg.model, "messages": messages, "max_tokens": self.cfg.max_output_tokens}
         if tools:
             payload.update(tools=tools, tool_choice="auto")
@@ -118,7 +118,7 @@ class ChatProvider:
         except urllib.error.HTTPError as exc:
             body = self._redact(exc.read(2000).decode("utf-8", errors="replace"))
             raise ProviderError(f"HTTP {exc.code}: {body}", retryable=exc.code in (408, 429, 500, 502, 503, 504)) from None
-        except (TimeoutError, socket.timeout):
+        except TimeoutError:
             raise ProviderError(f"timeout after {self.cfg.request_timeout:.0f}s", retryable=True) from None
         except (urllib.error.URLError, ConnectionError, OSError) as exc:
             raise ProviderError(f"connection failed: {type(exc).__name__}: {self._redact(str(exc))[:200]}", retryable=True) from None
@@ -154,7 +154,7 @@ class ToolError(Exception):
     P6: `fix` must tell the model what to do instead, ideally with a correct example.
     `extra` fields (e.g. candidates=[...]) are returned to the model as-is."""
 
-    def __init__(self, error: str, fix: str | None = None, **extra):
+    def __init__(self, error: str, fix: str | None = None, **extra) -> None:
         super().__init__(error)
         self.error, self.fix, self.extra = error, fix, extra
 
@@ -178,12 +178,12 @@ def _type_ok(value, kind: str) -> bool:
 
 
 class ToolBox:
-    def __init__(self):
+    def __init__(self) -> None:
         self.tools: dict[str, Tool] = {}
 
-    def add(self, name: str, description: str, parameters: dict, target: str | None = None):
+    def add(self, name: str, description: str, parameters: dict, target: str | None = None) -> Any:
         """Decorator. `parameters` is a JSON Schema object; descriptions are prompts, write them carefully (P5)."""
-        def register(fn):
+        def register(fn) -> Any:
             self.tools[name] = Tool(name, description, {"type": "object", **parameters}, fn, target)
             return fn
         return register
@@ -282,7 +282,7 @@ def args_hash(arguments: str) -> str:
 
 
 class Session:
-    def __init__(self, workspace: Path):
+    def __init__(self, workspace: Path) -> None:
         self.workspace = workspace.resolve()
         self.dir = self.workspace / ".agent"
         self.path = self.dir / "session.json"
@@ -310,7 +310,7 @@ TERMINAL = ("completed", "blocked", "max_steps", "model_error", "no_finish", "in
 
 class Agent:
     def __init__(self, workspace: str | Path, toolbox: ToolBox, system_prompt: str, cfg: Config | None = None,
-                 provider=None, output: Callable[[str], None] | None = None):
+                 provider=None, output: Callable[[str], None] | None = None) -> None:
         self.cfg = cfg or Config.from_env()
         self.session = Session(Path(workspace))
         self.session.workspace.mkdir(parents=True, exist_ok=True)
@@ -466,13 +466,13 @@ class Agent:
         meta = {"truncated": True, "full_result_path": str(path.relative_to(self.session.workspace)),
                 "read_more": "The full result is saved at full_result_path; read only the part you need."}
         for count, width in ((8, 1200), (4, 600), (2, 300), (1, 120)):
-            def brief(value):
+            def brief(value: Any, _c: int = count, _w: int = width) -> Any:
                 if isinstance(value, str):
-                    return value if len(value) <= width else value[:width] + " …[cut]"
+                    return value if len(value) <= _w else value[:_w] + " …[cut]"
                 if isinstance(value, list):
-                    return [brief(v) for v in value[:count]] + ([f"…{len(value) - count} more"] if len(value) > count else [])
+                    return [brief(v, _c, _w) for v in value[:_c]] + ([f"…{len(value) - _c} more"] if len(value) > _c else [])
                 if isinstance(value, dict):
-                    return {k: brief(v) for k, v in value.items()}
+                    return {k: brief(v, _c, _w) for k, v in value.items()}
                 return value
             content = json.dumps({**brief(result), **meta}, ensure_ascii=False)
             if len(content) <= self.cfg.tool_result_chars:
@@ -506,7 +506,7 @@ class Agent:
                                           "artifacts": {"type": "array", "items": {"type": "string"},
                                                         "description": "Workspace-relative paths of deliverables."}},
                            "required": ["status", "summary"]})
-        def finish(status, summary, artifacts=()):
+        def finish(status, summary, artifacts=()) -> dict[str, Any]:
             root, kept, problems = self.session.workspace, [], []
             for artifact in artifacts:
                 try:
@@ -558,7 +558,7 @@ def build_demo_tools(workspace: Path) -> ToolBox:
 
     @box.add("list_files", "List files under a workspace directory (recursive, max 200 entries).",
              {"properties": {"path": {"type": "string", "description": "Directory, default '.'"}}})
-    def list_files(path="."):
+    def list_files(path=".") -> dict[str, Any]:
         base = resolve(path)
         files = sorted(str(p.relative_to(root)) for p in base.rglob("*") if p.is_file() and ".agent" not in p.parts)
         return {"files": files[:200], "total": len(files)}
@@ -566,7 +566,7 @@ def build_demo_tools(workspace: Path) -> ToolBox:
     @box.add("read_file", "Read a UTF-8 text file. Long files: use offset/limit (lines).",
              {"properties": {"path": {"type": "string"}, "offset": {"type": "integer"}, "limit": {"type": "integer"}},
               "required": ["path"]}, target="path")
-    def read_file(path, offset=0, limit=400):
+    def read_file(path, offset=0, limit=400) -> dict[str, Any]:
         target = resolve(path)
         if not target.is_file():
             near = sorted(str(p.relative_to(root)) for p in target.parent.glob("*"))[:20] if target.parent.exists() else []
@@ -585,7 +585,7 @@ def build_demo_tools(workspace: Path) -> ToolBox:
     @box.add("write_file", "Create or overwrite a UTF-8 text file with the complete content.",
              {"properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]},
              target="path")
-    def write_file(path, content):
+    def write_file(path, content) -> dict[str, Any]:
         target = resolve(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")

@@ -1,13 +1,13 @@
 """PPTD v2 adapter backed by the audited local PPTD checker/renderer snapshot."""
 from __future__ import annotations
 
-import json
 import re
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
-from .deck_init import PLACEHOLDER, title_problem
 from .cover_design import is_free_cover
+from .deck_init import PLACEHOLDER, title_problem
 from .pptd_backend.pptd import check_project, load_project
 from .pptd_backend.render import render
 from .storage import atomic_json, digest
@@ -16,11 +16,11 @@ HEX = re.compile(r"^#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?$")
 HEADER_IDS = ("kicker", "title", "head-rule")
 
 
-def _issue(level, code, detail, page=None, element=None):
+def _issue(level, code, detail, page=None, element=None) -> dict[str, Any]:
     return {"level": level, "code": code, "page": page, "elementId": element, "detail": detail}
 
 
-def _texts(value):
+def _texts(value) -> Any:
     if isinstance(value, dict):
         for key, child in value.items():
             if key == "text" and isinstance(child, str):
@@ -32,7 +32,7 @@ def _texts(value):
             yield from _texts(child)
 
 
-def _literal_colors(value, found):
+def _literal_colors(value, found) -> None:
     if isinstance(value, dict):
         for key, child in value.items():
             if key != "text":
@@ -44,7 +44,7 @@ def _literal_colors(value, found):
         found.add(value.upper()[:7])
 
 
-def _placeholders(project):
+def _placeholders(project) -> Any:
     issues = []
     photos = {}
     for page_no, (_, _, page) in enumerate(project.pages, 1):
@@ -88,7 +88,7 @@ _CN_CH_PREFIX = re.compile(r"(?:^|\s)(?:[一二三四五六七八九十]+、|第
 _DIVIDER_FRACTION = re.compile(r"^\(?\s*0?\d+\s*/\s*0?\d+\s*\)?$")
 
 
-def _toc_consistency(project):
+def _toc_consistency(project) -> Any:
     """Advisory checks for TOC position/alignment, duplicate numbering, TOC watermark numbers,
     orphan chapter dividers, and ambiguous (03 / 04) divider fraction labels."""
     issues = []
@@ -181,14 +181,14 @@ def _toc_consistency(project):
     return issues
 
 
-def _white_photo_on_dark_bg(project):
+def _white_photo_on_dark_bg(project) -> Any:
     """Advisory check: catch opaque bright-white studio product photos pasted directly onto dark slides
     (creating a harsh white sticker box like a raw JPEG pasted over charcoal)."""
     from .cover_craft import is_white_backdrop
     manifest = project.manifest if isinstance(project.manifest, dict) else {}
     colors = (manifest.get("theme") or {}).get("colors") or {}
 
-    def resolve(val):
+    def resolve(val) -> Any:
         if not isinstance(val, str):
             return None
         s = val.strip()
@@ -227,7 +227,7 @@ def _white_photo_on_dark_bg(project):
     return issues
 
 
-def _duplicate_photos(project):
+def _duplicate_photos(project) -> Any:
     """Advisory check: never repeat the same large photo across two slides (e.g. Cover P1 reused on Closing)."""
     seen: dict[str, list[tuple[int, str]]] = {}
     for page_no, (_, _, page) in enumerate(project.pages, 1):
@@ -260,7 +260,7 @@ def _duplicate_photos(project):
     return issues
 
 
-def _fake_textbox_table(project):
+def _fake_textbox_table(project) -> Any:
     """Advisory check: detect slides that mimic a multi-row table using 16+ tiny aligned textboxes
     instead of using visual proportion bars / charts or a native elementType: table."""
     issues = []
@@ -300,7 +300,7 @@ _COVER_LOGISTICS_RE = re.compile(
 )
 
 
-def _free_cover_restraint(project):
+def _free_cover_restraint(project) -> Any:
     """Advisory check on free-designed covers: keep page 1 unhurried and minimalist
     (<=4 visible text blocks, <=75 chars, no footnote/source/logistics disclaimers, and ensure
     named brand/product subjects aren't buried as tiny eyebrow text)."""
@@ -405,7 +405,7 @@ def _hex_lum(color: str | None) -> float | None:
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def _content_bg_polarity(project):
+def _content_bg_polarity(project) -> Any:
     """Advisory check: regular content/TOC pages should share ONE consistent background polarity
     (either all-light content with dark reserved for cover/dividers/closing, or all-dark monochrome)."""
     if len(project.pages) < 5:
@@ -415,7 +415,7 @@ def _content_bg_polarity(project):
     slide_w, slide_h = float(size[0]), float(size[1])
     colors = (manifest.get("theme") or {}).get("colors") or {}
 
-    def resolve(val):
+    def resolve(val) -> Any:
         if not isinstance(val, str):
             return None
         s = val.strip()
@@ -480,7 +480,7 @@ def _content_bg_polarity(project):
     return []
 
 
-def _creation_consistency(project):
+def _creation_consistency(project) -> Any:
     """Advisory checks for new decks: declared page types, TOC alignment, and legacy template consistency.
 
     Free-designed pages own their own palette, headers and typography; only genuine placeholders block."""
@@ -537,7 +537,7 @@ COUNT_CLAIM = re.compile(r"(?<![\d.十百千万第])([两二三四五六七八�
 CN_NUM = {"两": 2, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
 
 
-def _count_claims(project):
+def _count_claims(project) -> Any:
     """Title promises N items but the page shows K equal cards (opt19 e15 p7: 'five exercises' in four cards).
     Advisory: the model judges whether the claim or the layout is wrong."""
     issues = []
@@ -568,7 +568,7 @@ def _count_claims(project):
     return issues
 
 
-def _check(project, editing=False, *, page_labels_only=True):
+def _check(project, editing=False, *, page_labels_only=True) -> Any:
     result = check_project(project, page_labels_only=True)
     extra = (_placeholders(project) + _count_claims(project) + _toc_consistency(project)
              + ([] if editing else _creation_consistency(project)))
@@ -582,12 +582,12 @@ def _check(project, editing=False, *, page_labels_only=True):
     return result
 
 
-def check(path: Path, *, editing=False, page_labels_only=True):
+def check(path: Path, *, editing=False, page_labels_only=True) -> Any:
     project = load_project(path)
     return _check(project, editing, page_labels_only=True)
 
 
-def render_project(path: Path, output: Path, pages=None, *, editing=False, page_labels_only=True):
+def render_project(path: Path, output: Path, pages=None, *, editing=False, page_labels_only=True) -> Any:
     project = load_project(path)
     result = _check(project, editing, page_labels_only=True)
     errors = [i for i in result.get("issues", []) if i.get("level") == "error"]
@@ -600,7 +600,7 @@ def render_project(path: Path, output: Path, pages=None, *, editing=False, page_
     return {"ok": True, "pptx": built["pptx"], "check": result, **built}
 
 
-def write_report(path: Path, report):
+def write_report(path: Path, report) -> Any:
     target = path / "reports" / "pptd-check.json"
     atomic_json(target, report)
     return target

@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import urllib.request
+from pathlib import Path
+from typing import Any
 
 from .common import write
 
@@ -18,7 +19,7 @@ SYSTEM = """你负责离线优化 PPT Agent 的通用 Skill 文档。
 输出 1–4 处修改，old 必须非空且精确匹配。你看不到验证集或测试集。"""
 
 
-def unique_object(pairs):
+def unique_object(pairs) -> Any:
     obj = {}
     for key, value in pairs:
         if key in obj:
@@ -27,7 +28,7 @@ def unique_object(pairs):
     return obj
 
 
-def propose(cfg: dict, docs: dict, feedback: list, output: Path, timeout_s: float):
+def propose(cfg: dict, docs: dict, feedback: list, output: Path, timeout_s: float) -> Any:
     model = cfg["model"]
     user = {"allowed_documents": docs, "development_feedback": feedback}
     text = json.dumps(user, ensure_ascii=False)

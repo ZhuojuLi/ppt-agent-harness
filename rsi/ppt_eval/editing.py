@@ -1,19 +1,20 @@
 """Independent checks of frozen edit requirements and producer-supplied page maps."""
 from __future__ import annotations
 
-from collections import Counter
 import re
+from collections import Counter
+from typing import Any
 
 from .common import norm, result
 
 
-def check_edit(case, original, final, producer):
+def check_edit(case, original, final, producer) -> Any:
     spec = case.get('editing')
     if not spec:
         return [], {}
     checks, details = [], {'policy': spec['policy'], 'target_pages': spec['target_pages']}
 
-    def add(cid, verdict, reason, evidence=None):
+    def add(cid, verdict, reason, evidence=None) -> None:
         checks.append(result(cid, 'source_fidelity', verdict, reason, critical=True, evidence=evidence))
 
     policy, target = spec['policy'], spec['target_pages']

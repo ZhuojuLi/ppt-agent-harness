@@ -1,15 +1,14 @@
-import copy
 from pathlib import Path
+from typing import Any
 
 import pytest
-
 from ppt_optimizer.candidates import make_candidate, verify_candidate
 from ppt_optimizer.common import files, write
 from ppt_optimizer.config import document_path, load_config
 
 
 @pytest.fixture
-def runtime(tmp_path):
+def runtime(tmp_path) -> Any:
     root = tmp_path/"runtime"
     for name in ("agent", "tools", "guide", "skill"):
         (root/name).mkdir(parents=True)
@@ -19,12 +18,12 @@ def runtime(tmp_path):
 
 
 @pytest.mark.parametrize("path", ["../guide/a.md", "/tmp/a.md", "agent/loop.py", "guide/a.py", "guide\\a.md", "skill/other/a.md"])
-def test_candidate_cannot_escape_allowed_document_tree(path):
+def test_candidate_cannot_escape_allowed_document_tree(path) -> None:
     with pytest.raises(ValueError):
         document_path(path)
 
 
-def test_document_patch_preserves_parent_and_executables(runtime, tmp_path):
+def test_document_patch_preserves_parent_and_executables(runtime, tmp_path) -> None:
     before = files(runtime)
     budget = {"max_edit_chars": 2000, "max_document_chars": 2000, "max_growth_chars": 2000}
     proposal = {"hypothesis": "Preserve entity/value binding", "edits": [
@@ -38,7 +37,7 @@ def test_document_patch_preserves_parent_and_executables(runtime, tmp_path):
         verify_candidate(runtime, candidate, ["guide/FOUNDATION.md"])
 
 
-def test_ambiguous_edit_rejected_before_candidate_created(runtime, tmp_path):
+def test_ambiguous_edit_rejected_before_candidate_created(runtime, tmp_path) -> None:
     (runtime/"guide/FOUNDATION.md").write_text("same same")
     with pytest.raises(ValueError, match="exactly once"):
         make_candidate(runtime, tmp_path/"candidate", {"hypothesis": "h", "edits": [
@@ -47,13 +46,13 @@ def test_ambiguous_edit_rejected_before_candidate_created(runtime, tmp_path):
     assert not (tmp_path/"candidate").exists()
 
 
-def test_source_symlink_is_rejected(runtime, tmp_path):
+def test_source_symlink_is_rejected(runtime, tmp_path) -> None:
     (runtime/"guide/external.md").symlink_to(tmp_path/"elsewhere")
     with pytest.raises(ValueError, match="Symlinks"):
         files(runtime)
 
 
-def config_fixture(tmp_path, runtime):
+def config_fixture(tmp_path, runtime) -> Any:
     evaluator = tmp_path/"evaluator"
     evaluator.mkdir()
     cfg = {"schema_version": 1, "backend": "synthetic_demo", "generator_root": str(runtime), "evaluator_root": str(evaluator),
@@ -68,7 +67,7 @@ def config_fixture(tmp_path, runtime):
     return path, cfg
 
 
-def test_cross_split_family_and_material_leakage_rejected(tmp_path, runtime):
+def test_cross_split_family_and_material_leakage_rejected(tmp_path, runtime) -> None:
     path, cfg = config_fixture(tmp_path, runtime)
     cfg["validation"][0]["group_id"] = cfg["development"][0]["group_id"]
     write(path, cfg)
@@ -88,7 +87,7 @@ def test_cross_split_family_and_material_leakage_rejected(tmp_path, runtime):
         load_config(path, demo=True)
 
 
-def test_search_config_cannot_include_test_suite(tmp_path, runtime):
+def test_search_config_cannot_include_test_suite(tmp_path, runtime) -> None:
     path, cfg = config_fixture(tmp_path, runtime)
     cfg["test"] = []
     write(path, cfg)

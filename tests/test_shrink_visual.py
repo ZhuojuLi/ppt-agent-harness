@@ -1,7 +1,8 @@
 """Shrink acceptance is visual (11-08 user decision): pictures, charts and tables survive, table figures stay;
 wording and topics are the model's call. Table geometry is completed by the tool instead of refused."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 import yaml
 from PIL import Image
@@ -13,27 +14,28 @@ from pptx.util import Inches, Pt  # noqa: F401
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from test_edit_routes import _runtime
+
 from ppt_agent.pptd_backend.convert import convert_pptx
 from ppt_agent.shrink_checks import kept_visual_issues
-from test_edit_routes import _runtime
 
 ROWS = [["项目", "金额"], ["房租", "2.2 万"], ["人工", "3.4 万"], ["水电", "0.5 万"]]
 
 
-def _image(tmp, name, colour):
+def _image(tmp, name, colour) -> Any:
     path = tmp / name
     Image.new("RGB", (120, 80), colour).save(path)
     return str(path)
 
 
-def _table(slide, rows, x=1):
+def _table(slide, rows, x=1) -> None:
     table = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(3), Inches(4), Inches(2)).table
     for r, row in enumerate(rows):
         for c, text in enumerate(row):
             table.cell(r, c).text = text
 
 
-def _deck(tmp, path, photo=True, icon=True, chart=True, rows=ROWS, table_as_text=False):
+def _deck(tmp, path, photo=True, icon=True, chart=True, rows=ROWS, table_as_text=False) -> Any:
     deck = Presentation()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     slide.shapes.add_textbox(Inches(1), Inches(0.4), Inches(8), Inches(0.8)).text_frame.text = "开业投入与成本"
@@ -55,18 +57,18 @@ def _deck(tmp, path, photo=True, icon=True, chart=True, rows=ROWS, table_as_text
     return path
 
 
-def _codes(tmp, **kw):
+def _codes(tmp, **kw) -> list[Any]:
     original = _deck(tmp, tmp / "orig.pptx")
     edited = _deck(tmp, tmp / "out.pptx", **kw)
     return [i["code"] for i in kept_visual_issues(original, edited)]
 
 
-def test_all_kept_passes_and_icons_are_decoration(tmp_path):
+def test_all_kept_passes_and_icons_are_decoration(tmp_path) -> None:
     assert _codes(tmp_path) == []
     assert _codes(tmp_path, icon=False) == []        # a 0.4" card icon may go
 
 
-def test_missing_picture_chart_and_table_block(tmp_path):
+def test_missing_picture_chart_and_table_block(tmp_path) -> None:
     assert _codes(tmp_path, photo=False) == ["image_lost"]
     assert _codes(tmp_path, chart=False) == ["chart_lost"]
     assert _codes(tmp_path, rows=None) == ["table_lost"]
@@ -76,21 +78,21 @@ def test_missing_picture_chart_and_table_block(tmp_path):
     assert flat[0]["content_found"] >= 0.5 and _codes(tmp_path, rows=None)[0] == "table_lost"
 
 
-def test_table_rows_and_wording_may_change_but_figures_stay(tmp_path):
+def test_table_rows_and_wording_may_change_but_figures_stay(tmp_path) -> None:
     assert _codes(tmp_path, rows=[["固定成本", "金额"], ["房租", "2.2万"], ["人工", "3.4万"]]) == []
     changed = kept_visual_issues(_deck(tmp_path, tmp_path / "o.pptx"),
                                  _deck(tmp_path, tmp_path / "c.pptx", rows=[["项目", "金额"], ["房租", "2.5 万"], ["人工", "3.4 万"]]))
     assert [i["code"] for i in changed] == ["table_number_changed"] and changed[0]["cells"] == ["2.5 万"]
 
 
-def test_omitted_atoms_do_not_block(tmp_path):
+def test_omitted_atoms_do_not_block(tmp_path) -> None:
     original = _deck(tmp_path, tmp_path / "orig.pptx")
     edited = _deck(tmp_path, tmp_path / "out.pptx", photo=False, chart=False)
     atoms = {i["atom"] for i in kept_visual_issues(original, edited)}
     assert len(atoms) == 2 and kept_visual_issues(original, edited, atoms) == []
 
 
-def test_table_geometry_is_completed_not_refused(tmp_path):
+def test_table_geometry_is_completed_not_refused(tmp_path) -> None:
     src = _deck(tmp_path, tmp_path / "src.pptx")
     deck = Presentation(src)
     deck.slides.add_slide(deck.slide_layouts[6])
@@ -117,7 +119,7 @@ def test_table_geometry_is_completed_not_refused(tmp_path):
     assert check["tables_completed"] and not [i for i in check["issues"] if str(i.get("code", "")).startswith("table_")]
 
 
-def _edit_runtime(tmp_path):
+def _edit_runtime(tmp_path) -> Any:
     src = _deck(tmp_path, tmp_path / "src.pptx")
     deck = Presentation(src)
     deck.slides.add_slide(deck.slide_layouts[6])
@@ -129,7 +131,7 @@ def _edit_runtime(tmp_path):
     return runtime, state
 
 
-def test_archived_write_note_never_overwrites_a_page(tmp_path):
+def test_archived_write_note_never_overwrites_a_page(tmp_path) -> None:
     """opt53/54: after context archiving the model re-sent its own archived write_file call 19 times."""
     runtime, _ = _edit_runtime(tmp_path)
     page = tmp_path / "deck/pages/01.page"
@@ -140,7 +142,7 @@ def test_archived_write_note_never_overwrites_a_page(tmp_path):
     assert not out["ok"] and "unchanged" in out["error"] and page.read_bytes() == before
 
 
-def test_missing_shape_name_and_merges_over_text_are_completed(tmp_path):
+def test_missing_shape_name_and_merges_over_text_are_completed(tmp_path) -> None:
     runtime, _ = _edit_runtime(tmp_path)
     page = {"elements": [
         {"elementId": "bar", "elementType": "shape", "bounds": [60, 60, 200, 10], "fill": {"type": "solid", "color": "#333333"}},
@@ -154,14 +156,14 @@ def test_missing_shape_name_and_merges_over_text_are_completed(tmp_path):
     assert not [i for i in check["issues"] if i.get("code") in ("shape_name", "table_span_content")]
 
 
-def test_shrink_record_changes_says_text_needs_no_registration(tmp_path):
+def test_shrink_record_changes_says_text_needs_no_registration(tmp_path) -> None:
     runtime, _ = _edit_runtime(tmp_path)
     runtime.execute("assemble_pages", {"source": "deck", "output": "d2", "plan": [{"base": 1, "absorb": [2]}]})
     out = runtime.execute("record_changes", {"entries": [{"source": "开业投入与成本", "action": "omit", "reason": "并入"}]})
     assert "No line-by-line record_changes" in out["note"]
 
 
-def test_restated_table_is_a_note_not_a_blocker(tmp_path):
+def test_restated_table_is_a_note_not_a_blocker(tmp_path) -> None:
     """11-09 user decision: a table turned into a chart, a sentence or a summary row passes the shrink."""
     src = _deck(tmp_path, tmp_path / "src.pptx", photo=False, icon=False, chart=False)
     deck = Presentation(src)
@@ -183,7 +185,7 @@ def test_restated_table_is_a_note_not_a_blocker(tmp_path):
     assert restated["source_page"] == 1 and restated["content_found"] >= 0.6
 
 
-def test_half_empty_cards_get_larger_text_after_checks_pass(tmp_path):
+def test_half_empty_cards_get_larger_text_after_checks_pass(tmp_path) -> None:
     """v2: render_pptd no longer silently mutates authored font sizes behind the model's back; visual review owns layout polish."""
     src = _deck(tmp_path, tmp_path / "src.pptx", photo=False, icon=False, chart=False, rows=None)
     deck = Presentation(src)
@@ -205,7 +207,7 @@ def test_half_empty_cards_get_larger_text_after_checks_pass(tmp_path):
     assert all(e["content"]["fontSize"] == 10 for e in saved["elements"] if e["elementId"].startswith("c"))
 
 
-def test_merged_page_carries_the_originals_as_a_compact_draft(tmp_path):
+def test_merged_page_carries_the_originals_as_a_compact_draft(tmp_path) -> None:
     """11-09: a merged page starts with its original pages' content under `draft` (no new-plan authoring from a
     blank page), tables compact with fit: auto; the merge plan survives context compaction via state."""
     src = _deck(tmp_path, tmp_path / "src.pptx", photo=False, icon=False, chart=False)
@@ -240,8 +242,8 @@ def test_merged_page_carries_the_originals_as_a_compact_draft(tmp_path):
     assert plan == [{"output_page": 1, "file": "d/pages/01.page", "original_pages": [1, 2]}]
 
 
-def test_tables_on_one_page_share_one_fitted_font(tmp_path):
-    from ppt_agent.pptd_backend.render import _page_table_pt, _fit_table
+def test_tables_on_one_page_share_one_fitted_font(tmp_path) -> None:
+    from ppt_agent.pptd_backend.render import _fit_table, _page_table_pt
     rows = [[{"text": "项目"}, {"text": "金额"}]] + [[{"text": f"第{i}项费用说明"}, {"text": f"{i}.2 万"}] for i in range(6)]
     small = {"elementType": "table", "fit": "auto", "bounds": [0, 0, 200, 120], "columnWidths": [0.6, 0.4], "rows": rows}
     big = {"elementType": "table", "fit": "auto", "bounds": [300, 0, 400, 300], "columnWidths": [0.6, 0.4], "rows": rows}
@@ -250,7 +252,7 @@ def test_tables_on_one_page_share_one_fitted_font(tmp_path):
     assert _fit_table(rows, [0.6, 0.4], 30, 20, {})[0] == 10.5           # never below the readable floor
 
 
-def test_text_fit_lifts_a_page_to_one_body_size(tmp_path):
+def test_text_fit_lifts_a_page_to_one_body_size(tmp_path) -> None:
     """11-10: a merged page must not keep some blocks large and others small. The fit raises every body frame
     on the page to ONE size (the largest all can take); frames already at that size are left alone."""
     from ppt_agent import fit_text

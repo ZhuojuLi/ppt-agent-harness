@@ -1,7 +1,8 @@
 """Editing-only image operations must preserve source assets and workspace boundaries."""
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 from PIL import Image
 
@@ -11,17 +12,17 @@ from ppt_agent.agent import active_tools
 from ppt_agent.tools import ToolRuntime
 
 
-def _runtime(tmp_path, policy=None):
+def _runtime(tmp_path, policy=None) -> Any:
     state = {"editing": {"policy": policy}} if policy else {}
     return ToolRuntime(tmp_path, SimpleNamespace(api_key=None), state, None, None)
 
 
-def _arguments():
+def _arguments() -> dict[str, Any]:
     return {"path": "orange.png", "output": "media/blue.png",
             "source_color": "#FF8000", "target_color": "#0040FF"}
 
 
-def test_recolor_tool_is_edit_only_and_requires_restyle(tmp_path):
+def test_recolor_tool_is_edit_only_and_requires_restyle(tmp_path) -> None:
     assert "recolor_image" not in {s["function"]["name"] for s in active_tools({})}
     assert "recolor_image" in {s["function"]["name"] for s in active_tools({"editing": {"policy": "restyle"}})}
     Image.new("RGB", (8, 8), "#FF8000").save(tmp_path / "orange.png")
@@ -31,7 +32,7 @@ def test_recolor_tool_is_edit_only_and_requires_restyle(tmp_path):
     assert not (tmp_path / "media").exists()
 
 
-def test_recolor_tool_writes_new_asset_without_changing_source_or_page(tmp_path):
+def test_recolor_tool_writes_new_asset_without_changing_source_or_page(tmp_path) -> None:
     Image.new("RGB", (8, 8), "#FF8000").save(tmp_path / "orange.png")
     original = (tmp_path / "orange.png").read_bytes()
     page = tmp_path / "01.page"
@@ -46,7 +47,7 @@ def test_recolor_tool_writes_new_asset_without_changing_source_or_page(tmp_path)
     assert "background.src" in result["next"]
 
 
-def test_recolor_tool_obeys_workspace_and_read_only_input_paths(tmp_path):
+def test_recolor_tool_obeys_workspace_and_read_only_input_paths(tmp_path) -> None:
     Image.new("RGB", (8, 8), "#FF8000").save(tmp_path / "orange.png")
     runtime = _runtime(tmp_path, "restyle")
     for patch, expected in (({"output": "../escape.png"}, "inside"),

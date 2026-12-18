@@ -4,6 +4,7 @@ from __future__ import annotations
 import html
 import json
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
@@ -16,7 +17,7 @@ def create_app(runs: Path | None = None) -> FastAPI:
     app = FastAPI(title="PPT Eval · 审计工作台")
 
     @app.get("/api/runs")
-    def list_runs():
+    def list_runs() -> Any:
         results = []
         for p in sorted(directory.glob("*/report.json"), reverse=True):
             if not p.resolve().is_relative_to(directory):
@@ -36,7 +37,7 @@ def create_app(runs: Path | None = None) -> FastAPI:
         return results
 
     @app.get("/api/health")
-    def list_health():
+    def list_health() -> Any:
         results = []
         for p in sorted(directory.glob("*/agent-health.json"), reverse=True):
             if not p.resolve().is_relative_to(directory):
@@ -52,7 +53,7 @@ def create_app(runs: Path | None = None) -> FastAPI:
         return results
 
     @app.get("/", response_class=HTMLResponse)
-    def index():
+    def index() -> str:
         rows = ""
         for r in list_runs():
             run_id = html.escape(r["id"], quote=True)
@@ -62,7 +63,7 @@ def create_app(runs: Path | None = None) -> FastAPI:
         return f"""<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>PPT Eval</title><style>body{{max-width:1200px;margin:60px auto;padding:0 24px;font:15px/1.7 system-ui;background:#f4f5f3;color:#18262b}}h1{{font-size:36px}}table{{width:100%;border-collapse:collapse;background:white}}td,th{{padding:15px;text-align:left;border-bottom:1px solid #dce2df}}small{{color:#657278}}a{{color:#28644f}}@media(max-width:650px){{td,th{{padding:6px;font-size:12px}}}}</style><h1>PPT Eval <small>审计工作台</small></h1><p>需求、原稿、最终产物与过程证据一起审核。只读报告，不修改生成器。</p><table><tr><th>案例 / 实验</th><th>原始需求</th><th>结论 / 覆盖</th><th>发现</th><th>Agent 体检</th></tr>{rows or '<tr><td colspan=5>尚无审计报告。使用 CLI audit 后刷新。</td></tr>'}</table><h2>独立 Agent 体检</h2><p>仅分析已有 trace；不是新的 PPT 质量评测。</p><table><tr><th>体检记录</th><th>观测状态</th><th>可见调用</th><th>明确失败</th></tr>{standalone or '<tr><td colspan=4>暂无独立体检记录。</td></tr>'}</table></html>"""
 
     @app.get("/runs/{run_id}/{relative:path}")
-    def artifact(run_id: str, relative: str):
+    def artifact(run_id: str, relative: str) -> Any:
         if not run_id or Path(run_id).name != run_id:
             raise HTTPException(404)
         base = (directory / run_id).resolve()

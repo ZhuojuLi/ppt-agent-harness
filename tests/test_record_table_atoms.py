@@ -1,21 +1,22 @@
 """record_changes must accept the table/chart atoms read_pptd lists (opt27 cafe_b: 'p6.o4.table' and cell quotes
 like '2.2 万' were rejected 4 times with text-line candidates only)."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pptx import Presentation
 from pptx.util import Inches
-
-from ppt_agent.content_map import inventory
-from ppt_agent.presentation import inspect_deck
-from ppt_agent.pptd_backend.convert import convert_pptx
 from test_edit_routes import _runtime
 
+from ppt_agent.content_map import inventory
+from ppt_agent.pptd_backend.convert import convert_pptx
+from ppt_agent.presentation import inspect_deck
 
-def _setup(tmp_path):
+
+def _setup(tmp_path) -> Any:
     deck = Presentation()
     for title in ("固定成本", "附页"):
         slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -34,7 +35,7 @@ def _setup(tmp_path):
     return runtime, state, table_id
 
 
-def test_cell_quote_points_to_the_table_atom(tmp_path):
+def test_cell_quote_points_to_the_table_atom(tmp_path) -> None:
     runtime, state, table_id = _setup(tmp_path)
     result = runtime.execute("record_changes", {"entries": [
         {"source": "2.2 万", "source_page": 1, "action": "omit", "reason": "合并"}]})
@@ -43,7 +44,7 @@ def test_cell_quote_points_to_the_table_atom(tmp_path):
     assert result["problems"][0]["candidates"][0]["id"] == table_id
 
 
-def test_table_atom_is_registered_by_id(tmp_path):
+def test_table_atom_is_registered_by_id(tmp_path) -> None:
     runtime, state, table_id = _setup(tmp_path)
     result = runtime.execute("record_changes", {"entries": [
         {"source": table_id, "source_page": 1, "action": "rewrite", "replacement": "房租 2.2 万", "reason": "表格压缩"}]})
@@ -51,7 +52,7 @@ def test_table_atom_is_registered_by_id(tmp_path):
     assert state["content_mapping"]["data"]["changes"][table_id]["action"] == "rewrite"
 
 
-def test_wrong_page_for_table_id_is_not_registered(tmp_path):
+def test_wrong_page_for_table_id_is_not_registered(tmp_path) -> None:
     runtime, state, table_id = _setup(tmp_path)
     result = runtime.execute("record_changes", {"entries": [
         {"source": table_id, "source_page": 2, "action": "omit", "reason": "x"}]})

@@ -43,11 +43,11 @@ SPRING_VAL_MIN = 0.15
 MAX_ISSUE_INSTANCES = 50
 # ── mixed_bg 信号阈值（新增）────────────────────────────────────────────────
 # 相对亮度 <0.45 判深色页、>0.6 判浅色页，中间带判 mid（不算混用证据）。
-# 0.45 而非 0.5：#2E75B6 这类中蓝（L≈0.42）视觉上就是深色页（比赛 case 实证）。
+# 0.45 而非 0.5：#2E75B6 这类中蓝（L≈0.42）视觉上就是深色页（真实样稿实证）。
 BG_DARK_MAX_LUM = 0.45
 BG_LIGHT_MIN_LUM = 0.6
 # 页背景未显式指定（inherited）时的兜底：覆盖页面 ≥85% 面积、位置贴原点的
-# solid 形状视为事实背景（比赛 case 常用整页矩形当背景）。
+# solid 形状视为事实背景（真实样稿常用整页矩形当背景）。
 BG_COVER_MIN_RATIO = 0.85
 BG_COVER_POS_TOL = 0.05
 
@@ -136,7 +136,7 @@ def _contrast_ratio(rgb1: tuple, rgb2: tuple) -> float:
 
 
 def _hex(rgb: tuple) -> str:
-    return "#%02X%02X%02X" % rgb
+    return f"#{rgb[0]:02X}{rgb[1]:02X}{rgb[2]:02X}"
 
 
 def _prst_geom(shape) -> str | None:
@@ -262,25 +262,7 @@ def _mixed_bg(slides: list[dict], size_in: list[float]) -> dict:
             "mixed": bool(dark and light), "per_page": per_page}
 
 
-def analyze_deck(pptx_path) -> dict:
-    """确定性结构诊断：每页背景 + 形状清单 + 七个问题信号。零模型。"""
-    from pptx import Presentation
-    started = time.time()
-    pptx_path = Path(pptx_path)
-    theme_map = _load_theme_map(pptx_path)
-    prs = Presentation(str(pptx_path))
-    slides: list[dict] = []
-    all_shapes: list[dict] = []
-    for page_no, slide in enumerate(prs.slides, 1):
-        bg_rgb, bg_kind = _slide_bg_rgb(slide, theme_map)
-        shapes: list[dict] = []
-        _walk_shapes(slide.shapes, page_no, theme_map, shapes)
-        slides.append({"page": page_no,
-                       "background": {"rgb": bg_rgb, "kind": bg_kind},
-                       "shapes": shapes})
-        all_shapes.extend(shapes)
-
-    # ── 信号① hardcode_ratio：形状 solid 填充 + 文字色中硬编码 hex 占比 ──
+def _compute_deck_signals(slides: list[dict], all_shapes: list[dict], slide_size_in: list[float]) -> dict:
     hex_n = theme_n = 0
     for sh in all_shapes:
         if sh["fill_kind"] == "hex":
@@ -294,9 +276,7 @@ def analyze_deck(pptx_path) -> dict:
                 theme_n += 1
     color_specs = hex_n + theme_n
     hardcode_ratio = round(hex_n / color_specs, 3) if color_specs else 0.0
-
-    # ── 信号② contrast_issues：文字色 vs 所在形状填充/页背景 < 3:1 ──
-    bg_default = (255, 255, 255)  # 背景不可解析时按白底近似（OOXML 默认）
+    bg_default = (255, 255, 255)
     contrast_issues: list[dict] = []
     for slide in slides:
         bg_rgb = slide["background"]["rgb"] or bg_default
@@ -315,8 +295,6 @@ def analyze_deck(pptx_path) -> dict:
                          "text_color": _hex(run["rgb"]),
                          "background": _hex(behind),
                          "ratio": round(ratio, 2)})
-
-    # ── 信号③ palette_sprawl：全 deck 实际用色的色相族数（30°/族，灰度不计）──
     families: set[int] = set()
     used_colors: set[str] = set()
     for sh in all_shapes:
@@ -332,23 +310,12 @@ def analyze_deck(pptx_path) -> dict:
             if s < SPRING_SAT_MIN or v < SPRING_VAL_MIN:
                 continue
             families.add(int(h * 360) // 30)
-
-    # ── 信号④ shape_variety：每页不同预设几何数 ──
-    variety_per_page = [
-        len({sh["prst"] for sh in slide["shapes"] if sh["prst"]})
-        for slide in slides]
+    variety_per_page = [len({sh["prst"] for sh in slide["shapes"] if sh["prst"]}) for slide in slides]
     shape_variety_max = max(variety_per_page, default=0)
-
-    # ── 信号⑤ font_size_spread：正文字号（8–24pt）档位数 ──
     body_sizes = sorted({
         round(r["size_pt"], 1) for sh in all_shapes
         for r in (sh["text"] or {}).get("runs", [])
-        if r["size_pt"] is not None
-        and BODY_SIZE_MIN_PT <= r["size_pt"] < BODY_SIZE_MAX_PT})
-
-    # ── 信号⑥ text_overflow_risk：文本长度 vs 形状面积的溢出嫌疑（启发式）──
-    # 粗估：CJK 字形近似占 size_pt² 的面积，行距/边距冗余系数 1.3；
-    # 容量 = 形状面积(pt²) / (1.3 × size_pt²)，字符数超容量即记嫌疑。
+        if r["size_pt"] is not None and BODY_SIZE_MIN_PT <= r["size_pt"] < BODY_SIZE_MAX_PT})
     overflow_risk: list[dict] = []
     for sh in all_shapes:
         text = sh["text"]
@@ -356,17 +323,11 @@ def analyze_deck(pptx_path) -> dict:
             continue
         sizes = [r["size_pt"] for r in text["runs"] if r["size_pt"]]
         size = sorted(sizes)[len(sizes) // 2] if sizes else 18.0
-        area_pt2 = (sh["W"] * 72) * (sh["H"] * 72)
-        capacity = area_pt2 / (1.3 * size * size)
+        capacity = ((sh["W"] * 72) * (sh["H"] * 72)) / (1.3 * size * size)
         if text["len"] > capacity:
             overflow_risk.append({"page": sh["page"], "shape": sh["name"],
-                                  "chars": text["len"],
-                                  "est_capacity": int(capacity)})
-
-    # ── 信号⑦ mixed_bg_pages（新增）：逐页背景明度 dark/light 分类 ──
-    slide_size_in = [_emu_in(prs.slide_width), _emu_in(prs.slide_height)]
+                                  "chars": text["len"], "est_capacity": int(capacity)})
     mixed_bg = _mixed_bg(slides, slide_size_in)
-
     flags = []
     if contrast_issues:
         flags.append("contrast")
@@ -380,8 +341,7 @@ def analyze_deck(pptx_path) -> dict:
         flags.append("overflow_risk")
     if mixed_bg["mixed"]:
         flags.append("mixed_bg")
-
-    signals = {
+    return {
         "contrast_issues": contrast_issues[:MAX_ISSUE_INSTANCES],
         "contrast_issue_count": len(contrast_issues),
         "hardcode_ratio": hardcode_ratio,
@@ -389,8 +349,7 @@ def analyze_deck(pptx_path) -> dict:
         "palette_sprawl": len(families),
         "palette_families": sorted(families),
         "distinct_colors": len(used_colors),
-        "shape_variety": {"max": shape_variety_max,
-                          "per_page": variety_per_page},
+        "shape_variety": {"max": shape_variety_max, "per_page": variety_per_page},
         "font_size_spread": len(body_sizes),
         "body_font_sizes": body_sizes,
         "text_overflow_risk": overflow_risk[:MAX_ISSUE_INSTANCES],
@@ -398,22 +357,35 @@ def analyze_deck(pptx_path) -> dict:
         "mixed_bg": mixed_bg,
         "flags": flags,
     }
+
+
+def analyze_deck(pptx_path) -> dict:
+    """确定性结构诊断：每页背景 + 形状清单 + 七个问题信号。零模型。"""
+    from pptx import Presentation
+    started = time.time()
+    pptx_path = Path(pptx_path)
+    theme_map = _load_theme_map(pptx_path)
+    prs = Presentation(str(pptx_path))
+    slides: list[dict] = []
+    all_shapes: list[dict] = []
+    for page_no, slide in enumerate(prs.slides, 1):
+        bg_rgb, bg_kind = _slide_bg_rgb(slide, theme_map)
+        shapes: list[dict] = []
+        _walk_shapes(slide.shapes, page_no, theme_map, shapes)
+        slides.append({"page": page_no, "background": {"rgb": bg_rgb, "kind": bg_kind}, "shapes": shapes})
+        all_shapes.extend(shapes)
+    slide_size_in = [_emu_in(prs.slide_width), _emu_in(prs.slide_height)]
+    signals = _compute_deck_signals(slides, all_shapes, slide_size_in)
     slides_slim = [
         {"page": slide["page"],
-         "background": (_hex(slide["background"]["rgb"])
-                        if slide["background"]["rgb"]
-                        else slide["background"]["kind"]),
+         "background": (_hex(slide["background"]["rgb"]) if slide["background"]["rgb"] else slide["background"]["kind"]),
          "shapes": [
              {"name": sh["name"], "prst": sh["prst"],
               "L": sh["L"], "T": sh["T"], "W": sh["W"], "H": sh["H"],
               "fill": sh["fill"],
               "text_len": (sh["text"] or {}).get("len", 0),
-              "font_sizes": sorted({r["size_pt"] for r in
-                                    (sh["text"] or {}).get("runs", [])
-                                    if r["size_pt"]}),
-              "text_colors": sorted({_hex(r["rgb"]) for r in
-                                     (sh["text"] or {}).get("runs", [])
-                                     if r["rgb"]})}
+              "font_sizes": sorted({r["size_pt"] for r in (sh["text"] or {}).get("runs", []) if r["size_pt"]}),
+              "text_colors": sorted({_hex(r["rgb"]) for r in (sh["text"] or {}).get("runs", []) if r["rgb"]})}
              for sh in slide["shapes"]]}
         for slide in slides]
     return {
@@ -457,7 +429,7 @@ def _font_inventory(pptx_path) -> dict:
     ea: dict = {}
     prs = Presentation(str(pptx_path))
     for slide in prs.slides:
-        def walk(shapes):
+        def walk(shapes) -> None:
             for shape in shapes:
                 if shape.shape_type == 6:
                     walk(shape.shapes)
@@ -512,58 +484,9 @@ def _pick_font(inv: dict, avail: set | None) -> str:
     return _DEFAULT_FONT
 
 
-def design_system(pptx_path, *, fonts_md=None) -> dict:
-    """从源 pptx 程序化抽取设计系统（零模型）。
-
-    返回 {"palette": {contract 13 键}, "fonts": {"display", "body"},
-          "dark_cover": bool, "evidence": {...}}——直接作为编辑重建链
-    注入创建链 contract 的覆盖源（palette_rationale 由调用方记
-    source-derived）。"""
-    from pptx import Presentation
-    pptx_path = Path(pptx_path)
-    theme_map = _load_theme_map(pptx_path)
-    prs = Presentation(str(pptx_path))
-    size_in = [_emu_in(prs.slide_width), _emu_in(prs.slide_height)]
-    slides: list[dict] = []
-    for pno, slide in enumerate(prs.slides, 1):
-        bg_rgb, bg_kind = _slide_bg_rgb(slide, theme_map)
-        shapes: list[dict] = []
-        _walk_shapes(slide.shapes, pno, theme_map, shapes)
-        slides.append({"page": pno,
-                       "background": {"rgb": bg_rgb, "kind": bg_kind},
-                       "shapes": shapes})
-    n = len(slides)
-    eff_bg = [_page_bg_effective(s, size_in)[0] for s in slides]
-
-    # 内容页多数背景（封面 p1 除外；单页 deck 用首页）
-    content_bgs = [c for c in (eff_bg[1:] or eff_bg) if c is not None]
-    bg_rgb = _mode_color({c: content_bgs.count(c) for c in set(content_bgs)}) \
-        if content_bgs else (255, 255, 255)
-    cover_rgb = eff_bg[0] if eff_bg else None
-    dark_cover = bool(cover_rgb is not None
-                      and _rel_luminance(cover_rgb) < BG_DARK_MAX_LUM)
-
-    # 文字色：ink = 深色彩字符数众数；muted = 次之的中灰。
-    # 封面文字色按 字数×字号 加权（视觉显著度），否则小字标签色会盖过大标题。
-    text_w: dict = {}
-    cover_text_w: dict = {}
-    for slide in slides:
-        for sh in slide["shapes"]:
-            for r in (sh["text"] or {}).get("runs", []):
-                if r["rgb"] is None or not r["len"]:
-                    continue
-                if slide["page"] == 1:
-                    w = r["len"] * (r["size_pt"] or 12)
-                    cover_text_w[r["rgb"]] = cover_text_w.get(r["rgb"], 0) + w
-                else:
-                    text_w[r["rgb"]] = text_w.get(r["rgb"], 0) + r["len"]
-    darks = {c: w for c, w in text_w.items() if _rel_luminance(c) < 0.6}
-    ink_rgb = _mode_color(darks, weights=darks) or (31, 41, 55)
-    mids = {c: w for c, w in text_w.items()
-            if c != ink_rgb and 0.15 <= _rel_luminance(c) <= 0.85}
-    muted_rgb = _mode_color(mids, weights=mids) or (107, 114, 128)
-
-    # 强调色：solid 填充频数（频率过滤噪声色），排除背景近色
+def _extract_accent_colors(
+    slides: list[dict], bg_rgb: tuple, cover_rgb: tuple | None, dark_cover: bool
+) -> tuple[tuple, tuple, tuple, list[tuple], dict, dict, list[str]]:
     def _near(a: tuple, b: tuple, tol: int = 16) -> bool:
         return all(abs(x - y) <= tol for x, y in zip(a, b))
 
@@ -577,14 +500,9 @@ def design_system(pptx_path, *, fonts_md=None) -> dict:
             lc = (sh.get("line") or {}).get("rgb")
             if lc is not None:
                 line_n[lc] = line_n.get(lc, 0) + 1
-    import colorsys as _cs
-
-    def _satv(c):
-        return _cs.rgb_to_hsv(*(x / 255.0 for x in c))[1:]
-
     accents = []
     for c, cnt in fill_n.items():
-        s, v = _satv(c)
+        _, s, v = colorsys.rgb_to_hsv(*(x / 255.0 for x in c))
         if s < _ACCENT_SAT_MIN or v < _ACCENT_VAL_MIN:
             continue
         if _near(c, bg_rgb) or (cover_rgb and _near(c, cover_rgb)):
@@ -592,12 +510,8 @@ def design_system(pptx_path, *, fonts_md=None) -> dict:
         accents.append((c, cnt))
     accents.sort(key=lambda kv: (-kv[1],))
     frequent = [a for a in accents if a[1] >= _ACCENT_FREQ_MIN] or accents[:1]
-    # 默认色标记（case08 母亲节实证）：原稿提取不到饱和填充色时，primary/
-    # accent 落的是硬编码默认蓝 (31,78,121)/(46,117,182)——下游把这套
-    # 「凭空出来的蓝」当 source-derived 事实采信，会压住 VLM 的真实读图
-    # 结论（纯白底黑白稿）。默认值的来源必须显式标记。
     defaulted: list[str] = []
-    if dark_cover:
+    if dark_cover and cover_rgb is not None:
         primary_rgb = cover_rgb
     elif frequent:
         primary_rgb = frequent[0][0]
@@ -612,30 +526,58 @@ def design_system(pptx_path, *, fonts_md=None) -> dict:
     else:
         accent_rgb = (46, 117, 182)
         defaulted.append("accent")
-    secondary_rgb = (rest[1] if len(rest) > 1 else accent_rgb)
+    secondary_rgb = rest[1] if len(rest) > 1 else accent_rgb
+    return primary_rgb, secondary_rgb, accent_rgb, accents, fill_n, line_n, defaulted
 
-    # panel：内容页高频浅色填充（≠背景）；line：高频浅色描边
-    lights = {c: n for c, n in fill_n.items()
-              if _rel_luminance(c) >= 0.8 and not _near(c, bg_rgb)}
+
+def design_system(pptx_path, *, fonts_md=None) -> dict:
+    """从源 pptx 程序化抽取设计系统（零模型）。"""
+    from pptx import Presentation
+    pptx_path = Path(pptx_path)
+    theme_map = _load_theme_map(pptx_path)
+    prs = Presentation(str(pptx_path))
+    size_in = [_emu_in(prs.slide_width), _emu_in(prs.slide_height)]
+    slides: list[dict] = []
+    for pno, slide in enumerate(prs.slides, 1):
+        bg_rgb, bg_kind = _slide_bg_rgb(slide, theme_map)
+        shapes: list[dict] = []
+        _walk_shapes(slide.shapes, pno, theme_map, shapes)
+        slides.append({"page": pno, "background": {"rgb": bg_rgb, "kind": bg_kind}, "shapes": shapes})
+    eff_bg = [_page_bg_effective(s, size_in)[0] for s in slides]
+    content_bgs = [c for c in (eff_bg[1:] or eff_bg) if c is not None]
+    bg_rgb = _mode_color({c: content_bgs.count(c) for c in set(content_bgs)}) if content_bgs else (255, 255, 255)
+    cover_rgb = eff_bg[0] if eff_bg else None
+    dark_cover = bool(cover_rgb is not None and _rel_luminance(cover_rgb) < BG_DARK_MAX_LUM)
+    text_w: dict = {}
+    cover_text_w: dict = {}
+    for slide in slides:
+        for sh in slide["shapes"]:
+            for r in (sh["text"] or {}).get("runs", []):
+                if r["rgb"] is None or not r["len"]:
+                    continue
+                if slide["page"] == 1:
+                    cover_text_w[r["rgb"]] = cover_text_w.get(r["rgb"], 0) + r["len"] * (r["size_pt"] or 12)
+                else:
+                    text_w[r["rgb"]] = text_w.get(r["rgb"], 0) + r["len"]
+    darks = {c: w for c, w in text_w.items() if _rel_luminance(c) < 0.6}
+    ink_rgb = _mode_color(darks, weights=darks) or (31, 41, 55)
+    mids = {c: w for c, w in text_w.items() if c != ink_rgb and 0.15 <= _rel_luminance(c) <= 0.85}
+    muted_rgb = _mode_color(mids, weights=mids) or (107, 114, 128)
+    primary_rgb, secondary_rgb, accent_rgb, accents, fill_n, line_n, defaulted = _extract_accent_colors(
+        slides, bg_rgb, cover_rgb, dark_cover
+    )
+    lights = {c: cnt for c, cnt in fill_n.items()
+              if _rel_luminance(c) >= 0.8 and not all(abs(x - y) <= 16 for x, y in zip(c, bg_rgb))}
     panel_rgb = _mode_color(lights) or (255, 255, 255)
-    hairlines = {c: n for c, n in line_n.items()
-                 if 0.6 <= _rel_luminance(c) < 0.97}
+    hairlines = {c: cnt for c, cnt in line_n.items() if 0.6 <= _rel_luminance(c) < 0.97}
     line_rgb = _mode_color(hairlines) or (213, 216, 213)
-
-    # divider_*：封面深色底语义；封面文字色（浅色系众数）
-    divider_bg = cover_rgb if dark_cover else primary_rgb
-    cover_lights = {c: w for c, w in cover_text_w.items()
-                    if _rel_luminance(c) >= 0.6}
-    divider_text = (_mode_color(cover_lights, weights=cover_lights)
-                    if cover_lights else (255, 255, 255))
+    divider_bg = cover_rgb if dark_cover and cover_rgb is not None else primary_rgb
+    cover_lights = {c: w for c, w in cover_text_w.items() if _rel_luminance(c) >= 0.6}
+    divider_text = _mode_color(cover_lights, weights=cover_lights) if cover_lights else (255, 255, 255)
     if divider_text in cover_lights:
         del cover_lights[divider_text]
-    divider_muted = (_mode_color(cover_lights, weights=cover_lights)
-                     if cover_lights else (213, 220, 228))
-
-    primary_text = ((255, 255, 255) if _rel_luminance(primary_rgb) < 0.5
-                    else ink_rgb)
-
+    divider_muted = _mode_color(cover_lights, weights=cover_lights) if cover_lights else (213, 220, 228)
+    primary_text = (255, 255, 255) if _rel_luminance(primary_rgb) < 0.5 else ink_rgb
     inv = _font_inventory(pptx_path)
     font = _pick_font(inv, available_fonts(fonts_md))
     palette = {k: _hex(v) for k, v in {
@@ -646,7 +588,6 @@ def design_system(pptx_path, *, fonts_md=None) -> dict:
         "divider_text": divider_text, "divider_accent": accent_rgb,
         "divider_muted": divider_muted}.items()}
     if not dark_cover and "primary" in defaulted:
-        # divider_bg 跟随 primary，primary 是默认值时它也是默认来源
         defaulted.append("divider_bg")
     return {"palette": palette,
             "fonts": {"display": font, "body": font},
@@ -655,11 +596,7 @@ def design_system(pptx_path, *, fonts_md=None) -> dict:
             "evidence": {
                 "content_bg": _hex(bg_rgb),
                 "cover_bg": _hex(cover_rgb) if cover_rgb else None,
-                "accent_freq": [(_hex(c), n) for c, n in accents[:6]],
-                "text_colors": [(_hex(c), w) for c, w in
-                                sorted(text_w.items(),
-                                       key=lambda kv: -kv[1])[:6]],
-                "latin_fonts": sorted(inv["latin"].items(),
-                                      key=lambda kv: -kv[1])[:4],
-                "ea_fonts": sorted(inv["ea"].items(),
-                                   key=lambda kv: -kv[1])[:4]}}
+                "accent_freq": [(_hex(c), cnt) for c, cnt in accents[:6]],
+                "text_colors": [(_hex(c), w) for c, w in sorted(text_w.items(), key=lambda kv: -kv[1])[:6]],
+                "latin_fonts": sorted(inv["latin"].items(), key=lambda kv: -kv[1])[:4],
+                "ea_fonts": sorted(inv["ea"].items(), key=lambda kv: -kv[1])[:4]}}

@@ -1,17 +1,19 @@
 """opt20 gates: rendered text leaving its card, write-time PPTD validation, two-column TOC, title count claims,
 original-layout provenance for expand/shrink."""
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 
+import yaml
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Pt
-import pytest
-import yaml
+from test_deck_init import PLAN, _fill_placeholders
+from test_edit_routes import _deck, _runtime
 
 from ppt_agent.deck_init import init_deck
 from ppt_agent.edit_ops import layout_provenance_issues
@@ -20,11 +22,8 @@ from ppt_agent.pptd_backend.convert import convert_pptx
 from ppt_agent.presentation import render_deck
 from ppt_agent.render_checks import new_issues, text_container_issues
 
-from test_deck_init import PLAN, _fill_placeholders
-from test_edit_routes import _deck, _runtime
 
-
-def _band_deck(path, overflow: bool):
+def _band_deck(path, overflow: bool) -> Any:
     """White text on a dark band; with overflow the paragraph is taller than the band (opt19 e14 p6)."""
     deck = Presentation()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -47,7 +46,7 @@ def _band_deck(path, overflow: bool):
     return path
 
 
-def test_rendered_text_running_off_its_band_is_blocking(tmp_path):
+def test_rendered_text_running_off_its_band_is_blocking(tmp_path) -> None:
     bad = render_deck(_band_deck(tmp_path / "bad.pptx", True), tmp_path / "r1")
     blocking = [i for i in bad["text_layout_issues"] if i.get("severity") == "block"]
     assert blocking and blocking[0]["code"] == "text_outside_container" and blocking[0]["page"] == 1
@@ -57,7 +56,7 @@ def test_rendered_text_running_off_its_band_is_blocking(tmp_path):
     assert new_issues(bad["text_layout_issues"], bad["text_layout_issues"]) == []
 
 
-def test_filled_skeleton_has_no_rendered_text_overflow(tmp_path):
+def test_filled_skeleton_has_no_rendered_text_overflow(tmp_path) -> None:
     init_deck(tmp_path / "deck", "测试", PLAN)
     _fill_placeholders(tmp_path / "deck")
     from ppt_agent.pptd import render_project
@@ -67,7 +66,7 @@ def test_filled_skeleton_has_no_rendered_text_overflow(tmp_path):
     assert not [i for i in rendered["text_layout_issues"] if i.get("severity") == "block"], rendered["text_layout_issues"]
 
 
-def test_invalid_page_is_rejected_at_write_time(tmp_path):
+def test_invalid_page_is_rejected_at_write_time(tmp_path) -> None:
     runtime, _ = _runtime(tmp_path, _deck(tmp_path / "src.pptx"))
     invented = "shapes:\n- {type: rect, x: 10}\ntext:\n- {value: 标题}\n"
     result = runtime.execute("write_file", {"path": "deck/pages/01.page", "content": invented})
@@ -81,7 +80,7 @@ def test_invalid_page_is_rejected_at_write_time(tmp_path):
     assert runtime.execute("write_file", {"path": "notes.md", "content": "shapes: free text"})["ok"]
 
 
-def test_long_toc_uses_two_columns_without_overlap(tmp_path):
+def test_long_toc_uses_two_columns_without_overlap(tmp_path) -> None:
     plan = [{"type": "cover", "title": "年度总结"}, {"type": "toc", "title": "目录"}]
     for i in range(1, 8):
         plan += [{"type": "divider", "title": f"第{i}章"}, {"type": "content", "title": f"内容{i}", "pattern": "list"}]
@@ -97,7 +96,7 @@ def test_long_toc_uses_two_columns_without_overlap(tmp_path):
             assert not overlap, (a, b)
 
 
-def test_title_count_claim_mismatch_is_a_warning(tmp_path):
+def test_title_count_claim_mismatch_is_a_warning(tmp_path) -> None:
     init_deck(tmp_path / "deck", "测试", [{"type": "content", "title": "日常自我关怀的五个练习", "pattern": "cards"}],
               require_bookends=False)
     _fill_placeholders(tmp_path / "deck")
@@ -108,7 +107,7 @@ def test_title_count_claim_mismatch_is_a_warning(tmp_path):
     assert not [i for i in check(tmp_path / "deck")["issues"] if i["code"] == "title_count_mismatch"]
 
 
-def test_expand_shrink_pages_must_descend_from_original_layouts(tmp_path):
+def test_expand_shrink_pages_must_descend_from_original_layouts(tmp_path) -> None:
     runtime, _ = _runtime(tmp_path, _deck(tmp_path / "src.pptx", pages=3))
     runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "expand", "target_pages": 4, "reason": "3→4"})
     convert_pptx(tmp_path / "inputs" / "reference.pptx", tmp_path / "deck")
@@ -148,14 +147,14 @@ def test_expand_shrink_pages_must_descend_from_original_layouts(tmp_path):
     assert [(i["page"], i["code"]) for i in issues] == [(3, "original_layout_not_kept")]
 
 
-def test_inherited_overflow_survives_rewrap_and_issue_names_elements():
+def test_inherited_overflow_survives_rewrap_and_issue_names_elements() -> None:
     baseline = [{"code": "text_outside_container", "text": "竞争壁垒。"}]
     assert new_issues([{"code": "text_outside_container", "text": "壁垒。"}], baseline) == []
     assert new_issues([{"code": "text_outside_container", "text": "。"}], [{"code": "text_outside_container", "text": "壁垒。"}])
     assert new_issues([{"code": "text_outside_container", "text": "新的一行"}], baseline)
 
 
-def test_rendered_overflow_issue_names_pptd_elements(tmp_path):
+def test_rendered_overflow_issue_names_pptd_elements(tmp_path) -> None:
     init_deck(tmp_path / "deck", "测试", [{"type": "content", "title": "三个要点", "pattern": "cards"}], require_bookends=False)
     _fill_placeholders(tmp_path / "deck")
     page = next((tmp_path / "deck" / "pages").glob("*.page"))
@@ -173,7 +172,7 @@ def test_rendered_overflow_issue_names_pptd_elements(tmp_path):
     assert issues[0]["severity"] == "block" and "grow card-1" in issues[0]["hint"]
 
 
-def test_rewriting_an_assembled_page_keeps_its_original_layout_link(tmp_path):
+def test_rewriting_an_assembled_page_keeps_its_original_layout_link(tmp_path) -> None:
     runtime, _ = _runtime(tmp_path, _deck(tmp_path / "src.pptx", pages=3))
     runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "shrink", "target_pages": 2, "reason": "3→2"})
     convert_pptx(tmp_path / "inputs" / "reference.pptx", tmp_path / "deck")
@@ -187,7 +186,7 @@ def test_rewriting_an_assembled_page_keeps_its_original_layout_link(tmp_path):
     assert yaml.safe_load(target.read_text(encoding="utf-8"))["layoutFrom"] == 2
 
 
-def test_assembled_base_survives_shell_rewrites_and_scratch_pages_warn_early(tmp_path):
+def test_assembled_base_survives_shell_rewrites_and_scratch_pages_warn_early(tmp_path) -> None:
     runtime, state = _runtime(tmp_path, _deck(tmp_path / "src.pptx", pages=3))
     runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "shrink", "target_pages": 2, "reason": "3→2"})
     convert_pptx(tmp_path / "inputs" / "reference.pptx", tmp_path / "deck")
@@ -204,13 +203,13 @@ def test_assembled_base_survives_shell_rewrites_and_scratch_pages_warn_early(tmp
 
 
 
-def test_configure_edit_announces_assemble_pages_for_expand(tmp_path):
+def test_configure_edit_announces_assemble_pages_for_expand(tmp_path) -> None:
     runtime, _ = _runtime(tmp_path, _deck(tmp_path / "src.pptx", pages=2))
     result = runtime.execute("configure_edit", {"original": "inputs/reference.pptx", "policy": "expand", "target_pages": 3, "reason": "2→3"})
     assert "assemble_pages is available now" in result["assemble_next"]
 
 
-def test_chart_label_matching_a_card_title_is_not_card_overflow(tmp_path):
+def test_chart_label_matching_a_card_title_is_not_card_overflow(tmp_path) -> None:
     """opt23d e12 p8: a chart category '项目总投入' far below the card titled '项目总投入：4,800 万元' was
     attributed to the card ('ends 210pt below take-1'); delivery was refused 3 times for a card that fit."""
     from pptx import Presentation

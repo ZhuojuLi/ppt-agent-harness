@@ -5,6 +5,7 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 
 def digest(path: Path) -> str:
@@ -22,18 +23,18 @@ def atomic_json(path: Path, value) -> None:
 
 
 class Session:
-    def __init__(self, workspace: Path):
+    def __init__(self, workspace: Path) -> None:
         self.workspace = workspace.resolve()
         self.directory = self.workspace / ".ppt-agent"
         self.path = self.directory / "session.json"
         self.directory.mkdir(parents=True, exist_ok=True)
 
-    def load(self):
+    def load(self) -> Any:
         return json.loads(self.path.read_text(encoding="utf-8"))
 
-    def save(self, state):
+    def save(self, state) -> None:
         atomic_json(self.path, state)
 
-    def event(self, kind: str, **fields):
+    def event(self, kind: str, **fields) -> None:
         with (self.directory / "events.jsonl").open("a", encoding="utf-8") as stream:
             stream.write(json.dumps({"kind": kind, "timestamp": datetime.now(timezone.utc).isoformat(), **fields}, ensure_ascii=False) + "\n")

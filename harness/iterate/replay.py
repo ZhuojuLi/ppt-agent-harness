@@ -32,6 +32,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import metrics  # noqa: E402
@@ -105,7 +106,7 @@ def run_one(label: str, command: str, case_id: str, case: dict, case_dir: Path, 
     return record
 
 
-def main(argv=None):
+def main(argv=None) -> Any:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cases", type=Path, required=True)
     parser.add_argument("--variant", action="append", required=True, help="LABEL=COMMAND (repeatable)")

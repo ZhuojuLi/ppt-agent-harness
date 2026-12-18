@@ -1,11 +1,11 @@
 """Flowcharts survive import (arrows, elbows, decision) and rebuild must keep their branches."""
+import yaml
 from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
-import yaml
 
 from ppt_agent.edit_ops import _diagram, diagram_issues, diagram_signature
 from ppt_agent.pptd_backend.convert import convert_pptx
@@ -13,13 +13,13 @@ from ppt_agent.pptd_backend.pptd import load_project
 from ppt_agent.pptd_backend.render import render
 
 
-def make_flowchart(path):
+def make_flowchart(path) -> None:
     d = Presentation(); d.slide_width, d.slide_height = Inches(13.333), Inches(7.5)
     s = d.slides.add_slide(d.slide_layouts[6])
     s.background.fill.solid(); s.background.fill.fore_color.rgb = RGBColor(0x80, 0xFF, 0)
     s.shapes.add_textbox(Inches(1), Inches(0.4), Inches(8), Inches(1)).text_frame.text = "需求变更处理"
 
-    def box(txt, x, y, w=2, h=0.8, kind=MSO_SHAPE.RECTANGLE):
+    def box(txt, x, y, w=2, h=0.8, kind=MSO_SHAPE.RECTANGLE) -> None:
         b = s.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
         b.text_frame.text = txt; b.fill.solid(); b.fill.fore_color.rgb = RGBColor(255, 255, 255)
         b.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor(0, 0, 0)
@@ -27,7 +27,7 @@ def make_flowchart(path):
     box("提出变更", 1, 2.5); box("影响评估", 4, 2.5); box("批准？", 7, 2.3, 2.2, 1.2, MSO_SHAPE.FLOWCHART_DECISION)
     box("更新计划", 7, 4.8); box("记录结论", 3.5, 4.8)
 
-    def arrow(x1, y1, x2, y2, kind=MSO_CONNECTOR.STRAIGHT):
+    def arrow(x1, y1, x2, y2, kind=MSO_CONNECTOR.STRAIGHT) -> None:
         c = s.shapes.add_connector(kind, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
         c.line.color.rgb = RGBColor(0, 0, 0); c.line.width = Pt(2)
         etree.SubElement(c.line._get_or_add_ln(), qn("a:tailEnd")).set("type", "triangle")
@@ -39,7 +39,7 @@ def make_flowchart(path):
     d.save(path)
 
 
-def test_flowchart_import_keeps_arrows_elbow_and_decision(tmp_path):
+def test_flowchart_import_keeps_arrows_elbow_and_decision(tmp_path) -> None:
     make_flowchart(tmp_path / "flow.pptx")
     convert_pptx(tmp_path / "flow.pptx", tmp_path / "deck")
     page = yaml.safe_load(next((tmp_path / "deck" / "pages").glob("*.page")).read_text())
@@ -54,7 +54,7 @@ def test_flowchart_import_keeps_arrows_elbow_and_decision(tmp_path):
     assert not diagram_issues(tmp_path / "flow.pptx", tmp_path / "out.pptx")
 
 
-def test_rebuild_that_drops_the_decision_is_flagged(tmp_path):
+def test_rebuild_that_drops_the_decision_is_flagged(tmp_path) -> None:
     make_flowchart(tmp_path / "flow.pptx")
     linear = Presentation()
     slide = linear.slides.add_slide(linear.slide_layouts[6])

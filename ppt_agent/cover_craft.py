@@ -8,9 +8,10 @@ CLI usage (callable directly by the agent via shell inside the workspace):
 from __future__ import annotations
 
 import argparse
-from collections import deque
 import math
+from collections import deque
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFilter, ImageOps, ImageStat
 
 
@@ -284,7 +285,7 @@ def make_photo_scrim(
     return {"ok": True, "output": str(dst_p), "size": [w, h], "side": side, "seamless": True}
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Cover craft helpers for PPT Agent")
     sub = ap.add_subparsers(dest="cmd", required=True)
 

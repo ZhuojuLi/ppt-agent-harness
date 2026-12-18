@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import copy
 import re
+from typing import Any
 
 import yaml
 
 
-def _element_brief(element):
+def _element_brief(element) -> Any:
     """Short echo of a patched element: id, type, geometry and a text/table preview."""
     brief = {k: element[k] for k in ("elementId", "elementType", "bounds", "shapeName", "src") if k in element}
     content = element.get("content")
@@ -31,7 +32,7 @@ def _element_brief(element):
     return brief
 
 
-def _element_text(element):
+def _element_text(element) -> Any:
     """Visible text of a text/shape element, or a table's cells one per line."""
     content = element.get("content")
     if isinstance(content, dict) and content.get("text"):
@@ -43,7 +44,7 @@ def _element_text(element):
 
 
 class _PlainDumper(yaml.SafeDumper):
-    def ignore_aliases(self, data):          # no &id/*id anchors in files the model reads
+    def ignore_aliases(self, data) -> bool:          # no &id/*id anchors in files the model reads
         return True
 
 
@@ -56,7 +57,7 @@ TABLE_KEY_ALIASES = {"colWidths": "columnWidths", "column_widths": "columnWidths
                      "rowHeight": "rowHeights", "row_heights": "rowHeights"}
 
 
-def _table_cell_sizes(element):
+def _table_cell_sizes(element) -> Any:
     """Effective font size of every cell as the renderer resolves it (cell > table style > 11pt default)."""
     style = element.get("style") if isinstance(element.get("style"), dict) else {}
     base = (style.get("cellStyle") or {}).get("fontSize")
@@ -69,7 +70,7 @@ def _table_cell_sizes(element):
     return sizes
 
 
-def _normalize_table_update(update, element):
+def _normalize_table_update(update, element) -> Any:
     """Edit mode: make a table patch take effect or fail loudly. Returns (update, notes)."""
     notes = []
     update = dict(update)
@@ -143,7 +144,7 @@ def _normalize_table_update(update, element):
     return update, notes
 
 
-def _apply_row_styles(rows, row_styles, element_id):
+def _apply_row_styles(rows, row_styles, element_id) -> str:
     """Apply read_pptd's own row_styles format back onto the cells: [{rows: 0 | '1-8' | '1,3,5' | [1, 3],
     cells: [{fontSize: 13, ...} per column]}]. It used to be dropped silently, so restyling a table looked done
     while nothing changed (1.7 cafe: twice, then the model bumped font sizes with sed)."""
@@ -181,7 +182,7 @@ CELL_STYLE_KEYS = ("sourceCell", "border", "fill", "fontSize", "bold", "italic",
                    "lineHeight")
 
 
-def _inherit_cell_styles(rows, old_rows):
+def _inherit_cell_styles(rows, old_rows) -> Any:
     """Edit mode: a cell written as text (or without some style keys) keeps the style of the cell it replaces; new
     rows take the style of the old last row in the same column. read_pptd shows tables as a text grid (opt28: full
     per-cell styles of an imported deck filled the context and forced 11 compactions on cafe_shrink)."""
@@ -209,7 +210,7 @@ def _inherit_cell_styles(rows, old_rows):
 GEOMETRY_NOTE = "omitted"
 
 
-def _compact_element_for_edit(item):
+def _compact_element_for_edit(item) -> Any:
     """Edit-mode read view: the same keys, minus bulk the model never edits (vector paths, per-cell style copies)."""
     geometry = item.get("customGeometry")
     if isinstance(geometry, str) and len(geometry) > 120:

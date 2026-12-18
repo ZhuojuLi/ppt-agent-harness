@@ -9,7 +9,7 @@ freeze = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(freeze)
 
 
-def test_creation_assets_and_prompt_unchanged():
+def test_creation_assets_and_prompt_unchanged() -> None:
     base = json.loads(freeze.BASELINE.read_text())
     changed = freeze.diff(base["frozen"], freeze.snapshot()["frozen"])
     assert not changed, (f"creation chain frozen at {base['baseline']}; changed: {changed}. "

@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 import hashlib
-from importlib import metadata
 import json
 import os
-from pathlib import Path
 import platform
-import shutil
 import shlex
-import sys
+import shutil
 import subprocess
+import sys
 import time
 import uuid
+from importlib import metadata
+from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_DIRS = ("agent", "tools", "guide", "skill")
@@ -25,7 +26,7 @@ def canonical(value) -> str:
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
-def read(path: Path):
+def read(path: Path) -> Any:
     import yaml
     obj = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(obj, dict):
@@ -33,14 +34,14 @@ def read(path: Path):
     return obj
 
 
-def write(path: Path, obj):
+def write(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n")
     tmp.replace(path)
 
 
-def identifier(label="run"):
+def identifier(label="run") -> Any:
     return time.strftime("%Y%m%d-%H%M%S-") + label + "-" + uuid.uuid4().hex[:8]
 
 
@@ -69,7 +70,7 @@ def tree_hash(root: Path) -> str:
     return canonical(files(root))
 
 
-def copy_tree(source: Path, destination: Path):
+def copy_tree(source: Path, destination: Path) -> None:
     before = files(source)
     destination.mkdir(parents=True, exist_ok=False)
     for name in before:
@@ -80,7 +81,7 @@ def copy_tree(source: Path, destination: Path):
         raise ValueError("Input changed while creating snapshot")
 
 
-def snapshot_runtime(source: Path, destination: Path, producer="legacy_workflow"):
+def snapshot_runtime(source: Path, destination: Path, producer="legacy_workflow") -> Any:
     destination.mkdir(parents=True, exist_ok=False)
     if producer not in {"legacy_workflow", "ppt_agent"}:
         raise ValueError("Unknown producer")
@@ -110,7 +111,7 @@ def snapshot_runtime(source: Path, destination: Path, producer="legacy_workflow"
     return files(destination)
 
 
-def clean_env(extra=None):
+def clean_env(extra=None) -> Any:
     keys = ("PATH", "HOME", "LANG", "LC_ALL", "TZ", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
             "http_proxy", "https_proxy", "all_proxy", "no_proxy", "FONTCONFIG_PATH", "FONTCONFIG_FILE")
     env = {k: os.environ[k] for k in keys if k in os.environ}
@@ -119,12 +120,12 @@ def clean_env(extra=None):
     return env
 
 
-def resolve_path(value, base):
+def resolve_path(value, base) -> Any:
     p = Path(value).expanduser()
     return (base / p).resolve() if not p.is_absolute() else p.resolve()
 
 
-def execution_environment():
+def execution_environment() -> dict[str, Any]:
     """Record installed runtime identity; no model or network calls."""
     packages = {}
     for name in ('python-pptx', 'Pillow', 'PyYAML', 'jsonschema', 'reportlab', 'lxml'):

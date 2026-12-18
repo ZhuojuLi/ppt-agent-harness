@@ -1,8 +1,9 @@
 """Edit-mode read_pptd shows tables as text + row styles and omits vector paths; patching text-only rows keeps cell
 styles; summaries copied back never overwrite real data (opt28 cafe_shrink: imported per-cell styles and paths filled
 the 128k context, 11 compactions)."""
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -10,10 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import yaml
 from pptx import Presentation
 from pptx.util import Inches
+from test_edit_routes import _legacy_merge, _runtime
 
 from ppt_agent.pptd_backend.convert import convert_pptx
-from test_edit_routes import _runtime, _legacy_merge
-
 
 GEOMETRY = ('<a:custGeom xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:avLst/><a:gdLst/>'
             '<a:ahLst/><a:cxnLst/><a:rect l="l" t="t" r="r" b="b"/><a:pathLst><a:path w="100" h="80">'
@@ -21,7 +21,7 @@ GEOMETRY = ('<a:custGeom xmlns:a="http://schemas.openxmlformats.org/drawingml/20
             '<a:lnTo><a:pt x="50" y="80"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>')
 
 
-def _setup(tmp_path):
+def _setup(tmp_path) -> Any:
     deck = Presentation()
     for title in ("成本", "附页"):
         slide = deck.slides.add_slide(deck.slide_layouts[6])
@@ -49,7 +49,7 @@ def _setup(tmp_path):
     return runtime, state, table["elementId"], page_file
 
 
-def test_read_view_is_compact_and_lossless_on_write_back(tmp_path):
+def test_read_view_is_compact_and_lossless_on_write_back(tmp_path) -> None:
     runtime, state, table_id, page_file = _setup(tmp_path)
     read = runtime.execute("read_pptd", {"path": "d2", "page": 1})
     table = next(e for e in read["elements"] if e["elementId"] == table_id)
@@ -75,7 +75,7 @@ def test_read_view_is_compact_and_lossless_on_write_back(tmp_path):
     assert runtime.execute("render_pptd", {"path": "d2"})["ok"]
 
 
-def test_explicit_cell_style_still_wins(tmp_path):
+def test_explicit_cell_style_still_wins(tmp_path) -> None:
     runtime, state, table_id, page_file = _setup(tmp_path)
     runtime.execute("patch_pptd", {"path": "d2", "page": 1, "updates": [
         {"elementId": table_id, "rows": [["项目", "金额"], [{"text": "房租", "fontSize": 16}, "2.2 万"], ["人工", "3.4 万"]]}]})
@@ -83,7 +83,7 @@ def test_explicit_cell_style_still_wins(tmp_path):
     assert saved["rows"][1][0]["fontSize"] == 16 and saved["rows"][1][1]["fontSize"] == 14.0
 
 
-def test_creation_read_is_unchanged(tmp_path):
+def test_creation_read_is_unchanged(tmp_path) -> None:
     from ppt_agent.tools import _compact_element_for_edit  # noqa: F401  (exists, but only edit context uses it)
     runtime, state, table_id, page_file = _setup(tmp_path)
     state.pop("editing")
@@ -93,7 +93,7 @@ def test_creation_read_is_unchanged(tmp_path):
     assert next(e for e in read["elements"] if e["elementId"] == "blob")["customGeometry"] == GEOMETRY
 
 
-def test_table_patches_take_effect_or_fail_loudly(tmp_path):
+def test_table_patches_take_effect_or_fail_loudly(tmp_path) -> None:
     """1.7 cafe_shrink t32-t42: rows as {"0": ...} dicts were accepted (table became 2 rows x 0 columns) and
     row_styles, read_pptd's own format, were dropped silently twice; the model then rebuilt the table with a
     script and bumped font sizes with sed."""

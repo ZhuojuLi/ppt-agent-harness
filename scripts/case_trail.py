@@ -6,6 +6,7 @@ python3 scripts/case_trail.py reports/opt49/live-c/o49c/docker-stdout.log o49c-b
 import json
 import sys
 from datetime import datetime
+from typing import Any
 
 if __package__:
     from .replay_issues import extract_issues
@@ -13,7 +14,7 @@ else:
     from replay_issues import extract_issues
 
 
-def gist_args(tool, args):
+def gist_args(tool, args) -> Any:
     if not isinstance(args, dict):
         return ""
     if tool == "patch_pptd":
@@ -36,7 +37,7 @@ def gist_args(tool, args):
     return json.dumps(args, ensure_ascii=False)[:110]
 
 
-def gist_result(tool, result):
+def gist_result(tool, result) -> Any:
     if not isinstance(result, dict):
         return str(result)[:120]
     issues = extract_issues(result)
@@ -57,7 +58,7 @@ def gist_result(tool, result):
     return f"ok={result.get('ok')} n={len(issues)} {codes}{extra}"
 
 
-def main(path, case):
+def main(path, case) -> None:
     start, pending = None, {}
     for line in open(path, encoding="utf-8"):
         try:

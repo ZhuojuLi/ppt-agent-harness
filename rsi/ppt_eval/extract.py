@@ -22,25 +22,27 @@ from __future__ import annotations
 
 import math
 import pathlib
+from typing import Any
 
 from pptx import Presentation
-from pptx.exc import PackageNotFoundError
 from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.exc import PackageNotFoundError
 from pptx.oxml.ns import qn
+
 _KIND_MAP = {MSO_SHAPE_TYPE.AUTO_SHAPE: "text", MSO_SHAPE_TYPE.TEXT_BOX: "text",
              MSO_SHAPE_TYPE.PLACEHOLDER: "text", MSO_SHAPE_TYPE.TABLE: "table",
              MSO_SHAPE_TYPE.CHART: "chart", MSO_SHAPE_TYPE.PICTURE: "image",
              MSO_SHAPE_TYPE.GROUP: "group"}
 
 
-def _bounds(shape):
+def _bounds(shape) -> Any:
     try:
         return [int(shape.left), int(shape.top), int(shape.width), int(shape.height)]
     except (TypeError, ValueError, NotImplementedError):
         return [None, None, None, None]
 
 
-def _lines(tf):
+def _lines(tf) -> list[Any]:
     out = []
     for para in tf.paragraphs:
         try:
@@ -51,11 +53,11 @@ def _lines(tf):
     return [ln for ln in out if ln.strip()]
 
 
-def _tf_text(tf):
+def _tf_text(tf) -> Any:
     return "\n".join(_lines(tf))
 
 
-def _shape_text(shape):
+def _shape_text(shape) -> Any:
     try:
         if getattr(shape, "has_table", False):
             rows = ["\t".join((c.text or "").strip() for c in row.cells)
@@ -68,7 +70,7 @@ def _shape_text(shape):
     return ""
 
 
-def _geom_suspects(shapes, width, height):
+def _geom_suspects(shapes, width, height) -> Any:
     """Flag top-level shapes (including group bounds); skip nested children."""
     suspects = []
     for idx, sh in shapes:
@@ -86,7 +88,7 @@ def _geom_suspects(shapes, width, height):
     return suspects
 
 
-def _chart_dict(shape, warnings):
+def _chart_dict(shape, warnings) -> Any:
     """Return (title, categories, series, series_lines) or None on failure.
 
     series_lines holds one visible-text line per series in
@@ -167,7 +169,7 @@ def _chart_dict(shape, warnings):
     return title, cats, series, series_lines
 
 
-def _flatten(shapes, depth=0):
+def _flatten(shapes, depth=0) -> Any:
     for sh in shapes:
         yield sh, depth
         if sh.shape_type == MSO_SHAPE_TYPE.GROUP:
@@ -177,7 +179,7 @@ def _flatten(shapes, depth=0):
                 pass
 
 
-def _slide(rec, slide, page, width, height, stats):
+def _slide(rec, slide, page, width, height, stats) -> None:
     warnings, shapes_out, charts, native_chars = [], [], [], 0
     text_parts, table_count, image_count = [], 0, 0
     top = list(slide.shapes)
@@ -228,7 +230,7 @@ def _slide(rec, slide, page, width, height, stats):
         title = slide.shapes.title.text.strip() if slide.shapes.title is not None else ""
     except Exception:
         title = ""
-    for w in warnings:
+    for _ in warnings:
         stats["warnings_total"] = stats.get("warnings_total", 0) + 1
     rec.update({
         "page": page, "title": title, "text": "\n\n".join(text_parts), "notes": notes,

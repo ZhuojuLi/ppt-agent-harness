@@ -6,14 +6,15 @@ import signal
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Any
 
 
-def clean_env():
+def clean_env() -> dict[str, Any]:
     keep = {"PATH", "HOME", "LANG", "LC_ALL", "TZ", "VIRTUAL_ENV", "LD_LIBRARY_PATH", "FONTCONFIG_PATH"}
     return {k: v for k, v in os.environ.items() if k in keep}
 
 
-def run_process(command, cwd: Path, timeout: float, *, shell=False, limit=24000, environment=None):
+def run_process(command, cwd: Path, timeout: float, *, shell=False, limit=24000, environment=None) -> Any:
     # A temporary file bounds resident memory even if a child produces huge output.
     with tempfile.TemporaryFile() as output:
         env = clean_env()

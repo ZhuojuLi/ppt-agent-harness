@@ -28,6 +28,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from events import load  # noqa: E402
@@ -44,7 +45,7 @@ def normalise_error(text: str) -> str:
     return re.sub(r"\d+", "N", " ".join(text.split()))[:90]
 
 
-def dig(obj, path: str):
+def dig(obj, path: str) -> Any:
     for part in path.split("."):
         if not isinstance(obj, dict):
             return None
@@ -91,7 +92,7 @@ def fold(tokens: list) -> str:
     return " ".join(out)
 
 
-def strings(obj):
+def strings(obj) -> Any:
     if isinstance(obj, str):
         yield obj
     elif isinstance(obj, dict):
@@ -185,7 +186,7 @@ def render(traces: dict, signals: list, top: int, width: int) -> tuple[str, dict
     return "\n".join(head + [""] + lines), data
 
 
-def main(argv=None):
+def main(argv=None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("paths", nargs="+")
     p.add_argument("--case", default="*", help="glob over case ids")

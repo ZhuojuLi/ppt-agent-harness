@@ -5,22 +5,33 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ppt-agent-harness"
 version = "0.1.0"
-description = "Dual-layer harness, controlled-edit PPT agent, visual render gates, and 3-component RSI evaluation baseline"
+description = "Declarative Slide IR to native editable OOXML runtime, controlled local-edit gates, and dual-layer evidence harness"
+readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 dependencies = [
     "python-pptx>=1.0",
+    "lxml>=4.9",
     "Pillow>=10",
     "PyYAML>=6",
     "jsonschema>=4",
     "reportlab>=4",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+    "fastapi>=0.100",
+    "httpx>=0.24",
+    "uvicorn>=0.23",
+]
+
 [project.scripts]
 ppt-agent = "ppt_agent.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["ppt_agent*"]
+include = ["ppt_agent*", "harness*"]
 
 [tool.setuptools.package-data]
 ppt_agent = [
@@ -29,9 +40,35 @@ ppt_agent = [
     "skills/**/*.pptd",
     "skills/**/*.page",
     "skills/**/*.yaml",
+    "skills/**/*.json",
     "pptd_backend/*.js",
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
+testpaths = ["tests", "rsi/tests_eval", "rsi/tests_optimizer"]
+pythonpath = [".", "rsi", "scripts", "tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+ignore = [
+    "B905",
+    "E701",
+    "E702",
+    "E741",
+    "UP007",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"ppt_agent/deck_init.py" = ["I", "UP"]
+"ppt_agent/skills/ppt-maker/scripts/starter.py" = ["I", "UP"]
+"ppt_agent/tools.py" = ["F401"]
+"ppt_agent/edit_ops.py" = ["F401", "I001"]
+"ppt_agent/style_packs.py" = ["F401", "I001"]
+"ppt_agent/pptd_backend/pptd.py" = ["F401", "I001"]
+"ppt_agent/pptd_backend/render.py" = ["F401", "I001"]
+"ppt_agent/pptd_backend/convert.py" = ["F401", "I001"]
+"harness/selftest.py" = ["B006", "I001"]

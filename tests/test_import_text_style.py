@@ -1,7 +1,8 @@
 """Import preserves source run emphasis and table cell geometry without creation drift."""
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 from pptx import Presentation
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
@@ -15,13 +16,13 @@ from ppt_agent.pptd_backend.convert import _table_cell, _table_element, _text_co
 from ppt_agent.pptd_backend.render import _rich_text, _table
 
 
-def _text_fixture():
+def _text_fixture() -> Any:
     deck = Presentation()
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     return deck, slide.shapes.add_textbox(Pt(20), Pt(20), Pt(300), Pt(180))
 
 
-def test_mixed_source_runs_do_not_inherit_first_runs_emphasis():
+def test_mixed_source_runs_do_not_inherit_first_runs_emphasis() -> None:
     _, shape = _text_fixture()
     tf = shape.text_frame
     heading = tf.paragraphs[0].add_run(); heading.text = "节点标题"
@@ -43,7 +44,7 @@ def test_mixed_source_runs_do_not_inherit_first_runs_emphasis():
     assert output.text_frame.paragraphs[2].runs[0].font.bold is False
 
 
-def test_run_flags_resolve_paragraph_defaults_and_explicit_false():
+def test_run_flags_resolve_paragraph_defaults_and_explicit_false() -> None:
     _, shape = _text_fixture()
     paragraph = shape.text_frame.paragraphs[0]
     paragraph.font.bold = paragraph.font.italic = True
@@ -54,7 +55,7 @@ def test_run_flags_resolve_paragraph_defaults_and_explicit_false():
     assert runs[1]["bold"] is False and runs[1]["italic"] is False
 
 
-def test_run_flags_resolve_text_level_and_layout_placeholder_defaults():
+def test_run_flags_resolve_text_level_and_layout_placeholder_defaults() -> None:
     deck, shape = _text_fixture()
     style = shape.text_frame._txBody.find(qn("a:lstStyle"))
     level = OxmlElement("a:lvl1pPr"); default = OxmlElement("a:defRPr")
@@ -72,7 +73,7 @@ def test_run_flags_resolve_text_level_and_layout_placeholder_defaults():
     assert _text_content(placeholder, {})["paragraphs"][0]["runs"][0]["bold"] is False
 
 
-def test_imported_table_retains_tcpr_anchor_margins_and_border_order():
+def test_imported_table_retains_tcpr_anchor_margins_and_border_order() -> None:
     source = Presentation()
     slide = source.slides.add_slide(source.slide_layouts[6])
     cell = slide.shapes.add_table(1, 1, Pt(20), Pt(20), Pt(300), Pt(100)).table.cell(0, 0)
@@ -96,7 +97,7 @@ def test_imported_table_retains_tcpr_anchor_margins_and_border_order():
     assert [node.tag for node in restored._tc.tcPr][:4] == [qn("a:" + name) for name in ("lnL", "lnR", "lnT", "lnB")]
 
 
-def test_new_table_without_import_fields_keeps_legacy_cell_defaults():
+def test_new_table_without_import_fields_keeps_legacy_cell_defaults() -> None:
     deck = Presentation(); slide = deck.slides.add_slide(deck.slide_layouts[6])
     _table(slide, {"bounds": [20, 20, 300, 100], "columnWidths": [1], "rowHeights": [1],
                    "rows": [[{"text": "新建内容", "align": ["center", "middle"]}]]},
@@ -108,7 +109,7 @@ def test_new_table_without_import_fields_keeps_legacy_cell_defaults():
     assert cell.margin_top == cell.margin_bottom == Pt(2)
 
 
-def test_imported_table_does_not_gain_default_style_that_hides_shared_borders():
+def test_imported_table_does_not_gain_default_style_that_hides_shared_borders() -> None:
     deck = Presentation(); slide = deck.slides.add_slide(deck.slide_layouts[6])
     graphic = slide.shapes.add_table(2, 1, Pt(20), Pt(20), Pt(300), Pt(100))
     properties = graphic.table._tbl.tblPr

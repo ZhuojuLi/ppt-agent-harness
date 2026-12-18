@@ -1,9 +1,7 @@
-import copy
 import json
 import zipfile
 
 import pytest
-
 from ppt_eval.audit import aggregate, run_audit
 from ppt_eval.cases import load_case
 from ppt_eval.checks import chart_coverage, chart_suspects, deterministic, keep_pages_check, trace_check
@@ -17,13 +15,13 @@ from ppt_eval.extract import read_deck
     ("missing_section", "sections", "fail"),
     ("injected", "region-values", "fail"),
 ])
-def test_known_content_faults(fixtures, variant, criterion, verdict):
+def test_known_content_faults(fixtures, variant, criterion, verdict) -> None:
     case = load_case(fixtures[variant])
     d = read_deck(fixtures[variant].with_suffix(".pptx"))
     assert next(r for r in deterministic(case, d) if r["id"] == criterion)["verdict"] == verdict
 
 
-def test_duplicate_values_are_suspects_and_missing_metric_is_failure(fixtures):
+def test_duplicate_values_are_suspects_and_missing_metric_is_failure(fixtures) -> None:
     path = fixtures["duplicate_series"]
     case, deck = load_case(path), read_deck(path.with_suffix(".pptx"))
     assert chart_suspects(deck)[0]["certainty"] == "suspect"
@@ -32,7 +30,7 @@ def test_duplicate_values_are_suspects_and_missing_metric_is_failure(fixtures):
     assert results[1]["verdict"] == "fail"
 
 
-def test_swapped_chart_categories_cannot_pass_with_same_numbers(fixtures):
+def test_swapped_chart_categories_cannot_pass_with_same_numbers(fixtures) -> None:
     case = load_case(fixtures["baseline"])
     d = read_deck(fixtures["baseline"].with_suffix(".pptx"))
     for series in d["slides"][1]["charts"][0]["series"]:
@@ -40,7 +38,7 @@ def test_swapped_chart_categories_cannot_pass_with_same_numbers(fixtures):
     assert all(r["verdict"] == "fail" for r in chart_coverage(case, d))
 
 
-def test_keep_page_and_embedded_dependencies(fixtures, tmp_path):
+def test_keep_page_and_embedded_dependencies(fixtures, tmp_path) -> None:
     original = fixtures["baseline"].with_suffix(".pptx")
     changed = fixtures["keep_changed"].with_suffix(".pptx")
     assert keep_pages_check(original, original, [2])["verdict"] == "pass"
@@ -57,7 +55,7 @@ def test_keep_page_and_embedded_dependencies(fixtures, tmp_path):
     assert any("ppt/embeddings/" in p for ev in check["evidence"] for p in ev["changed_parts"])
 
 
-def test_trace_zero_report_vs_missing_record(fixtures, tmp_path):
+def test_trace_zero_report_vs_missing_record(fixtures, tmp_path) -> None:
     p = fixtures["zero_review"].with_name("zero_review.trace.jsonl")
     checks, summary = trace_check(p, True)
     assert checks[0]["verdict"] == "fail" and summary["explicit_zero_review"]
@@ -67,7 +65,7 @@ def test_trace_zero_report_vs_missing_record(fixtures, tmp_path):
     assert checks[0]["verdict"] == "unknown"
 
 
-def test_missing_judges_never_become_pass(fixtures, tmp_path):
+def test_missing_judges_never_become_pass(fixtures, tmp_path) -> None:
     report = run_audit(fixtures["baseline"], tmp_path / "run")
     assert report["summary"]["decision"] == "needs_review"
     assert report["summary"]["dimensions"]["visual_quality"]["assessed_score"] is None
@@ -77,7 +75,7 @@ def test_missing_judges_never_become_pass(fixtures, tmp_path):
     assert (tmp_path / "run/report.html").exists()
 
 
-def test_invalid_package_report_is_failed_not_aborted(fixtures, tmp_path):
+def test_invalid_package_report_is_failed_not_aborted(fixtures, tmp_path) -> None:
     bad = tmp_path / "bad.pptx"
     bad.write_text("bad")
     report = run_audit(fixtures["baseline"], tmp_path / "run", deck_path=bad)
@@ -85,12 +83,12 @@ def test_invalid_package_report_is_failed_not_aborted(fixtures, tmp_path):
     assert report["summary"]["evaluation_status"] == "partial"
 
 
-def test_noncritical_quality_failure_requires_revision():
+def test_noncritical_quality_failure_requires_revision() -> None:
     checks = [result("a", "visual_quality", "fail", "bad", critical=False)]
     assert aggregate(checks)["decision"] == "needs_revision"
 
 
-def test_unknown_and_error_not_hidden_from_denominator():
+def test_unknown_and_error_not_hidden_from_denominator() -> None:
     checks = [result(str(i), "communication", v, "reason") for i, v in enumerate(["pass", "unknown", "error"])]
     a = aggregate(checks)
     assert a["dimensions"]["communication"]["assessed_score"] == 1
@@ -98,7 +96,7 @@ def test_unknown_and_error_not_hidden_from_denominator():
     assert a["decision"] == "needs_review"
 
 
-def test_output_cannot_contain_input_or_reuse_existing_directory(tmp_path):
+def test_output_cannot_contain_input_or_reuse_existing_directory(tmp_path) -> None:
     source = tmp_path / "input.txt"
     source.write_text("input")
     with pytest.raises(ValueError):
@@ -115,7 +113,7 @@ def test_output_cannot_contain_input_or_reuse_existing_directory(tmp_path):
     {"constraints": {"require_visual_review": "yes"}},
     {"constraints": {"chart_requirements": [{"page": 2, "series": []}]}},
 ])
-def test_case_contract_is_validated(fixtures, tmp_path, change):
+def test_case_contract_is_validated(fixtures, tmp_path, change) -> None:
     case = json.loads(fixtures["baseline"].read_text())
     for k in ("source", "deck"):
         case[k] = str(fixtures["baseline"].parent / case[k])
